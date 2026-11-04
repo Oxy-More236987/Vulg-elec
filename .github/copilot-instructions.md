@@ -15,8 +15,8 @@ Gameplay loop, 3 phases:
 - OpenXR (no Meta XR SDK unless explicitly decided)
 - XR Interaction Toolkit (3.x, from the VR template)
 - Input System (new). Never use UnityEngine.Input or the legacy Input Manager.
-- XR Hands (only if hand tracking is enabled)
 - TextMeshPro for all text
+- Input is controllers only. Do not implement hand tracking unless asked.
 Use only APIs that exist in these versions. If unsure whether an API exists or is obsolete, say so instead of guessing.
 
 # Language
@@ -25,20 +25,20 @@ Use only APIs that exist in these versions. If unsure whether an API exists or i
 
 # Top priority: performance (Quest 2, zero lag)
 
-Target: stable 72 FPS (90 only if decided later). A dropped frame is a bug.
-- No allocations in Update/FixedUpdate/LateUpdate: no LINQ, no string concatenation, no `new` collections, no boxing, no lambdas capturing variables, no `foreach` over non-array collections where it allocates.
+Target: stable 72 FPS. A dropped frame is a bug.
+- No allocations in Update/FixedUpdate/LateUpdate: no LINQ, no string concatenation, no `new` collections, no boxing, no lambdas capturing variables.
 - Never call GetComponent, Find, FindObjectOfType, Camera.main or SendMessage in per-frame code. Cache in Awake/Start or use [SerializeField] references.
 - Prefer events/callbacks over polling in Update. Disable scripts that have nothing to do.
-- Avoid per-frame coroutines that allocate; use pooling for spawned objects (Instantiate/Destroy at runtime is discouraged).
-- Rendering: URP, prefer baked lighting, minimal realtime lights/shadows, SRP Batcher compatible shaders, GPU instancing or static batching for repeated geometry (the city model), no heavy post-processing, no transparency overdraw, no per-frame materials instantiation (use sharedMaterial / MaterialPropertyBlock).
-- Keep draw calls, triangle counts and texture sizes mobile-appropriate. Mention the performance cost of any suggestion that adds meshes, lights, particles or physics.
-- Physics: simple colliders, no MeshCollider on dynamic objects, avoid per-frame raycasts without LayerMask, use NonAlloc variants.
+- Use pooling for objects spawned repeatedly; avoid runtime Instantiate/Destroy in hot paths.
+- Rendering: URP, prefer baked lighting, minimal realtime lights/shadows, SRP Batcher compatible shaders, GPU instancing or static batching for repeated geometry (the city model), no heavy post-processing, no transparency overdraw, no per-frame material instantiation (use sharedMaterial / MaterialPropertyBlock).
+- Keep draw calls, triangle counts and texture sizes mobile-appropriate. State the performance cost of any suggestion that adds meshes, lights, particles or physics.
+- Physics: simple colliders, no MeshCollider on dynamic objects, no per-frame raycasts without a LayerMask, use NonAlloc variants.
 - Never suggest Debug.Log in hot paths.
 
 # VR comfort
 
 - Never move or rotate the camera/XR Origin without user input. No forced acceleration, no screen shake, no fullscreen flashing effects.
-- Locomotion decisions: <TO BE FILLED: teleport / continuous / snap turn / vignette>.
+- Locomotion is not decided yet. Before implementing any locomotion, ask which type to use (teleport, continuous, snap turn) and propose a comfort-first default.
 - UI is world-space, readable at 1-2 m, never attached rigidly to the head.
 
 # Code conventions
@@ -55,8 +55,8 @@ Target: stable 72 FPS (90 only if decided later). A dropped frame is a bug.
 
 - Do NOT edit .unity, .prefab, .asset or .meta files by hand or generate them as text. Scene/prefab/Inspector changes must be described as step-by-step editor instructions for the user.
 - Never delete or rename assets or move files outside the Unity Editor (it would break .meta GUIDs and references).
-- When adding a script that needs Inspector setup, always state: which GameObject to attach it to, and which references to assign.
-- Remember that Copilot cannot see the scene, hierarchy, prefabs or Inspector values: ask the user to describe them when relevant.
+- When adding a script that needs Inspector setup, always state which GameObject to attach it to and which references to assign.
+- Copilot cannot see the scene, hierarchy, prefabs or Inspector values: ask the user to describe them when relevant.
 
 # Workflow with the agent
 
@@ -77,7 +77,5 @@ Target: stable 72 FPS (90 only if decided later). A dropped frame is a bug.
 
 # Current project state
 
-- Base: Unity VR template (URP, OpenXR, XRI), unmodified apart from what is listed below.
-- Done: <TO BE FILLED>
-- In progress: <TO BE FILLED>
+- Base: Unity VR template (URP, OpenXR, XRI), project just started.
 - Planned: bedroom scene, city model scene, city POV scene, grid simulation, educational UI.
