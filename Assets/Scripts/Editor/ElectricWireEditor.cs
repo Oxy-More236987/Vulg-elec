@@ -54,11 +54,6 @@ public class ElectricWireEditor : Editor
             return;
         }
 
-        Undo.IncrementCurrentGroup();
-        int undoGroup = Undo.GetCurrentGroup();
-
-        Undo.SetCurrentGroupName("Update Electric Wire");
-
         Transform parent = wire.segmentTemplate.transform.parent;
 
         if (parent != wire.transform)
@@ -69,7 +64,12 @@ public class ElectricWireEditor : Editor
             return;
         }
 
-        // Find existing segments by their names.
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+
+        Undo.SetCurrentGroupName("Update Electric Wire");
+
+        // Find existing segments.
         Dictionary<int, GameObject> existingSegments =
             new Dictionary<int, GameObject>();
 
@@ -93,10 +93,11 @@ public class ElectricWireEditor : Editor
         // Segment 1 is never modified.
         Rigidbody previousBody = wire.firstSegment;
 
-        // Segment 2 is our template.
+        // Segment 2 is the template.
         GameObject template = wire.segmentTemplate;
 
-        Rigidbody templateBody = template.GetComponent<Rigidbody>();
+        Rigidbody templateBody =
+            template.GetComponent<Rigidbody>();
 
         ConfigurableJoint templateJoint =
             template.GetComponent<ConfigurableJoint>();
@@ -159,7 +160,7 @@ public class ElectricWireEditor : Editor
             currentSegment.transform.localScale =
                 template.transform.localScale;
 
-            // Connect joint to the previous segment.
+            // Connect joint to previous segment.
             ConfigurableJoint joint =
                 currentSegment.GetComponent<ConfigurableJoint>();
 
@@ -186,7 +187,7 @@ public class ElectricWireEditor : Editor
             EditorUtility.SetDirty(currentSegment);
         }
 
-        // Remove segments exceeding the requested count.
+        // Remove segments exceeding requested count.
         foreach (KeyValuePair<int, GameObject> entry in existingSegments)
         {
             if (entry.Key > count && entry.Value != null)
@@ -194,6 +195,9 @@ public class ElectricWireEditor : Editor
                 Undo.DestroyObjectImmediate(entry.Value);
             }
         }
+
+        // Update WireVisual automatically.
+        UpdateWireVisual(wire, count);
 
         EditorUtility.SetDirty(wire);
 
@@ -204,12 +208,70 @@ public class ElectricWireEditor : Editor
         );
     }
 
+    private void UpdateWireVisual(ElectricWire wire, int count)
+    {
+        WireVisual wireVisual = wire.GetComponent<WireVisual>();
+
+        if (wireVisual == null)
+        {
+            Debug.LogWarning(
+                "ElectricWire: No WireVisual component found!"
+            );
+
+            return;
+        }
+
+        List<Rigidbody> segments = new List<Rigidbody>();
+
+        // Segment 1.
+        segments.Add(wire.firstSegment);
+
+        // Segment 2.
+        segments.Add(
+            wire.segmentTemplate.GetComponent<Rigidbody>()
+        );
+
+        // Segments 3 and onwards.
+        for (int i = 3; i <= count; i++)
+        {
+            string segmentName = $"WireSegment ({i})";
+
+            Transform segment = wire.transform.Find(segmentName);
+
+            if (segment == null)
+            {
+                Debug.LogError(
+                    $"WireVisual: Segment not found: {segmentName}"
+                );
+
+                continue;
+            }
+
+            Rigidbody body = segment.GetComponent<Rigidbody>();
+
+            if (body != null)
+            {
+                segments.Add(body);
+            }
+        }
+
+        Undo.RecordObject(
+            wireVisual,
+            "Update Wire Visual Segments"
+        );
+
+        wireVisual.segments = segments.ToArray();
+
+        EditorUtility.SetDirty(wireVisual);
+    }
+
     private void CopyComponents(
         GameObject source,
         GameObject destination
     )
     {
-        Component[] sourceComponents = source.GetComponents<Component>();
+        Component[] sourceComponents =
+            source.GetComponents<Component>();
 
         foreach (Component sourceComponent in sourceComponents)
         {
@@ -219,12 +281,13 @@ public class ElectricWireEditor : Editor
                 continue;
             }
 
-            System.Type componentType = sourceComponent.GetType();
+            System.Type componentType =
+                sourceComponent.GetType();
 
             Component destinationComponent =
                 destination.GetComponent(componentType);
 
-            // Add missing component if necessary.
+            // Add missing component.
             if (destinationComponent == null)
             {
                 destinationComponent = Undo.AddComponent(
@@ -233,7 +296,7 @@ public class ElectricWireEditor : Editor
                 );
             }
 
-            // Copy every serialized setting.
+            // Copy serialized settings.
             Undo.RecordObject(
                 destinationComponent,
                 "Copy Wire Component"
