@@ -51,6 +51,19 @@ namespace GogoGaga.OptimizedRopesAndCables
         [Tooltip("Position of the midpoint along the line between start and end points")]
         [Range(0.25f, 0.75f)] public float midPointPosition = 0.5f;
 
+        [Header("Ground Collision")]
+        [Tooltip("The rope can no longer go through the ground")]
+        public bool enableGroundCollision = true;
+
+        [Tooltip("Layers considered as ground. Use a dedicated 'Ground' layer so the rope does not collide with its own anchors")]
+        public LayerMask groundLayers = 1; // Default layer
+
+        [Tooltip("Distance kept between the rope and the ground (about the rope radius)")]
+        [Min(0f)] public float groundOffset = 0.05f;
+
+        [Tooltip("How far above each rope point the ground check starts. Anything higher than this (ceiling...) is ignored. It is also capped at the height of the highest anchor")]
+        [Min(0.01f)] public float groundCheckHeight = 1f;
+
         private Vector3 currentValue;
         private Vector3 currentVelocity;
         private Vector3 targetValue;
@@ -163,12 +176,12 @@ namespace GogoGaga.OptimizedRopesAndCables
 
             if (midPoint != null)
             {
-                midPoint.position = GetRationalBezierPoint(startPoint.position, mid, endPoint.position, midPointPosition, StartPointWeight, midPointWeight, EndPointWeight);
+                midPoint.position = GetCurvePoint(mid, midPointPosition);
             }
 
             for (int i = 0; i < linePoints; i++)
             {
-                Vector3 p = GetRationalBezierPoint(startPoint.position, mid, endPoint.position, i / (float)linePoints, StartPointWeight, midPointWeight, EndPointWeight);
+                Vector3 p = GetCurvePoint(mid, i / (float)linePoints);
                 lineRenderer.SetPosition(i, p);
             }
 
@@ -216,7 +229,54 @@ namespace GogoGaga.OptimizedRopesAndCables
                 return Vector3.zero;
             }
 
-            return GetRationalBezierPoint(startPoint.position, currentValue, endPoint.position, t, StartPointWeight, midPointWeight, EndPointWeight);
+            return GetCurvePoint(currentValue, t);
+        }
+
+        // Point of the rope at t (0..1), with ground collision applied
+        private Vector3 GetCurvePoint(Vector3 controlPoint, float t)
+        {
+            Vector3 p = GetRationalBezierPoint(startPoint.position, controlPoint, endPoint.position, t, StartPointWeight, midPointWeight, EndPointWeight);
+
+            // The two ends stay attached to their anchors
+            if (t <= 0f || t >= 1f)
+            {
+                return p;
+            }
+
+            return ApplyGroundCollision(p);
+        }
+
+        // Pushes the point up if it is under the ground
+        private Vector3 ApplyGroundCollision(Vector3 p)
+        {
+            if (!enableGroundCollision)
+            {
+                return p;
+            }
+
+            // The ray starts a little above the point (never above the highest anchor), so a ceiling is never hit
+            float topY = Mathf.Max(startPoint.position.y, endPoint.position.y) + 0.05f;
+            float originY = Mathf.Min(p.y + groundCheckHeight, topY);
+            if (p.y >= originY)
+            {
+                return p;
+            }
+
+            Vector3 origin = new Vector3(p.x, originY, p.z);
+            float distance = originY - p.y + groundOffset;
+
+            // Only upward-facing surfaces count as ground
+            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, distance, groundLayers, QueryTriggerInteraction.Ignore)
+                && hit.normal.y > 0.1f)
+            {
+                float minY = hit.point.y + groundOffset;
+                if (p.y < minY)
+                {
+                    p.y = minY;
+                }
+            }
+
+            return p;
         }
 
         private void FixedUpdate()
