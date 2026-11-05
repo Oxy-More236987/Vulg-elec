@@ -35,8 +35,11 @@ namespace GogoGaga.OptimizedRopesAndCables
         [Tooltip("0 is no damping, 50 is a lot")]
         public float damping = 15f;
 
-        [Tooltip("How long is the rope, it will hang more or less from starting point to end point depending on this value")]
-        public float ropeLength = 15;
+        [Tooltip("Maximum rope length selected in the Rope Editor. The rope keeps this length unless the anchors are closer; it is then limited to the anchor distance plus Extra Slack.")]
+        [Min(0.01f)] public float ropeLength = 15f;
+
+        [Tooltip("Additional length allowed beyond the straight distance between the two snapped endpoints.")]
+        [Min(0f)] public float extraSlack = 0.5f;
 
         [Tooltip("The Rope width set at start (changing this value during run time will produce no effect)")]
         public float ropeWidth = 0.1f;
@@ -83,6 +86,7 @@ namespace GogoGaga.OptimizedRopesAndCables
         private float prevRopeWidth;
         private float prevstiffness;
         private float prevDampness;
+        private float prevExtraSlack;
         private float prevRopeLength;
         
         
@@ -154,6 +158,7 @@ namespace GogoGaga.OptimizedRopesAndCables
                 prevRopeWidth = ropeWidth;
                 prevstiffness = stiffness;
                 prevDampness = damping;
+                prevExtraSlack = extraSlack;
                 prevRopeLength = ropeLength;
             }
         }
@@ -198,12 +203,61 @@ namespace GogoGaga.OptimizedRopesAndCables
 
         private Vector3 GetMidPoint()
         {
-            Vector3 startPointPosition = startPoint.position;
-            Vector3 endPointPosition = endPoint.position;
-            Vector3 midpos = Vector3.Lerp(startPointPosition, endPointPosition, midPointPosition);
-            float yFactor = (ropeLength - Mathf.Min(Vector3.Distance(startPointPosition, endPointPosition), ropeLength)) / CalculateYFactorAdjustment(midPointWeight);
-            midpos.y -= yFactor;
-            return midpos;
+            Vector3 startPosition = startPoint.position;
+            Vector3 endPosition = endPoint.position;
+            Vector3 midPositionOnChord = Vector3.Lerp(startPosition, endPosition, midPointPosition);
+
+            // The endpoint Transforms are snapped into the two anchors.
+            // ropeLength is the length selected in the editor, but it is only a maximum:
+            // never allow it to exceed the current anchor distance plus the slack margin.
+            float straightDistance = Vector3.Distance(startPosition, endPosition);
+            float maximumAllowedLength = straightDistance + Mathf.Max(0f, extraSlack);
+            float targetCurveLength = Mathf.Max(
+                straightDistance,
+                Mathf.Min(Mathf.Max(0.01f, ropeLength), maximumAllowedLength));
+
+            // If the selected rope length cannot exceed the straight distance,
+            // the rope is straight; do not force it to become longer.
+            if (targetCurveLength <= straightDistance + 0.0001f)
+                return midPositionOnChord;
+
+            // Find the downward control-point offset whose Bezier arc length matches
+            // distance(start, end) + extraSlack. Binary search keeps the existing
+            // Bezier shape/weight system while preventing arbitrary stretching.
+            float low = 0f;
+            float high = Mathf.Max(1f, targetCurveLength);
+            for (int i = 0; i < 24; i++)
+            {
+                float sag = (low + high) * 0.5f;
+                Vector3 candidate = midPositionOnChord;
+                candidate.y -= sag;
+                float candidateLength = CalculateBezierLength(startPosition, candidate, endPosition, 32);
+
+                if (candidateLength < targetCurveLength)
+                    low = sag;
+                else
+                    high = sag;
+            }
+
+            midPositionOnChord.y -= (low + high) * 0.5f;
+            return midPositionOnChord;
+        }
+
+        private float CalculateBezierLength(Vector3 p0, Vector3 p1, Vector3 p2, int segments)
+        {
+            float length = 0f;
+            Vector3 previous = p0;
+
+            for (int i = 1; i <= segments; i++)
+            {
+                float t = i / (float)segments;
+                Vector3 point = GetRationalBezierPoint(
+                    p0, p1, p2, t, StartPointWeight, midPointWeight, EndPointWeight);
+                length += Vector3.Distance(previous, point);
+                previous = point;
+            }
+
+            return length;
         }
 
         private Vector3 GetRationalBezierPoint(Vector3 p0, Vector3 p1, Vector3 p2, float t, float w0, float w1, float w2)
@@ -396,6 +450,7 @@ namespace GogoGaga.OptimizedRopesAndCables
             var ropeWidthChanged = !Mathf.Approximately(ropeWidth, prevRopeWidth);
             var stiffnessChanged = !Mathf.Approximately(stiffness, prevstiffness);
             var dampnessChanged = !Mathf.Approximately(damping, prevDampness);
+            var extraSlackChanged = !Mathf.Approximately(extraSlack, prevExtraSlack);
             var ropeLengthChanged = !Mathf.Approximately(ropeLength, prevRopeLength);
             var midPointPositionChanged = !Mathf.Approximately(midPointPosition, prevMidPointPosition);
             var midPointWeightChanged = !Mathf.Approximately(midPointWeight, prevMidPointWeight);
@@ -404,6 +459,7 @@ namespace GogoGaga.OptimizedRopesAndCables
                    || ropeWidthChanged
                    || stiffnessChanged
                    || dampnessChanged
+                   || extraSlackChanged
                    || ropeLengthChanged
                    || midPointPositionChanged
                    || midPointWeightChanged;

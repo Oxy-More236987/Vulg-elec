@@ -15,6 +15,7 @@ namespace GogoGaga.OptimizedRopesAndCables
         private SerializedProperty stiffness;
         private SerializedProperty damping;
         private SerializedProperty ropeLength;
+        private SerializedProperty extraSlack;
         private SerializedProperty midPointPosition;
         private SerializedProperty midPointWeight;
 
@@ -29,6 +30,7 @@ namespace GogoGaga.OptimizedRopesAndCables
             stiffness = serializedObject.FindProperty(nameof(Rope.stiffness));
             damping = serializedObject.FindProperty(nameof(Rope.damping));
             ropeLength = serializedObject.FindProperty(nameof(Rope.ropeLength));
+            extraSlack = serializedObject.FindProperty(nameof(Rope.extraSlack));
             midPointPosition = serializedObject.FindProperty(nameof(Rope.midPointPosition));
             midPointWeight = serializedObject.FindProperty(nameof(Rope.midPointWeight));
         }
@@ -145,8 +147,11 @@ namespace GogoGaga.OptimizedRopesAndCables
             EditorGUILayout.PropertyField(damping, new GUIContent("Rope Dampness", "0 is no damping, 50 is a lot"));
             component.damping = component.damping < 0.01f ? 0.01f : component.damping;
 
-            EditorGUILayout.PropertyField(ropeLength, new GUIContent("Rope Length", "How long is the rope, it will hang more or less from starting point to end point depending on this value"));
+            EditorGUILayout.PropertyField(ropeLength, new GUIContent("Rope Length", "Initial/selected rope length. This is a maximum: the rope is clamped to the distance between the two anchors plus Extra Slack when that is shorter."));
             component.ropeLength = component.ropeLength < 0.01f ? 0.01f : component.ropeLength;
+
+            EditorGUILayout.PropertyField(extraSlack, new GUIContent("Extra Slack", "Small additional length allowed beyond the straight distance between the two snapped endpoints."));
+            component.extraSlack = Mathf.Max(0f, component.extraSlack);
 
             EditorGUILayout.Space(2);
             EditorGUILayout.EndVertical();
