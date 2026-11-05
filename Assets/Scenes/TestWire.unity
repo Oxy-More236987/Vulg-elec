@@ -1303,8 +1303,8 @@ GameObject:
   - component: {fileID: 183383971}
   - component: {fileID: 183383974}
   - component: {fileID: 183383973}
-  - component: {fileID: 183383972}
   - component: {fileID: 183383975}
+  - component: {fileID: 183383976}
   m_Layer: 0
   m_Name: startpoint
   m_TagString: Untagged
@@ -1321,166 +1321,12 @@ Transform:
   m_GameObject: {fileID: 183383970}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -20.5, y: 1, z: 36.154}
+  m_LocalPosition: {x: -20.5, y: 1, z: 35.71}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 659766073}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &183383972
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 183383970}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
-  m_InteractionManager: {fileID: 0}
-  m_Colliders: []
-  m_InteractionLayers:
-    m_Bits: 1
-  m_DistanceCalculationMode: 1
-  m_SelectMode: 0
-  m_FocusMode: 1
-  m_CustomReticle: {fileID: 0}
-  m_AllowGazeInteraction: 0
-  m_AllowGazeSelect: 0
-  m_OverrideGazeTimeToSelect: 0
-  m_GazeTimeToSelect: 0.5
-  m_OverrideTimeToAutoDeselectGaze: 0
-  m_TimeToAutoDeselectGaze: 3
-  m_AllowGazeAssistance: 0
-  m_FirstHoverEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_LastHoverExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_HoverEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_HoverExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FirstSelectEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_LastSelectExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_SelectEntered:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 183383975}
-        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
-        m_MethodName: OnSelectEntered
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  m_SelectExited:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 183383975}
-        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
-        m_MethodName: OnSelectExited
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  m_FirstFocusEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_LastFocusExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FocusEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FocusExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Activated:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Deactivated:
-    m_PersistentCalls:
-      m_Calls: []
-  m_StartingHoverFilters: []
-  m_StartingSelectFilters: []
-  m_StartingInteractionStrengthFilters: []
-  m_AutoFindParentInteractableInHierarchy: 0
-  m_ParentInteractableObject: {fileID: 0}
-  m_AttachTransform: {fileID: 0}
-  m_SecondaryAttachTransform: {fileID: 0}
-  m_UseDynamicAttach: 0
-  m_MatchAttachPosition: 1
-  m_MatchAttachRotation: 1
-  m_SnapToColliderVolume: 1
-  m_ReinitializeDynamicAttachEverySingleGrab: 1
-  m_AttachEaseInTime: 0.15
-  m_MovementType: 0
-  m_PredictedVisualsTransform: {fileID: 0}
-  m_VelocityDamping: 1
-  m_VelocityScale: 1
-  m_AngularVelocityDamping: 1
-  m_AngularVelocityScale: 1
-  m_TrackPosition: 1
-  m_SmoothPosition: 0
-  m_SmoothPositionAmount: 8
-  m_TightenPosition: 0.1
-  m_TrackRotation: 1
-  m_SmoothRotation: 0
-  m_SmoothRotationAmount: 8
-  m_TightenRotation: 0.1
-  m_TrackScale: 1
-  m_SmoothScale: 0
-  m_SmoothScaleAmount: 8
-  m_TightenScale: 0.1
-  m_ThrowOnDetach: 0
-  m_ThrowSmoothingDuration: 0.25
-  m_ThrowSmoothingCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  m_ThrowVelocityScale: 1.5
-  m_ThrowAngularVelocityScale: 1
-  m_ForceGravityOnDetach: 0
-  m_UnparentTransformOnGrab: 1
-  m_RetainTransformParent: 1
-  m_StartingSingleGrabTransformers: []
-  m_StartingMultipleGrabTransformers: []
-  m_AddDefaultGrabTransformers: 1
-  m_FarAttachMode: 0
-  m_LimitLinearVelocity: 0
-  m_LimitAngularVelocity: 0
-  m_MaxLinearVelocityDelta: 10
-  m_MaxAngularVelocityDelta: 20
 --- !u!54 &183383973
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1530,6 +1376,137 @@ SphereCollider:
   m_Radius: 0.03
   m_Center: {x: 0, y: -0.003, z: -0.02}
 --- !u!114 &183383975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 183383970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b7bc2ca3d5a873438982c842b9d0708, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RopeConstrainedGrabInteractable
+  m_InteractionManager: {fileID: 0}
+  m_Colliders: []
+  m_InteractionLayers:
+    m_Bits: 1
+  m_DistanceCalculationMode: 1
+  m_SelectMode: 0
+  m_FocusMode: 1
+  m_CustomReticle: {fileID: 0}
+  m_AllowGazeInteraction: 0
+  m_AllowGazeSelect: 0
+  m_OverrideGazeTimeToSelect: 0
+  m_GazeTimeToSelect: 0.5
+  m_OverrideTimeToAutoDeselectGaze: 0
+  m_TimeToAutoDeselectGaze: 3
+  m_AllowGazeAssistance: 0
+  m_FirstHoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastHoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstSelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastSelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstFocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastFocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Activated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Deactivated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_StartingHoverFilters: []
+  m_StartingSelectFilters: []
+  m_StartingInteractionStrengthFilters: []
+  m_AutoFindParentInteractableInHierarchy: 0
+  m_ParentInteractableObject: {fileID: 0}
+  m_AttachTransform: {fileID: 0}
+  m_SecondaryAttachTransform: {fileID: 0}
+  m_UseDynamicAttach: 0
+  m_MatchAttachPosition: 1
+  m_MatchAttachRotation: 1
+  m_SnapToColliderVolume: 1
+  m_ReinitializeDynamicAttachEverySingleGrab: 1
+  m_AttachEaseInTime: 0.15
+  m_MovementType: 0
+  m_PredictedVisualsTransform: {fileID: 0}
+  m_VelocityDamping: 1
+  m_VelocityScale: 1
+  m_AngularVelocityDamping: 1
+  m_AngularVelocityScale: 1
+  m_TrackPosition: 1
+  m_SmoothPosition: 0
+  m_SmoothPositionAmount: 8
+  m_TightenPosition: 0.1
+  m_TrackRotation: 1
+  m_SmoothRotation: 0
+  m_SmoothRotationAmount: 8
+  m_TightenRotation: 0.1
+  m_TrackScale: 1
+  m_SmoothScale: 0
+  m_SmoothScaleAmount: 8
+  m_TightenScale: 0.1
+  m_ThrowOnDetach: 1
+  m_ThrowSmoothingDuration: 0.25
+  m_ThrowSmoothingCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  m_ThrowVelocityScale: 1.5
+  m_ThrowAngularVelocityScale: 1
+  m_ForceGravityOnDetach: 0
+  m_UnparentTransformOnGrab: 1
+  m_RetainTransformParent: 1
+  m_StartingSingleGrabTransformers: []
+  m_StartingMultipleGrabTransformers: []
+  m_AddDefaultGrabTransformers: 1
+  m_FarAttachMode: 0
+  m_LimitLinearVelocity: 0
+  m_LimitAngularVelocity: 0
+  m_MaxLinearVelocityDelta: 10
+  m_MaxAngularVelocityDelta: 20
+  distanceLimiter: {fileID: 659766075}
+--- !u!114 &183383976
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4806,6 +4783,184 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!43 &611988454
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RopeMesh
+  serializedVersion: 12
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 660
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 145
+    localAABB:
+      m_Center: {x: -20.5, y: 0.63807863, z: 34.9995}
+      m_Extent: {x: 0.030000687, y: 0.375789, z: 0.7354355}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexFormat: 0
+  m_IndexBuffer: 000001000b0001000c000b00010002000c0002000d000c00020003000d0003000e000d00030004000e0004000f000e00040005000f00050010000f0005000600100006001100100006000700110007001200110007000800120008001300120008000900130009001400130009000a0014000a00150014000b000c0016000c00170016000c000d0017000d00180017000d000e0018000e00190018000e000f0019000f001a0019000f0010001a0010001b001a00100011001b0011001c001b00110012001c0012001d001c00120013001d0013001e001d00130014001e0014001f001e00140015001f00150020001f0016001700210017002200210017001800220018002300220018001900230019002400230019001a0024001a00250024001a001b0025001b00260025001b001c0026001c00270026001c001d0027001d00280027001d001e0028001e00290028001e001f0029001f002a0029001f0020002a0020002b002a00210022002c0022002d002c00220023002d0023002e002d00230024002e0024002f002e00240025002f00250030002f0025002600300026003100300026002700310027003200310027002800320028003300320028002900330029003400330029002a0034002a00350034002a002b0035002b00360035002c002d0037002d00380037002d002e0038002e00390038002e002f0039002f003a0039002f0030003a0030003b003a00300031003b0031003c003b00310032003c0032003d003c00320033003d0033003e003d00330034003e0034003f003e00340035003f00350040003f0035003600400036004100400037003800420038004300420038003900430039004400430039003a0044003a00450044003a003b0045003b00460045003b003c0046003c00470046003c003d0047003d00480047003d003e0048003e00490048003e003f0049003f004a0049003f0040004a0040004b004a00400041004b0041004c004b00420043004d0043004e004d00430044004e0044004f004e00440045004f00450050004f0045004600500046005100500046004700510047005200510047004800520048005300520048004900530049005400530049004a0054004a00550054004a004b0055004b00560055004b004c0056004c00570056004d004e0058004e00590058004e004f0059004f005a0059004f0050005a0050005b005a00500051005b0051005c005b00510052005c0052005d005c00520053005d0053005e005d00530054005e0054005f005e00540055005f00550060005f0055005600600056006100600056005700610057006200610058005900630059006400630059005a0064005a00650064005a005b0065005b00660065005b005c0066005c00670066005c005d0067005d00680067005d005e0068005e00690068005e005f0069005f006a0069005f0060006a0060006b006a00600061006b0061006c006b00610062006c0062006d006c00630064006e0064006f006e00640065006f00650070006f0065006600700066007100700066006700710067007200710067006800720068007300720068006900730069007400730069006a0074006a00750074006a006b0075006b00760075006b006c0076006c00770076006c006d0077006d007800770079007a007b0079007b007c0079007c007d0079007d007e0079007e007f0079007f008000790080008100790081008200790082008300790083008400850086008700850087008800850088008900850089008a0085008a008b0085008b008c0085008c008d0085008d008e0085008e008f0085008f009000
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 145
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 24
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 4640
+    _typelessdata: 713da4c10000803f0ad70e427c7873bf01cd193e0f458abe0000000000000000b531a4c1d818813f42c70e421f085ebf949b773ed4c3debecdcccc3d00000000fc12a4c16ac6813f81bd0e422550d1beabe1e23e953d4cbfcdcc4c3e0000000004eda3c16ac6813f81bd0e42bcc0513ef74cf33e720f5bbf9a99993e000000004bcea3c1d818813f42c70e4248993d3f5510a73e605e16bfcdcccc3e000000008fc2a3c10000803f0ad70e42c9847e3f35b5553d144ec0bd0000003f000000004bcea3c150ce7d3fd2e60e42a9e95d3f654778be690ddf3e9a99193f0000000004eda3c12b737c3f93f00e421904d13e2266e3be392c4c3f3333333f00000000fc12a4c12b737c3f93f00e42dec051be54daf3be21e85a3fcdcc4c3f00000000b531a4c150ce7d3fd2e60e428c7d3dbf1e79a7be3264163f6666663f00000000713da4c10000803f0ad70e42cb6573bf0e4a1abeb9a58a3e0000803f00000000713da4c155973e3f87450e42b77273bf2c0f233ee0c087be0000000032b0953eb531a4c18337413fd7360e427c784dbf71ae9f3e942a02bfcdcccc3d32b0953efc12a4c1f1d6423fc32d0e4212bb98bedaf4003f4b8b4fbfcdcc4c3e32b0953e04eda3c1f1d6423fc32d0e42562ba33ecdd6003f3f9f4dbf9a99993e32b0953e4bcea3c18337413fd7360e423e8b503f625e9f3ee590fabecdcccc3e32b0953e8fc2a3c155973e3f87450e4208fb7f3f90c31cba9aa1493c0000003f32b0953e4bcea3c127f73b3f38540e42614d4d3f253da0bebf42023f9a99193f32b0953e04eda3c1b9573a3f4b5d0e42accc983eb46b01bf053e4f3f3333333f32b0953efc12a4c1b9573a3f4b5d0e426c7fa2be107001bfff604d3fcdcc4c3f32b0953eb531a4c127f73b3f38540e428b3e50bf475ba0beaceefa3e6666663f32b0953e713da4c155973e3f87450e42395a73bf63e72dbe350c853e0000803f32b0953e713da4c1b5b70b3f05b40d42496c73bf1488443e50bf78be00000000ba62093fb531a4c14ee90e3f42a70d4269184dbfcb0bc13e87f3edbecdcccc3dba62093ffc12a4c19be2103f5f9f0d423a5f97beab8b1b3ff1b63cbfcdcc4c3eba62093f04eda3c19be2103f5f9f0d425dbaa33e77421b3f425b3abf9a99993eba62093f4bcea3c14ee90e3f42a70d420a99503fa24ac03e8b16e2becdcccc3eba62093f8fc2a3c1b5b70b3f05b40d426af87f3f7921aaba2051783c0000003fba62093f4bcea3c11c86083fc8c00d42efd04c3ff648c2bea6e7ed3e9a99193fba62093f04eda3c1cf8c063fabc80d42ada2973eeca31cbff6c03b3f3333333fba62093ffc12a4c1cf8c063fabc80d42a193a2be40ab1cbf3b6d393fcdcc4c3fba62093fb531a4c11c86083fc8c00d42051450bf0884c2bebf19e23e6666663fba62093f713da4c1b5b70b3f05b40d42543573bf2ee753bee34e6f3e0000803fba62093f713da4c137c2ce3e82220d42cf5d73bfb01e703e9a0b50be00000000b4cd3c3fb531a4c1ad80d63e3a190d429ca74cbf1202ec3e9541c5becdcccc3db4cd3c3ffc12a4c1e749db3e7d130d42abc195bed76b3d3fac131bbfcdcc4c3eb4cd3c3f04eda3c1e749db3e7d130d42abb5a33e4ed03c3f4d4418bf9a99993eb4cd3c3f4bcea3c1ad80d63e3a190d42605d503f6d79ea3e5609b7becdcccc3eb4cd3c3f8fc2a3c137c2ce3e82220d426df47f3f692932bbfe4d983c0000003fb4cd3c3f4bcea3c1c103c73ecb2b0d421b314c3fee82eebe2e29c43e9a99193fb4cd3c3f04eda3c1873ac23e87310d427a4d963e88953fbf2743183f3333333fb4cd3c3ffc12a4c1873ac23e87310d42f5f7a1be14923fbf4d42153fcdcc4c3fb4cd3c3fb531a4c1c103c73ecb2b0d42b18a4fbf67c7eebed033b53e6666663fb4cd3c3f713da4c137c2ce3e82220d4257f172bf758182bed7063e3e0000803fb4cd3c3f713da4c11b27a33e00910c42d84873bf0c60903e9ee906be00000000ec36673fb531a4c19501ac3e768d0c4269c74cbfb5b90c3f768276becdcccc3dec36673ffc12a4c1577ab13e468b0c42140a96be3b83613ffe48bebecdcc4c3eec36673f04eda3c1577ab13e468b0c4298c6a13e5dbd603f043bb8be9a99993eec36673f4bcea3c19501ac3e768d0c42b39b4f3f21dd0b3f696656becdcccc3eec36673f8fc2a3c11b27a33e00910c4283f07f3f5e0b94bb7133ae3c0000003fec36673f4bcea3c1a14c9a3e89940c4224014c3f25830ebfe347703e9a99193fec36673f04eda3c1dfd3943eb9960c42e666963eb8bb63bf3117b33e3333333fec36673ffc12a4c1dfd3943eb9960c42631fa0bed87e63bf7bb8ab3ecdcc4c3fec36673fb531a4c1a14c9a3e89940c423b9a4ebf2b570ebf81974b3e6666663fec36673f713da4c11b27a33e00910c4204b472bf7fc49abea8d8ca3d0000803fec36673f713da4c1119e943e7dff0b42cb4573bfba109f3e3d47acbc00000000cd27863fb531a4c18b789d3e07030c42224f4ebf2377173f6494b1bccdcccc3dcd27863ffc12a4c14df1a23e36050c42f30f9bbe26ef733fc3be92bccdcc4c3ecd27863f04eda3c14df1a23e36050c424e9e9d3e1790733fcee4bfbb9a99993ecd27863f4bcea3c18b789d3e07030c4207864e3fdc3e173f44fe3d3ccdcccc3ecd27863f8fc2a3c1119e943e7dff0b429bf07f3f0fba9ebb8b17ad3c0000003fcd27863f4bcea3c197c38b3ef3fb0b421f2c4d3f510f19bf21ce663c9a99193fcd27863f04eda3c1d54a863ec4f90b42efec993ee82774bfdb424bbb3333333fcd27863ffc12a4c1d54a863ec4f90b420b049dbe6f9f73bf7bb190bccdcc4c3fcd27863fb531a4c197c38b3ef3fb0b42bda14dbf505e18bff67cbebc6666663fcd27863f713da4c1119e943e7dff0b4273ce72bfbdd7a1be3232b7bc0000803fcd27863f713da4c11a27a33efa6d0b42195b73bf47d0963e7470c83d0000000025b4983fb531a4c190e5aa3e43770b42690250bf65230c3ff01b4d3ecdcccc3d25b4983ffc12a4c1caaeaf3eff7c0b42f4c1a0be60be623f7d12af3ecdcc4c3e25b4983f04eda3c1caaeaf3eff7c0b4249059a3e80bb623f6215b53e9a99993e25b4983f4bcea3c190e5aa3e43770b4299b34d3fed500c3f64cc6d3ecdcccc3e25b4983f8fc2a3c11a27a33efa6d0b426cf47f3fda5a52bbf5b3973c0000003f25b4983f4bcea3c1a4689b3eb2640b4228f44e3f762a0dbf17d752be9a99193f25b4983f04eda3c16a9f963ef55e0b42b5d39e3e6f1662bf7127b4be3333333f25b4983ffc12a4c16a9f963ef55e0b4207319abe199d61bfb672babecdcc4c3f25b4983fb531a4c1a4689b3eb2640b42bc194dbfa57f0cbfdd4a74be6666663f25b4983f713da4c11a27a33efa6d0b42671973bf475191be583408be0000803f25b4983f713da4c136c2ce3e78dc0a42256b73bfccd47f3e644f3b3e00000000c1e8ad3fb531a4c16825d53e3be90a42ecac50bf214ceb3e1b8cb43ecdcccc3dc1e8ad3ffc12a4c10318d93e1ef10a424b19a3be11883e3f2547163fcdcc4c3ec1e8ad3f04eda3c10318d93e1ef10a424cc2983e38943e3f42e9183f9a99993ec1e8ad3f4bcea3c16825d53e3be90a42db6a4d3f4696eb3eef91c23ecdcccc3ec1e8ad3f8fc2a3c136c2ce3e78dc0a420df87f3f656eceba69e57d3c0000003fc1e8ad3f4bcea3c1045fc83eb5cf0a429c02503fe351ecbe4046b6be9a99193fc1e8ad3f04eda3c1696cc43ed2c70a4218b1a13e581b3ebf6f3117bf3333333fc1e8ad3ffc12a4c1696cc43ed2c70a4278fb98bec8dc3dbf96be19bfcdcc4c3fc1e8ad3fb531a4c1055fc83eb5cf0a42b0104dbf7fa0ebbea900c4be6666663fc1e8ad3f713da4c136c2ce3e78dc0a42564c73bf5eab70bec6af50be0000803fc1e8ad3f713da4c1b4b70b3ff54a0a42217273bfa3b5513e8e5e6d3e000000003d9ec73fb531a4c1e2570e3fa5590a4266b850bfcad3c03e7a2de13ecdcccc3d3d9ec73ffc12a4c150f70f3fb9620a42af59a3be461b1c3f14bb393fcdcc4c3e3d9ec73f04eda3c150f70f3fb9620a428fe3983e9a221c3f9ceb3b3f9a99993e3d9ec73f4bcea3c1e2570e3fa5590a4287784d3f66f6c03e5fb8ec3ecdcccc3e3d9ec73f8fc2a3c1b4b70b3ff54a0a4282fa7f3f9bef3cba24bc533c0000003f3d9ec73f4bcea3c18617093f453c0a42c459503f3449c1bed226e2be9a99193f3d9ec73f04eda3c11878073f31330a42a18da23e93e71bbf2b133abf3333333f3d9ec73ffc12a4c11878073f31330a42d3fd98bee9cc1bbf582d3cbfcdcc4c3f3d9ec73fb531a4c18617093f453c0a4274444dbf90fcc0bed067edbe6666663f3d9ec73f713da4c1b4b70b3ff54a0a42de6373bf4abe44be441879be0000803f3d9ec73f713da4c154973e3f73b90942a17473bf1c192d3e068e843e000000008de3e63fb531a4c104c9403f3ac90942c5a150bfdb829f3ea42efa3ecdcccc3d8de3e63ffc12a4c12924423ffbd209420240a3bec719013f1f714d3fcdcc4c3e8de3e63f04eda3c12924423ffbd209426737993e6c25013f28564f3f9a99993e8de3e63f4bcea3c104c9403f3ac9094287984d3f2fa89f3ee0f9013fcdcccc3e8de3e63f8fc2a3c154973e3f73b90942f0fb7f3f713162b9974b363c0000003f8de3e63f4bcea3c1a4653c3faba90942ff6d503fcece9fbea6aafabe9a99193f8de3e63f04eda3c17f0a3b3fea9f0942098fa23eed2b01bfcc884dbf3333333f8de3e63ffc12a4c17f0a3b3fea9f094256a899be2b2001bf89444fbfcdcc4c3f8de3e63fb531a4c1a4653c3faba90942b69b4dbf67a89fbec4f401bf6666663f8de3e63f713da4c154973e3f73b909422b7573bfa10323bebfb287be0000803f8de3e63f713da4c10000803ff0270942eb7773bff5cf193e33488a3e00000000cd270640b531a4c1d818813fb837094259b33dbf9f19a73ee83a163fcdcccc3dcd270640fc12a4c16ac6813f79410942c8c051be2a93f33ef1fb5a3fcdcc4c3ecd27064004eda3c16ac6813f7941094279bdd13e5a03e33e2c184c3f9a99993ecd2706404bcea3c1d818813fb83709421f1a5e3f9880773e8c83de3ecdcccc3ecd2706408fc2a3c10000803ff0270942fa827e3f055e56bd5eb8c0bd0000003fcd2706404bcea3c150ce7d3f281809425ab33d3f7d1aa7bea93a16bf9a99193fcd27064004eda3c12b737c3f670e0942ddc0513e6b94f3be95fb5abf3333333fcd270640fc12a4c12b737c3f670e094285bdd1be8604e3bed7174cbfcdcc4c3fcd270640b531a4c150ce7d3f28180942221b5ebf2c7e77be2f80debe6666663fcd270640713da4c10000803ff02709427d7873bfffcc19be0f458abe0000803fcd2706400000a4c10000803f0ad70e420000000018bb5fbf65d7f8be0000003f00000000713da4c10000803f0ad70e4200000000e3ba5fbf23d8f8be0000803f0000003fb531a4c1d818813f42c70e4278489eb617bb5fbf64d7f8bede8d673f8c3c4b3ffc12a4c16ac6813f81bd0e42584a9eb640bb5fbfd3d6f8bede8d273f38bc793f04eda3c16ac6813f81bd0e42584a9e3640bb5fbfd3d6f8be42e4b03e38bc793f4bcea3c1d818813f42c70e4278489e3617bb5fbf64d7f8be0891c33d8c3c4b3f8fc2a3c10000803f0ad70e4200000000e3ba5fbf23d8f8be00000000ffffff3e4bcea3c150ce7d3fd2e60e42c7bf80b60ebb5fbf88d7f8be1091c33dcc0d533e04eda3c12b737c3f93f00e424ac180b630bb5fbf13d7f8be42e4b03e0079c83cfc12a4c12b737c3f93f00e424ac1803630bb5fbf13d7f8bee08d273f0079c83cb531a4c150ce7d3fd2e60e42c7bf80360ebb5fbf88d7f8bee08d673fda0d533e713da4c10000803f0ad70e4200000000e3ba5fbf23d8f8be0000803f0100003f0000a4c10000803ff02709420000000018bb5f3f65d7f8be0000003fcd270640713da4c10000803ff027094200000000e3ba5f3f23d8f8be0000803f0000003fb531a4c1d818813fb837094278489e3617bb5f3f64d7f8bede8d673f8c3c4b3ffc12a4c16ac6813f79410942584a9e3640bb5f3fd3d6f8bede8d273f38bc793f04eda3c16ac6813f79410942584a9eb640bb5f3fd3d6f8be42e4b03e38bc793f4bcea3c1d818813fb837094278489eb617bb5f3f64d7f8be0891c33d8c3c4b3f8fc2a3c10000803ff027094200000000e3ba5f3f23d8f8be00000000ffffff3e4bcea3c150ce7d3f28180942c7bf80360ebb5f3f88d7f8be1091c33dcc0d533e04eda3c12b737c3f670e09424ac1803630bb5f3f13d7f8be42e4b03e0079c83cfc12a4c12b737c3f670e09424ac180b630bb5f3f13d7f8bee08d273f0079c83cb531a4c150ce7d3f28180942c7bf80b60ebb5f3f88d7f8bee08d673fda0d533e713da4c10000803ff027094200000000e3ba5f3f23d8f8be0000803f0100003f
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: -20.5, y: 0.63807863, z: 34.9995}
+    m_Extent: {x: 0.030000687, y: 0.375789, z: 0.7354355}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0
 --- !u!1 &624858285
 GameObject:
   m_ObjectHideFlags: 0
@@ -5608,6 +5763,8 @@ GameObject:
   - component: {fileID: 659766069}
   - component: {fileID: 659766068}
   - component: {fileID: 659766074}
+  - component: {fileID: 659766075}
+  - component: {fileID: 659766076}
   m_Layer: 0
   m_Name: Rope
   m_TagString: Untagged
@@ -5696,11 +5853,14 @@ MonoBehaviour:
   startPoint: {fileID: 183383971}
   midPoint: {fileID: 0}
   endPoint: {fileID: 1820270606}
+  startAnchor: {fileID: 827170719}
+  endAnchor: {fileID: 771168056}
+  initialSlack: 0.1
   linePoints: 15
   stiffness: 650
   damping: 10
-  ropeLength: 2.5
-  extraSlack: 0.3
+  ropeLength: 2.1
+  extraSlack: 0.05
   ropeWidth: 0.1
   midPointWeight: 1
   midPointPosition: 0.5
@@ -5760,22 +5920,22 @@ LineRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Positions:
-  - {x: 0, y: 1, z: 1.1539993}
-  - {x: 0, y: 0.9015784, z: 0.99853265}
-  - {x: 0, y: 0.81721723, z: 0.8430659}
-  - {x: 0, y: 0.7469161, z: 0.68759924}
-  - {x: 0, y: 0.69067526, z: 0.53213245}
-  - {x: 0, y: 0.64849454, z: 0.37666574}
-  - {x: 0, y: 0.62037414, z: 0.22119905}
-  - {x: 0, y: 0.6063139, z: 0.0657323}
-  - {x: 0, y: 0.60631394, z: -0.089734465}
-  - {x: 0, y: 0.6203741, z: -0.24520114}
-  - {x: 0, y: 0.6484946, z: -0.4006679}
-  - {x: 0, y: 0.6906752, z: -0.5561345}
-  - {x: 0, y: 0.7469161, z: -0.7116013}
-  - {x: 0, y: 0.81721723, z: -0.867068}
-  - {x: 0, y: 0.9015784, z: -1.0225347}
-  - {x: 0, y: 1, z: -1.1780014}
+  - {x: 0, y: 1, z: 0.7099991}
+  - {x: 0, y: 0.8233557, z: 0.6152659}
+  - {x: 0, y: 0.67194635, z: 0.5205327}
+  - {x: 0, y: 0.5457719, z: 0.42579958}
+  - {x: 0, y: 0.4448322, z: 0.33106637}
+  - {x: 0, y: 0.36912748, z: 0.23633318}
+  - {x: 0, y: 0.31865773, z: 0.14160003}
+  - {x: 0, y: 0.29342282, z: 0.04686685}
+  - {x: 0, y: 0.29342282, z: -0.047866344}
+  - {x: 0, y: 0.3186577, z: -0.14259952}
+  - {x: 0, y: 0.36912754, z: -0.23733269}
+  - {x: 0, y: 0.4448322, z: -0.33206582}
+  - {x: 0, y: 0.54577184, z: -0.42679903}
+  - {x: 0, y: 0.67194635, z: -0.5215322}
+  - {x: 0, y: 0.8233557, z: -0.61626536}
+  - {x: 0, y: 1, z: -0.71099854}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 1
@@ -5850,7 +6010,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 659766067}
-  m_Mesh: {fileID: 2015021346}
+  m_Mesh: {fileID: 611988454}
 --- !u!4 &659766073
 Transform:
   m_ObjectHideFlags: 0
@@ -5881,10 +6041,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RopeGrabOrder
   firstEnd: 0
-  grabA: {fileID: 183383972}
-  snapA: {fileID: 183383975}
-  grabB: {fileID: 1820270607}
-  snapB: {fileID: 1820270610}
+  grabA: {fileID: 0}
+  snapA: {fileID: 0}
+  grabB: {fileID: 0}
+  snapB: {fileID: 0}
+--- !u!114 &659766075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 659766067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9d07be94faa5c44a984de539acf9fd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GogoGaga.OptimizedRopesAndCables.RopeDistanceLimiter
+  rope: {fileID: 659766070}
+  startGrab: {fileID: 183383975}
+  endGrab: {fileID: 1820270610}
+  anchorA: {fileID: 827170719}
+  anchorB: {fileID: 771168056}
+  safetyMargin: 0.02
+  searchIterations: 20
+--- !u!114 &659766076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 659766067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3123c99adf74e14f89c5f59f2441f63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GogoGaga.OptimizedRopesAndCables.RopeSlackController
+  rope: {fileID: 659766070}
+  startSnap: {fileID: 183383976}
+  endSnap: {fileID: 1820270611}
 --- !u!1001 &692397217
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6684,10 +6878,34 @@ MonoBehaviour:
       m_Calls: []
   m_SelectEntered:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1820270611}
+        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
+        m_MethodName: OnSelectEntered
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   m_SelectExited:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1820270611}
+        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
+        m_MethodName: OnSelectExited
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   m_StartingHoverFilters: []
   m_StartingSelectFilters: []
   m_ShowInteractableHoverMeshes: 1
@@ -6697,7 +6915,7 @@ MonoBehaviour:
   m_InteractableHoverScale: 1
   m_RecycleDelayTime: 1
   m_HoverSocketSnapping: 1
-  m_SocketSnappingRadius: 0.1
+  m_SocketSnappingRadius: 0.15
   m_SocketScaleMode: 0
   m_FixedScale: {x: 1, y: 1, z: 1}
   m_TargetBoundsSize: {x: 1, y: 1, z: 1}
@@ -6791,7 +7009,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91137f908bdf92445a6d70dd57b17cc2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SocketObjectFilter
-  expectedObject: {fileID: 1820270607}
+  expectedObject: {fileID: 1820270610}
 --- !u!1001 &807051347
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7429,10 +7647,34 @@ MonoBehaviour:
       m_Calls: []
   m_SelectEntered:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 183383976}
+        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
+        m_MethodName: OnSelectEntered
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   m_SelectExited:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 183383976}
+        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
+        m_MethodName: OnSelectExited
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   m_StartingHoverFilters: []
   m_StartingSelectFilters: []
   m_ShowInteractableHoverMeshes: 1
@@ -7442,7 +7684,7 @@ MonoBehaviour:
   m_InteractableHoverScale: 1
   m_RecycleDelayTime: 1
   m_HoverSocketSnapping: 1
-  m_SocketSnappingRadius: 0.1
+  m_SocketSnappingRadius: 0.15
   m_SocketScaleMode: 0
   m_FixedScale: {x: 1, y: 1, z: 1}
   m_TargetBoundsSize: {x: 1, y: 1, z: 1}
@@ -7536,7 +7778,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91137f908bdf92445a6d70dd57b17cc2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SocketObjectFilter
-  expectedObject: {fileID: 183383972}
+  expectedObject: {fileID: 183383975}
 --- !u!1 &841128059
 GameObject:
   m_ObjectHideFlags: 0
@@ -14070,8 +14312,8 @@ GameObject:
   - component: {fileID: 1820270606}
   - component: {fileID: 1820270609}
   - component: {fileID: 1820270608}
-  - component: {fileID: 1820270607}
   - component: {fileID: 1820270610}
+  - component: {fileID: 1820270611}
   m_Layer: 0
   m_Name: endpoint
   m_TagString: Untagged
@@ -14088,166 +14330,12 @@ Transform:
   m_GameObject: {fileID: 1820270605}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -20.5, y: 1, z: 33.822}
+  m_LocalPosition: {x: -20.5, y: 1, z: 34.289}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 659766073}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1820270607
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1820270605}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
-  m_InteractionManager: {fileID: 0}
-  m_Colliders: []
-  m_InteractionLayers:
-    m_Bits: 1
-  m_DistanceCalculationMode: 1
-  m_SelectMode: 0
-  m_FocusMode: 1
-  m_CustomReticle: {fileID: 0}
-  m_AllowGazeInteraction: 0
-  m_AllowGazeSelect: 0
-  m_OverrideGazeTimeToSelect: 0
-  m_GazeTimeToSelect: 0.5
-  m_OverrideTimeToAutoDeselectGaze: 0
-  m_TimeToAutoDeselectGaze: 3
-  m_AllowGazeAssistance: 0
-  m_FirstHoverEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_LastHoverExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_HoverEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_HoverExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FirstSelectEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_LastSelectExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_SelectEntered:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1820270610}
-        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
-        m_MethodName: OnSelectEntered
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  m_SelectExited:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1820270610}
-        m_TargetAssemblyTypeName: GogoGaga.OptimizedRopesAndCables.RopeEndSnap, Assembly-CSharp
-        m_MethodName: OnSelectExited
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  m_FirstFocusEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_LastFocusExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FocusEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FocusExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Activated:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Deactivated:
-    m_PersistentCalls:
-      m_Calls: []
-  m_StartingHoverFilters: []
-  m_StartingSelectFilters: []
-  m_StartingInteractionStrengthFilters: []
-  m_AutoFindParentInteractableInHierarchy: 0
-  m_ParentInteractableObject: {fileID: 0}
-  m_AttachTransform: {fileID: 0}
-  m_SecondaryAttachTransform: {fileID: 0}
-  m_UseDynamicAttach: 0
-  m_MatchAttachPosition: 1
-  m_MatchAttachRotation: 1
-  m_SnapToColliderVolume: 1
-  m_ReinitializeDynamicAttachEverySingleGrab: 1
-  m_AttachEaseInTime: 0.15
-  m_MovementType: 0
-  m_PredictedVisualsTransform: {fileID: 0}
-  m_VelocityDamping: 1
-  m_VelocityScale: 1
-  m_AngularVelocityDamping: 1
-  m_AngularVelocityScale: 1
-  m_TrackPosition: 1
-  m_SmoothPosition: 0
-  m_SmoothPositionAmount: 8
-  m_TightenPosition: 0.1
-  m_TrackRotation: 1
-  m_SmoothRotation: 0
-  m_SmoothRotationAmount: 8
-  m_TightenRotation: 0.1
-  m_TrackScale: 1
-  m_SmoothScale: 0
-  m_SmoothScaleAmount: 8
-  m_TightenScale: 0.1
-  m_ThrowOnDetach: 0
-  m_ThrowSmoothingDuration: 0.25
-  m_ThrowSmoothingCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  m_ThrowVelocityScale: 1.5
-  m_ThrowAngularVelocityScale: 1
-  m_ForceGravityOnDetach: 0
-  m_UnparentTransformOnGrab: 1
-  m_RetainTransformParent: 1
-  m_StartingSingleGrabTransformers: []
-  m_StartingMultipleGrabTransformers: []
-  m_AddDefaultGrabTransformers: 1
-  m_FarAttachMode: 0
-  m_LimitLinearVelocity: 0
-  m_LimitAngularVelocity: 0
-  m_MaxLinearVelocityDelta: 10
-  m_MaxAngularVelocityDelta: 20
 --- !u!54 &1820270608
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -14297,6 +14385,137 @@ SphereCollider:
   m_Radius: 0.03
   m_Center: {x: 0, y: -0.003, z: 0.02}
 --- !u!114 &1820270610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1820270605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b7bc2ca3d5a873438982c842b9d0708, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RopeConstrainedGrabInteractable
+  m_InteractionManager: {fileID: 0}
+  m_Colliders: []
+  m_InteractionLayers:
+    m_Bits: 1
+  m_DistanceCalculationMode: 1
+  m_SelectMode: 0
+  m_FocusMode: 1
+  m_CustomReticle: {fileID: 0}
+  m_AllowGazeInteraction: 0
+  m_AllowGazeSelect: 0
+  m_OverrideGazeTimeToSelect: 0
+  m_GazeTimeToSelect: 0.5
+  m_OverrideTimeToAutoDeselectGaze: 0
+  m_TimeToAutoDeselectGaze: 3
+  m_AllowGazeAssistance: 0
+  m_FirstHoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastHoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstSelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastSelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstFocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastFocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Activated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Deactivated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_StartingHoverFilters: []
+  m_StartingSelectFilters: []
+  m_StartingInteractionStrengthFilters: []
+  m_AutoFindParentInteractableInHierarchy: 0
+  m_ParentInteractableObject: {fileID: 0}
+  m_AttachTransform: {fileID: 0}
+  m_SecondaryAttachTransform: {fileID: 0}
+  m_UseDynamicAttach: 0
+  m_MatchAttachPosition: 1
+  m_MatchAttachRotation: 1
+  m_SnapToColliderVolume: 1
+  m_ReinitializeDynamicAttachEverySingleGrab: 1
+  m_AttachEaseInTime: 0.15
+  m_MovementType: 0
+  m_PredictedVisualsTransform: {fileID: 0}
+  m_VelocityDamping: 1
+  m_VelocityScale: 1
+  m_AngularVelocityDamping: 1
+  m_AngularVelocityScale: 1
+  m_TrackPosition: 1
+  m_SmoothPosition: 0
+  m_SmoothPositionAmount: 8
+  m_TightenPosition: 0.1
+  m_TrackRotation: 1
+  m_SmoothRotation: 0
+  m_SmoothRotationAmount: 8
+  m_TightenRotation: 0.1
+  m_TrackScale: 1
+  m_SmoothScale: 0
+  m_SmoothScaleAmount: 8
+  m_TightenScale: 0.1
+  m_ThrowOnDetach: 1
+  m_ThrowSmoothingDuration: 0.25
+  m_ThrowSmoothingCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  m_ThrowVelocityScale: 1.5
+  m_ThrowAngularVelocityScale: 1
+  m_ForceGravityOnDetach: 0
+  m_UnparentTransformOnGrab: 1
+  m_RetainTransformParent: 1
+  m_StartingSingleGrabTransformers: []
+  m_StartingMultipleGrabTransformers: []
+  m_AddDefaultGrabTransformers: 1
+  m_FarAttachMode: 0
+  m_LimitLinearVelocity: 0
+  m_LimitAngularVelocity: 0
+  m_MaxLinearVelocityDelta: 10
+  m_MaxAngularVelocityDelta: 20
+  distanceLimiter: {fileID: 659766075}
+--- !u!114 &1820270611
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -15716,184 +15935,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1999169001}
   m_CullTransparentMesh: 1
---- !u!43 &2015021346
-Mesh:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: RopeMesh
-  serializedVersion: 12
-  m_SubMeshes:
-  - serializedVersion: 2
-    firstByte: 0
-    indexCount: 660
-    topology: 0
-    baseVertex: 0
-    firstVertex: 0
-    vertexCount: 145
-    localAABB:
-      m_Center: {x: -20.5, y: 0.8002214, z: 34.988}
-      m_Extent: {x: 0.030000687, y: 0.22413129, z: 1.1808662}
-  m_Shapes:
-    vertices: []
-    shapes: []
-    channels: []
-    fullWeights: []
-  m_BindPose: []
-  m_BoneNameHashes: 
-  m_RootBoneNameHash: 0
-  m_BonesAABB: []
-  m_VariableBoneCountWeights:
-    m_Data: 
-  m_MeshCompression: 0
-  m_IsReadable: 1
-  m_KeepVertices: 1
-  m_KeepIndices: 1
-  m_IndexFormat: 0
-  m_IndexBuffer: 000001000b0001000c000b00010002000c0002000d000c00020003000d0003000e000d00030004000e0004000f000e00040005000f00050010000f0005000600100006001100100006000700110007001200110007000800120008001300120008000900130009001400130009000a0014000a00150014000b000c0016000c00170016000c000d0017000d00180017000d000e0018000e00190018000e000f0019000f001a0019000f0010001a0010001b001a00100011001b0011001c001b00110012001c0012001d001c00120013001d0013001e001d00130014001e0014001f001e00140015001f00150020001f0016001700210017002200210017001800220018002300220018001900230019002400230019001a0024001a00250024001a001b0025001b00260025001b001c0026001c00270026001c001d0027001d00280027001d001e0028001e00290028001e001f0029001f002a0029001f0020002a0020002b002a00210022002c0022002d002c00220023002d0023002e002d00230024002e0024002f002e00240025002f00250030002f0025002600300026003100300026002700310027003200310027002800320028003300320028002900330029003400330029002a0034002a00350034002a002b0035002b00360035002c002d0037002d00380037002d002e0038002e00390038002e002f0039002f003a0039002f0030003a0030003b003a00300031003b0031003c003b00310032003c0032003d003c00320033003d0033003e003d00330034003e0034003f003e00340035003f00350040003f0035003600400036004100400037003800420038004300420038003900430039004400430039003a0044003a00450044003a003b0045003b00460045003b003c0046003c00470046003c003d0047003d00480047003d003e0048003e00490048003e003f0049003f004a0049003f0040004a0040004b004a00400041004b0041004c004b00420043004d0043004e004d00430044004e0044004f004e00440045004f00450050004f0045004600500046005100500046004700510047005200510047004800520048005300520048004900530049005400530049004a0054004a00550054004a004b0055004b00560055004b004c0056004c00570056004d004e0058004e00590058004e004f0059004f005a0059004f0050005a0050005b005a00500051005b0051005c005b00510052005c0052005d005c00520053005d0053005e005d00530054005e0054005f005e00540055005f00550060005f0055005600600056006100600056005700610057006200610058005900630059006400630059005a0064005a00650064005a005b0065005b00660065005b005c0066005c00670066005c005d0067005d00680067005d005e0068005e00690068005e005f0069005f006a0069005f0060006a0060006b006a00600061006b0061006c006b00610062006c0062006d006c00630064006e0064006f006e00640065006f00650070006f0065006600700066007100700066006700710067007200710067006800720068007300720068006900730069007400730069006a0074006a00750074006a006b0075006b00760075006b006c0076006c00770076006c006d0077006d007800770079007a007b0079007b007c0079007c007d0079007d007e0079007e007f0079007f008000790080008100790081008200790082008300790083008400850086008700850087008800850088008900850089008a0085008a008b0085008b008c0085008c008d0085008d008e0085008e008f0085008f009000
-  m_VertexData:
-    serializedVersion: 3
-    m_VertexCount: 145
-    m_Channels:
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 3
-    - stream: 0
-      offset: 12
-      format: 0
-      dimension: 3
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 24
-      format: 0
-      dimension: 2
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    m_DataSize: 4640
-    _typelessdata: 713da4c10000803fb29d10428d7873bf420a873ea4df24be0000000000000000b531a4c12fed813f49941042b40c5ebfc66fd93ef6d184becdcccc3d00000000fc12a4c1fc1d833f798e1042ee5dd1be6756473fa6a7f3becdcc4c3e0000000004eda3c1fc1d833f798e1042cfb6513edecb553f29af02bf9a99993e000000004bcea3c12fed813f49941042199d3d3f64c3123f345eb3becdcccc3e000000008fc2a3c10000803fb29d104202857e3fccadbb3d625365bd0000003f000000004bcea3c1a2257c3f1ba7104279ed5d3f80dfd9bea5eb843e9a99193f0000000004eda3c107c4793febac10422919d13e058347bf9850f33e3333333f00000000fc12a4c107c4793febac10424fb751be15f255bf8470023fcdcc4c3f00000000b531a4c1a3257c3f1ba710426f833dbffdef12bf9a38b33e6666663f00000000713da4c10000803fb29d10422f6873bfe86387be483c253e0000803f00000000713da4c1508e5b3fe6ae0f42877473bf8ed0893e2dd01bbe0000000059e38b3eb531a4c140a25f3f27a70f42f4964ebf5c4a043f585e92becdcccc3d59e38b3efc12a4c17027623f5ea20f428f649cbe44f7553f8a94e9becdcc4c3e59e38b3e04eda3c17027623f5ea20f4270ca9f3e3ee6553fcd83e7be9a99993e59e38b3e4bcea3c140a25f3f27a70f422c924f3ff635043f42018dbecdcccc3e59e38b3e8fc2a3c1508e5b3fe6ae0f4278fe7f3fe2e93cbad7fcde3b0000003f59e38b3e4bcea3c1607a573fa5b60f42166a4e3f318d04bfb869923e9a99193f59e38b3e04eda3c130f5543f6ebb0f42c2409c3e882156bf6711e93e3333333f59e38b3efc12a4c130f5543f6ebb0f4277799fbe091c56bf91f4e63ecdcc4c3f59e38b3eb531a4c1607a573fa5b60f428f5d4fbfc58a04bf75f88c3e6666663f59e38b3e713da4c1508e5b3fe6ae0f42666773bf87c08cbe194d123e0000803f59e38b3e713da4c1e5353f3f1ac00e429c7373bf5879913ef602fabd00000000e007083fb531a4c14d7c433f4dba0e4217a84ebf6c6c0b3f41e668becdcccc3de007083ffc12a4c1ae20463fb8b60e42e2969cbe0c7e613ff507b9becdcc4c3ee007083f04eda3c1ae20463fb8b60e426b8a9f3e4c6a613f92dfb6be9a99993ee007083f4bcea3c14d7c433f4dba0e42e77c4f3fc0550b3f47a65dbecdcccc3ee007083f8fc2a3c1e5353f3f1ac00e4251fe7f3fa6aa64ba56f3e83b0000003fe007083f4bcea3c17def3a3fe7c50e426b734e3f07bc0bbf3fd6683e9a99193fe007083f04eda3c11c4b383f7cc90e4230699c3ebaa961bf4b59b83e3333333fe007083ffc12a4c11c4b383f7cc90e421f329fbe33a161bf541db63ecdcc4c3fe007083fb531a4c17def3a3fe7c50e423c414fbf7fb60bbf16555d3e6666663fe007083f713da4c1e5353f3f1ac00e421d6473bffa2794beab93e33d0000803fe007083f713da4c1bcf62a3f4ed10d42cd7273bf29ec973e15a9b2bd00000000e211473fb531a4c129632f3fb4cd0d42cbc14ebf034a113f27e223becdcccc3de211473ffc12a4c10a1f323f7bcb0d42b2e79cbe7afa6a3f251881becdcc4c3ee211473f04eda3c10a1f323f7bcb0d4254309f3eace56a3ff9bd7dbe9a99993ee211473f4bcea3c129632f3fb4cd0d426d604f3fe032113f453918becdcccc3ee211473f8fc2a3c1bcf62a3f4ed10d4239fe7f3f15a083ba7b6cef3b0000003fe211473f4bcea3c14f8a263fe8d40d42e9854e3fc2a311bfe49f233e9a99193fe211473f04eda3c16ece233f21d70d420aae9c3e69216bbff941803e3333333fe211473ffc12a4c16ece233f21d70d42dad59ebe68156bbf98db7b3ecdcc4c3fe211473fb531a4c14f8a263fe8d40d42891f4fbf849911bfe79d173e6666663fe211473f713da4c1bcf62a3f4ed10d427e6173bf61169abeef0e993d0000803fe211473f713da4c1d7d01e3f82e20c42497273bf726a9c3e3f2446bd000000000bff813fb531a4c1d351233f49e10c4214e44ebfc32e153f0baaaebdcdcccc3d0bff813ffc12a4c1681a263f88e00c420f569dbe984a713f4c3606becdcc4c3e0bff813f04eda3c1681a263f88e00c4285c09e3ec036713f42b201be9a99993e0bff813f4bcea3c1d351233f49e10c42ee3d4f3f051a153f23d696bdcdcccc3e0bff813f8fc2a3c1d7d01e3f82e20c422efe7f3ff76b8eba5376f13b0000003f0bff813f4bcea3c1db4f1a3fbbe30c42c1a24e3f948d15bfe9b8ad3d9a99193f0bff813f04eda3c14687173f7ce40c42d00f9d3e846671bfae58043e3333333f0bff813ffc12a4c14687173f7ce40c42d3699ebe075771bf472aff3dcdcc4c3f0bff813fb531a4c1db4f1a3fbbe30c42bcfa4ebf467e15bf6a15953d6666663f0bff813f713da4c1d7d01e3f82e20c42376073bfb6cc9dbe053a0e3d0000803f0bff813f713da4c135c41a3fb6f30b42367273bf5e539e3edee2e5bb000000001aea9f3fb531a4c131451f3feff40b42320c4fbf498c163fdbb4cdbbcdcccc3d1aea9f3ffc12a4c1c60d223fb0f50b429dd89dbe7b87733f1faa51bbcdcc4c3e1aea9f3f04eda3c1c60d223fb0f50b42f8429e3e8676733f8d4f9f3a9a99993e1aea9f3f4bcea3c131451f3feff40b420f184f3f827c163feae9b13bcdcccc3e1aea9f3f8fc2a3c135c41a3fb6f30b4238fe7f3f55b68fba8fddee3b0000003f1aea9f3f4bcea3c13943163f7df20b425cc84e3fd4e916bf75b0b83b9a99193f1aea9f3f04eda3c1a47a133fbcf10b423d879d3ef09473bfe233b33a3333333f1aea9f3ffc12a4c1a47a133fbcf10b4273f59dbec88273bf109657bbcdcc4c3f1aea9f3fb531a4c13943163f7df20b420ed64ebf80d616bf35c6d3bb6666663f1aea9f3f713da4c135c41a3fb6f30b42ab6073bfc5be9ebe7b7ce9bb0000803f1aea9f3f713da4c1d6d01e3fea040b42a17273bff35a9d3ec8370e3d0000000029d5bd3fb531a4c1433d233f84080b4276354fbf572c153f1535953dcdcccc3d29d5bd3ffc12a4c124f9253fbd0a0b4266609ebece56713f1a95ff3dcdcc4c3e29d5bd3f04eda3c123f9253fbd0a0b4236c49d3ee749713f5b41043e9a99993e29d5bd3f4bcea3c1433d233f84080b42d4f24e3f4122153f52f5ac3dcdcccc3e29d5bd3f8fc2a3c1d6d01e3fea040b4252fe7f3f2d1c87bac341e83b0000003f29d5bd3f4bcea3c169641a3f50010b42a9f24e3fad8215bf40c596bd9a99193f29d5bd3f04eda3c189a8173f17ff0a4290089e3eaa5671bfdd7e01be3333333f29d5bd3ffc12a4c189a8173f17ff0a42d0829dbeab4371bf4c2b06becdcc4c3f29d5bd3fb531a4c169641a3f50010b422eb54ebf3b6d15bfaf31afbd6666663f29d5bd3f713da4c1d6d01e3fea040b42ba6273bf2cc79cbecdee46bd0000803f29d5bd3f713da4c1bcf62a3f1e160a42677373bfc9a8993eecd2983d00000000434bdc3fb531a4c1243d2f3feb1b0a42235b4fbf2e46113f4785173ecdcccc3d434bdc3ffc12a4c185e1313f801f0a42e3de9ebe590f6b3f591f7c3ecdcc4c3e434bdc3f04eda3c185e1313f801f0a42a7529d3ea4066b3fb53c803e9a99993e434bdc3f4bcea3c1243d2f3feb1b0a420fd24e3fdb40113f121b233ecdcccc3e434bdc3f8fc2a3c1bcf62a3f1e160a4275fe7f3fdf2c6eba0fc6de3b0000003f434bdc3f4bcea3c154b0263f51100a42bb1c4f3f3a9111bff85918be9a99193f434bdc3f04eda3c1f30b243fbc0c0a4291869e3ee3056bbfc7897dbe3333333f434bdc3ffc12a4c1f30b243fbc0c0a422c1e9dbefff36abf140581becdcc4c3f434bdc3fb531a4c154b0263f51100a42099b4ebfdf7b11bfa32c24be6666663f434bdc3f713da4c1bcf62a3f1e160a42cb6573bf673698be0424b3bd0000803f434bdc3f713da4c1e5353f3f522709424d7473bf6ac7933e962be33d0000000044d0fb3fb531a4c1d549433f112f0942f1794fbf71680b3f66165d3ecdcccc3d44d0fb3ffc12a4c105cf453fda3309425a479fbede96613fec3db63ecdcc4c3e44d0fb3f04eda3c105cf453fda33094283f89c3e7091613f5f56b83e9a99993e44d0fb3f4bcea3c1d549433f112f0942e5b74e3faf660b3f9e3c683ecdcccc3e44d0fb3f8fc2a3c1e5353f3f522709429dfe7f3f72ff46ba189fd33b0000003f44d0fb3f4bcea3c1f5213b3f931f094247424f3f87a60bbf98e65dbe9a99193f44d0fb3f04eda3c1c59c383fca1a094231f49e3e108961bfa9cab6be3333333f44d0fb3ffc12a4c1c59c383fca1a094258cf9cbe747961bf8ceeb8becdcc4c3f44d0fb3fb531a4c1f5213b3f931f09427e884ebf7a930bbf4c3069be6666663f44d0fb3f713da4c1e5353f3f52270942336973bf81b191be0680fabd0000803f44d0fb3f713da4c1508e5b3f86380842387573bf4d718c3ea20d123e00000000af6d0e40b531a4c1ae685f3fef410842dda04fbfef2e043f0ec58c3ecdcccc3daf6d0e40fc12a4c149ca613fbf47084215f39fbebcf5553f662ee73ecdcc4c3eaf6d0e4004eda3c149ca613fbf4708426b759c3e4007563fa34ee93e9a99993eaf6d0e404bcea3c1ae685f3fef4108420d9b4e3fb94b043f4d42923ecdcccc3eaf6d0e408fc2a3c1508e5b3f86380842b4fe7f3f7dc2adb9a98bcd3b0000003faf6d0e404bcea3c1f2b3573f1d2f0842ee704f3f5c6804bfcc078dbe9a99193faf6d0e4004eda3c15752553f4d29084299569f3e2e0c56bf5947e7be3333333faf6d0e40fc12a4c15752553f4d290842d2d69cbe72fa55bf333ce9becdcc4c3faf6d0e40b531a4c1f3b3573f1d2f08428d9b4ebfef4b04bfb73e92be6666663faf6d0e40713da4c1508e5b3f86380842287573bf07ce89be44c91bbe0000803faf6d0e40713da4c10000803fba4907428f7873bf440a873ea7df243e000000001aea1f40b531a4c12fed813f2353074232b13dbfc9ba123f4d25b33ecdcccc3d1aea1f40fc12a4c1fd1d833ff3580742cbb651be32df553f858f023fcdcc4c3e1aea1f4004eda3c1fc1d833ff35807421db5d13e9b55473f3b5ff33e9a99993e1aea1f404bcea3c12fed813f235307429c1a5e3fe04fd93e22a9843ecdcccc3e1aea1f408fc2a3c10000803fba490742fd827e3fec37bcbde3cc65bd0000003f1aea1f404bcea3c1a2257c3f5140074228b13d3fd2ba12bf5625b3be9a99193f1aea1f4004eda3c107c4793f813a074205b7513e31df55bf838f02bf3333333f1aea1f40fc12a4c107c4793f813a074235b5d1be975547bf3a5ff3becdcc4c3f1aea1f40b531a4c1a3257c3f514007429c1a5ebfde4fd9be22a984be6666663f1aea1f40713da4c10000803fba4907428a7873bf5a0a87bec2df24be0000803f1aea1f400000a4c10000803fb29d1042382b34b4076405bf63805abf0000003f00000000713da4c10000803fb29d104200000000dd6705bf0c7e5abf0000803f0000003fb531a4c12fed813f49941042663a3c38696405bf28805abfde8d673f8c3c4b3ffc12a4c1fc1d833f798e1042833e3c38c66105bfc5815abfde8d273f38bc793f04eda3c1fc1d833f798e1042833e3cb8c66105bfc5815abf42e4b03e38bc793f4bcea3c12fed813f49941042663a3cb8696405bf28805abf0891c33d8c3c4b3f8fc2a3c10000803fb29d104200000000dd6705bf0c7e5abf00000000ffffff3e4bcea3c1a2257c3f1ba71042836b3e385f6405bf2f805abf1091c33dcc0d533e04eda3c107c4793febac1042a06f3e38b46105bfd0815abf42e4b03e0079c83cfc12a4c107c4793febac10427df441b8ae6105bfd0815abfe08d273f0079c83cb531a4c1a3257c3f1ba7104260f041b8676405bf28805abfe08d673fda0d533e713da4c10000803fb29d104200000000f66705bffc7d5abf0000803f0100003f0000a4c10000803fba4907425d7e9f340264053f67805abf0000003f1aea1f40713da4c10000803fba49074200000000dd67053f0c7e5abf0000803f0000003fb531a4c12fed813f23530742d88d40b85464053f34805abfde8d673f8c3c4b3ffc12a4c1fd1d833ff3580742398839b8a961053fd6815abfde8d273f38bc793f04eda3c1fc1d833ff358074241484338bd61053fc9815abf42e4b03e38bc793f4bcea3c12fed813f23530742663a3c386964053f28805abf0891c33d8c3c4b3f8fc2a3c10000803fba49074200000000dd67053f0c7e5abf00000000ffffff3e4bcea3c1a2257c3f51400742836b3eb85f64053f2f805abf1091c33dcc0d533e04eda3c107c4793f813a0742a06f3eb8b461053fd0815abf42e4b03e0079c83cfc12a4c107c4793f813a07427df44138ae61053fd0815abfe08d273f0079c83cb531a4c1a3257c3f5140074260f041386764053f28805abfe08d673fda0d533e713da4c10000803fba49074200000000f667053ffc7d5abf0000803f0100003f
-  m_CompressedMesh:
-    m_Vertices:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_UV:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Normals:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Tangents:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Weights:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_NormalSigns:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_TangentSigns:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_FloatColors:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_BoneIndices:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Triangles:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_UVInfo: 0
-  m_LocalAABB:
-    m_Center: {x: -20.5, y: 0.8002214, z: 34.988}
-    m_Extent: {x: 0.030000687, y: 0.22413129, z: 1.1808662}
-  m_MeshUsageFlags: 0
-  m_CookingOptions: 30
-  m_BakedConvexCollisionMesh: 
-  m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1
-  'm_MeshMetrics[1]': 1
-  m_MeshOptimizationFlags: 1
-  m_StreamData:
-    serializedVersion: 2
-    offset: 0
-    size: 0
-    path: 
-  m_MeshLodInfo:
-    serializedVersion: 2
-    m_LodSelectionCurve:
-      serializedVersion: 1
-      m_LodSlope: 0
-      m_LodBias: 0
-    m_NumLevels: 1
-    m_SubMeshes:
-    - serializedVersion: 2
-      m_Levels:
-      - serializedVersion: 1
-        m_IndexStart: 0
-        m_IndexCount: 0
 --- !u!1 &2018379304
 GameObject:
   m_ObjectHideFlags: 0
