@@ -21,6 +21,12 @@ GameObject:
   - component: {fileID: 4248064809159308}
   - component: {fileID: 33348347623287276}
   - component: {fileID: 23272302114080206}
+  - component: {fileID: 65000000000000100}
+  - component: {fileID: 65000000000000101}
+  - component: {fileID: 65000000000000102}
+  - component: {fileID: 65000000000000103}
+  - component: {fileID: 65000000000000104}
+  - component: {fileID: 65000000000000105}
   m_Layer: 0
   m_Name: Walls_01
   m_TagString: Untagged
@@ -80,3 +86,75 @@ MeshFilter:
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 1413319329232398}
   m_Mesh: {fileID: 4300000, guid: 786e4fc6b7b54924f802bcb188c5c68a, type: 3}
+--- !u!65 &65000000000000100
+BoxCollider:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1413319329232398}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 8.1000, y: 3.0000, z: 0.2500}
+  m_Center: {x: 0.0000, y: 0.0000, z: 2.4250}
+--- !u!65 &65000000000000101
+BoxCollider:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1413319329232398}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 8.1000, y: 3.0000, z: 0.2500}
+  m_Center: {x: 0.0000, y: 0.0000, z: -2.4250}
+--- !u!65 &65000000000000102
+BoxCollider:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1413319329232398}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 0.2500, y: 3.0000, z: 5.1000}
+  m_Center: {x: 3.9250, y: 0.0000, z: 0.0000}
+--- !u!65 &65000000000000103
+BoxCollider:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1413319329232398}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 0.2500, y: 3.0000, z: 1.1500}
+  m_Center: {x: -3.9250, y: 0.0000, z: -1.9750}
+--- !u!65 &65000000000000104
+BoxCollider:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1413319329232398}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 0.2500, y: 3.0000, z: 2.3900}
+  m_Center: {x: -3.9250, y: 0.0000, z: 1.3550}
+--- !u!65 &65000000000000105
+BoxCollider:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1413319329232398}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 0.2500, y: 0.8000, z: 1.5600}
+  m_Center: {x: -3.9250, y: 1.1000, z: -0.6200}
