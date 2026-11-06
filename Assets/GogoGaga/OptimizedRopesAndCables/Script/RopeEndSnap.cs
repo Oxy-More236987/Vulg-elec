@@ -1,0 +1,122 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+// XRI 3.x. Avec XRI 2.x, supprimer les deux lignes "using ...Interactables;" et "using ...Interactors;"
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace GogoGaga.OptimizedRopesAndCables
+{
+    /// <summary>
+    /// A mettre sur l'extrémité de la corde (avec le XRGrabInteractable).
+    /// Select Entered -> OnSelectEntered, Select Exited -> OnSelectExited.
+    ///
+    /// - Pris par un XRSocketInteractor : le socket le place, et il n'est plus attrapable.
+    /// - Relâché par la main sans être pris par un socket : retour au point d'origine.
+    /// </summary>
+    [RequireComponent(typeof(XRGrabInteractable))]
+    public class RopeEndSnap : MonoBehaviour
+    {
+        [Tooltip("Délai laissé au socket pour prendre l'objet après le relâchement de la main")]
+        [SerializeField] private float snapGraceTime = 0.1f;
+
+        public bool IsSnapped => snapped;
+
+        private XRGrabInteractable grab;
+        private Rigidbody rb;
+        private Transform originParent;
+        private Vector3 originLocalPosition;
+        private Quaternion originLocalRotation;
+        private bool snapped;
+        private InteractionLayerMask originLayers;
+        private bool originKinematic;
+
+        private void Awake()
+        {
+            grab = GetComponent<XRGrabInteractable>();
+            rb = GetComponent<Rigidbody>();
+            originLayers = grab.interactionLayers;
+            if (rb) originKinematic = rb.isKinematic;
+
+            originParent = transform.parent;
+            originLocalPosition = transform.localPosition;
+            originLocalRotation = transform.localRotation;
+        }
+
+        public void OnSelectEntered(SelectEnterEventArgs args)
+        {
+            StopAllCoroutines();
+
+            if (args.interactorObject is XRSocketInteractor && !snapped)
+            {
+                snapped = true;
+                grab.interactionLayers = 0;       // plus personne ne peut le prendre
+                StartCoroutine(LockRoutine());
+            }
+        }
+
+        public void OnSelectExited(SelectExitEventArgs args)
+        {
+            if (snapped) return;
+            StartCoroutine(ReturnIfNotSnappedRoutine());
+        }
+
+        /// <summary>
+        /// Réinitialise l'extrémité : retour au point d'origine, et elle redevient attrapable
+        /// (même si elle avait été snappée). A appeler depuis un autre script ou un UnityEvent.
+        /// </summary>
+        public void ResetEnd()
+        {
+            StopAllCoroutines();
+
+            // Si une main ou un socket la tient encore, on la libère
+            if (grab.isSelected && grab.interactionManager)
+            {
+                grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)grab);
+            }
+
+            snapped = false;
+            grab.interactionLayers = originLayers;
+            grab.enabled = true;
+            if (rb) rb.isKinematic = originKinematic;
+
+            MoveToOrigin();
+        }
+
+        private IEnumerator LockRoutine()
+        {
+            yield return null;
+            grab.enabled = false;                 // définitivement plus grabbable
+            if (rb) rb.isKinematic = true;        // reste à la position donnée par le socket
+        }
+
+        private IEnumerator ReturnIfNotSnappedRoutine()
+        {
+            yield return new WaitForSeconds(snapGraceTime);   // le socket a-t-il pris l'objet ?
+
+            if (grab.isSelected || snapped) yield break;
+
+            MoveToOrigin();
+        }
+
+        private void MoveToOrigin()
+        {
+            if (originParent)
+            {
+                transform.SetPositionAndRotation(
+                    originParent.TransformPoint(originLocalPosition),
+                    originParent.rotation * originLocalRotation);
+            }
+            else
+            {
+                transform.SetPositionAndRotation(originLocalPosition, originLocalRotation);
+            }
+
+            if (rb && !rb.isKinematic)
+            {
+                rb.linearVelocity = Vector3.zero;     // Unity 6. Sur Unity 2022 : rb.velocity
+                rb.angularVelocity = Vector3.zero;
+            }
+        }
+    }
+}

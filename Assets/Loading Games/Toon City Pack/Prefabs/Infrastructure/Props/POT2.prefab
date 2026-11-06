@@ -26,8 +26,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -13.37, y: 0, z: -17.54}
-  m_LocalScale: {x: 0.5363085, y: 0.5363085, z: 0.5363085}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.33, y: 0.33, z: 0.33}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 352626932496047834}
   - {fileID: 1818869191157528330}
@@ -124,6 +124,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1589628343459979109, guid: 69f3629f7f4b5dc419882b5ab6d950cd, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2109001990769165791, guid: 69f3629f7f4b5dc419882b5ab6d950cd, type: 3}
       propertyPath: m_Name
       value: Poteau1_seul
@@ -199,6 +203,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3565935463591586890, guid: 0e91bd74990bd8d4fb58724d68df1ba5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3565935463591586890, guid: 0e91bd74990bd8d4fb58724d68df1ba5, type: 3}
+      propertyPath: m_ConstrainProportionsScale
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4194944472735839984, guid: 0e91bd74990bd8d4fb58724d68df1ba5, type: 3}

@@ -72,15 +72,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.53630847
+      value: 0.33
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.53630847
+      value: 0.33
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.53630847
+      value: 0.33
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -122,13 +122,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -6011371376161437932, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 9d73f41c7719ba2449097a8c12e0a3aa, type: 2}
     - target: {fileID: 919132149155446097, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
       propertyPath: m_Name
-      value: Poteau1_seul
+      value: POT1
       objectReference: {fileID: 0}
     - target: {fileID: 6113248285220273500, guid: 1b1c29dd6ddf6d145ba648f4f5c8b9c1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
