@@ -20,6 +20,8 @@ namespace GogoGaga.OptimizedRopesAndCables
         [Tooltip("Délai laissé au socket pour prendre l'objet après le relâchement de la main")]
         [SerializeField] private float snapGraceTime = 0.1f;
 
+        public bool IsSnapped => snapped;
+
         private XRGrabInteractable grab;
         private Rigidbody rb;
         private Transform originParent;

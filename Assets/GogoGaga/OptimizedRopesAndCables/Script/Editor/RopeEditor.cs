@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEditor;
 
@@ -7,9 +8,15 @@ namespace GogoGaga.OptimizedRopesAndCables
     public class RopeEditor : Editor
     {
         private Rope component;
+
         private SerializedProperty startPoint;
         private SerializedProperty midPoint;
         private SerializedProperty endPoint;
+
+        private SerializedProperty startAnchor;
+        private SerializedProperty endAnchor;
+        private SerializedProperty initialSlack;
+
         private SerializedProperty linePoints;
         private SerializedProperty ropeWidth;
         private SerializedProperty stiffness;
@@ -21,9 +28,15 @@ namespace GogoGaga.OptimizedRopesAndCables
         private void OnEnable()
         {
             component = (Rope)target;
+
             startPoint = serializedObject.FindProperty("startPoint");
             midPoint = serializedObject.FindProperty("midPoint");
             endPoint = serializedObject.FindProperty("endPoint");
+
+            startAnchor = serializedObject.FindProperty("startAnchor");
+            endAnchor = serializedObject.FindProperty("endAnchor");
+            initialSlack = serializedObject.FindProperty("initialSlack");
+
             linePoints = serializedObject.FindProperty(nameof(Rope.linePoints));
             ropeWidth = serializedObject.FindProperty(nameof(Rope.ropeWidth));
             stiffness = serializedObject.FindProperty(nameof(Rope.stiffness));
@@ -39,6 +52,7 @@ namespace GogoGaga.OptimizedRopesAndCables
 
             Label();
             RopeTransforms();
+            FixedAnchors();
             RopeProperties();
             RopeCurve();
 
@@ -55,12 +69,13 @@ namespace GogoGaga.OptimizedRopesAndCables
                 }
             }
 
-            serializedObject.ApplyModifiedProperties(); // Apply changes
+            serializedObject.ApplyModifiedProperties();
         }
 
         private void Label()
         {
             string centeredText = "OPTIMIZED ROPE AND CABLE";
+
             GUIStyle buttonStyle = new GUIStyle(GUI.skin.button)
             {
                 alignment = TextAnchor.MiddleCenter,
@@ -68,8 +83,14 @@ namespace GogoGaga.OptimizedRopesAndCables
                 fontStyle = FontStyle.Bold
             };
 
-            float availableWidth = EditorGUIUtility.currentViewWidth - EditorGUIUtility.labelWidth;
-            buttonStyle.fontSize = (int)Mathf.Min(availableWidth / (centeredText.Length * 0.5f), 48);
+            float availableWidth =
+                EditorGUIUtility.currentViewWidth -
+                EditorGUIUtility.labelWidth;
+
+            buttonStyle.fontSize = (int)Mathf.Min(
+                availableWidth / (centeredText.Length * 0.5f),
+                48
+            );
 
             if (GUILayout.Button(centeredText, buttonStyle))
             {
@@ -81,19 +102,85 @@ namespace GogoGaga.OptimizedRopesAndCables
         {
             EditorGUILayout.Space(10);
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("ROPE HANDLES", EditorStyles.boldLabel);
+
+            EditorGUILayout.LabelField(
+                "ROPE HANDLES",
+                EditorStyles.boldLabel
+            );
+
             EditorGUILayout.Space(2);
 
-            EditorGUILayout.PropertyField(startPoint, new GUIContent("Rope Start"));
+            EditorGUILayout.PropertyField(
+                startPoint,
+                new GUIContent("Rope Start")
+            );
+
             EditorGUILayout.Space(2);
-            EditorGUILayout.PropertyField(midPoint, new GUIContent("Mid Point (Optional)", "This will move at the center hanging from the rope, like a necklace, for example"));
+
+            EditorGUILayout.PropertyField(
+                midPoint,
+                new GUIContent(
+                    "Mid Point (Optional)",
+                    "This will move at the center hanging from the rope."
+                )
+            );
+
             EditorGUILayout.Space(2);
-            EditorGUILayout.PropertyField(endPoint, new GUIContent("Rope End"));
+
+            EditorGUILayout.PropertyField(
+                endPoint,
+                new GUIContent("Rope End")
+            );
+
             EditorGUILayout.Space(2);
 
             CreateTransforms();
 
             EditorGUILayout.Space(2);
+            EditorGUILayout.EndVertical();
+        }
+
+        private void FixedAnchors()
+        {
+            EditorGUILayout.Space(10);
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            EditorGUILayout.LabelField(
+                "FIXED ANCHORS",
+                EditorStyles.boldLabel
+            );
+
+            EditorGUILayout.Space(2);
+
+            EditorGUILayout.PropertyField(
+                startAnchor,
+                new GUIContent(
+                    "Start Anchor",
+                    "First fixed anchor of the rope."
+                )
+            );
+
+            EditorGUILayout.PropertyField(
+                endAnchor,
+                new GUIContent(
+                    "End Anchor",
+                    "Second fixed anchor of the rope."
+                )
+            );
+
+            EditorGUILayout.PropertyField(
+                initialSlack,
+                new GUIContent(
+                    "Initial Slack",
+                    "Extra rope length added to the distance between fixed anchors at startup."
+                )
+            );
+
+            EditorGUILayout.HelpBox(
+                "At startup, Rope Length = distance between fixed anchors + Initial Slack.",
+                MessageType.Info
+            );
+
             EditorGUILayout.EndVertical();
         }
 
@@ -103,26 +190,37 @@ namespace GogoGaga.OptimizedRopesAndCables
             {
                 if (GUILayout.Button("Create Points"))
                 {
-                    var newStartPoint = new GameObject("Start Point").transform;
-                    
-                    newStartPoint.parent = component.transform;
-                    newStartPoint.localPosition = component.transform.forward * 2;
-                    component.SetStartPoint(newStartPoint,true);
+                    var newStartPoint =
+                        new GameObject("Start Point").transform;
 
-                    var newEndPoint = new GameObject("End Point").transform;
+                    newStartPoint.parent = component.transform;
+                    newStartPoint.localPosition =
+                        component.transform.forward * 2;
+
+                    component.SetStartPoint(newStartPoint, true);
+
+                    var newEndPoint =
+                        new GameObject("End Point").transform;
+
                     newEndPoint.parent = component.transform;
-                    newEndPoint.localPosition = -component.transform.forward * 2;
-                    component.SetEndPoint(newEndPoint,true);
-                    
+                    newEndPoint.localPosition =
+                        -component.transform.forward * 2;
+
+                    component.SetEndPoint(newEndPoint, true);
+
                     if (!component.MidPoint)
                     {
-                        var newMidPoint = new GameObject("Mid Point").transform;
+                        var newMidPoint =
+                            new GameObject("Mid Point").transform;
+
                         newMidPoint.parent = component.transform;
-                        newMidPoint.localPosition = -component.transform.up * 2;
-                        component.SetMidPoint(newMidPoint,true);
+                        newMidPoint.localPosition =
+                            -component.transform.up * 2;
+
+                        component.SetMidPoint(newMidPoint, true);
                     }
 
-                    serializedObject.Update(); // Update serialized object to reflect changes
+                    serializedObject.Update();
                 }
             }
         }
@@ -131,22 +229,61 @@ namespace GogoGaga.OptimizedRopesAndCables
         {
             EditorGUILayout.Space(10);
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("ROPE PROPERTIES", EditorStyles.boldLabel);
+
+            EditorGUILayout.LabelField(
+                "ROPE PROPERTIES",
+                EditorStyles.boldLabel
+            );
+
             EditorGUILayout.Space(2);
 
-            EditorGUILayout.PropertyField(linePoints, new GUIContent("Line Quality", "How many points should the rope have, 2 would be a triangle with straight lines, 100 would be a very flexible rope with many parts"));
+            EditorGUILayout.PropertyField(
+                linePoints,
+                new GUIContent("Line Quality")
+            );
 
-            EditorGUILayout.PropertyField(ropeWidth, new GUIContent("Rope Width", "The Rope width set at start (changing this value during run time will produce no effect)"));
-            component.ropeWidth = component.ropeWidth < 0.001f ? 0.001f : component.ropeWidth;
+            EditorGUILayout.PropertyField(
+                ropeWidth,
+                new GUIContent("Rope Width")
+            );
 
-            EditorGUILayout.PropertyField(stiffness, new GUIContent("Rope Stiffness", "Value highly dependent on use case, a metal cable would have high stiffness, a rubber rope would have a low one"));
-            component.stiffness = component.stiffness < 1f ? 1f : component.stiffness;
+            component.ropeWidth =
+                component.ropeWidth < 0.001f
+                ? 0.001f
+                : component.ropeWidth;
 
-            EditorGUILayout.PropertyField(damping, new GUIContent("Rope Dampness", "0 is no damping, 50 is a lot"));
-            component.damping = component.damping < 0.01f ? 0.01f : component.damping;
+            EditorGUILayout.PropertyField(
+                stiffness,
+                new GUIContent("Rope Stiffness")
+            );
 
-            EditorGUILayout.PropertyField(ropeLength, new GUIContent("Rope Length", "How long is the rope, it will hang more or less from starting point to end point depending on this value"));
-            component.ropeLength = component.ropeLength < 0.01f ? 0.01f : component.ropeLength;
+            component.stiffness =
+                component.stiffness < 1f
+                ? 1f
+                : component.stiffness;
+
+            EditorGUILayout.PropertyField(
+                damping,
+                new GUIContent("Rope Dampness")
+            );
+
+            component.damping =
+                component.damping < 0.01f
+                ? 0.01f
+                : component.damping;
+
+            EditorGUILayout.PropertyField(
+                ropeLength,
+                new GUIContent("Rope Length")
+            );
+
+            component.ropeLength =
+                component.ropeLength < 0.01f
+                ? 0.01f
+                : component.ropeLength;
+
+            component.extraSlack =
+                Mathf.Max(0f, component.extraSlack);
 
             EditorGUILayout.Space(2);
             EditorGUILayout.EndVertical();
@@ -156,11 +293,23 @@ namespace GogoGaga.OptimizedRopesAndCables
         {
             EditorGUILayout.Space(10);
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("ROPE CURVE", EditorStyles.boldLabel);
+
+            EditorGUILayout.LabelField(
+                "ROPE CURVE",
+                EditorStyles.boldLabel
+            );
+
             EditorGUILayout.Space(2);
 
-            EditorGUILayout.PropertyField(midPointPosition, new GUIContent("Midpoint", "Position of the midpoint along the line between start and end points"));
-            EditorGUILayout.PropertyField(midPointWeight, new GUIContent("Midpoint Influence", "Adjust the middle control point weight for the Rational Bezier curve"));
+            EditorGUILayout.PropertyField(
+                midPointPosition,
+                new GUIContent("Midpoint")
+            );
+
+            EditorGUILayout.PropertyField(
+                midPointWeight,
+                new GUIContent("Midpoint Influence")
+            );
 
             EditorGUILayout.Space(2);
             EditorGUILayout.EndVertical();
@@ -170,21 +319,27 @@ namespace GogoGaga.OptimizedRopesAndCables
         {
             if (!component.GetComponent<MeshRenderer>())
             {
-                MeshRenderer meshRenderer = component.gameObject.AddComponent<MeshRenderer>();
+                MeshRenderer meshRenderer =
+                    component.gameObject.AddComponent<MeshRenderer>();
 
                 for (int i = 0; i < 10; i++)
                 {
-                    UnityEditorInternal.ComponentUtility.MoveComponentUp(meshRenderer);
+                    UnityEditorInternal.ComponentUtility.MoveComponentUp(
+                        meshRenderer
+                    );
                 }
             }
 
             if (!component.GetComponent<MeshFilter>())
             {
-                MeshFilter meshFilter = component.gameObject.AddComponent<MeshFilter>();
+                MeshFilter meshFilter =
+                    component.gameObject.AddComponent<MeshFilter>();
 
                 for (int i = 0; i < 10; i++)
                 {
-                    UnityEditorInternal.ComponentUtility.MoveComponentUp(meshFilter);
+                    UnityEditorInternal.ComponentUtility.MoveComponentUp(
+                        meshFilter
+                    );
                 }
             }
 
@@ -193,7 +348,8 @@ namespace GogoGaga.OptimizedRopesAndCables
                 component.gameObject.AddComponent<RopeMesh>();
             }
 
-            if (component.TryGetComponent(out LineRenderer lineRenderer))
+            if (component.TryGetComponent(
+                out LineRenderer lineRenderer))
             {
                 lineRenderer.enabled = false;
             }
