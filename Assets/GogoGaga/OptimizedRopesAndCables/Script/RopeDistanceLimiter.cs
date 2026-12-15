@@ -6,6 +6,33 @@ using UnityEngine.XR.Interaction.Toolkit;
 [DefaultExecutionOrder(10000)]
 public class RopeDistanceLimiter : MonoBehaviour
 {
+    public enum LimitMode
+    {
+        // Comportement d'origine : le chemin ancre A -> câble -> ancre B
+        // ne peut pas dépasser sa longueur au moment de la prise.
+        AnchorPath,
+
+        // Le câble part de sa longueur de base (distance start -> end au lancement)
+        // et s'allonge quand on tire, jusqu'à Max Length.
+        DynamicLength
+    }
+
+    [Header("Mode")]
+    [SerializeField] private LimitMode mode = LimitMode.AnchorPath;
+
+    [Header("Longueur dynamique (mode DynamicLength)")]
+    [Tooltip("Longueur maximale du câble (m). On ne peut pas tirer l'extrémité au-delà.")]
+    [Min(0.01f)]
+    [SerializeField] private float maxLength = 2f;
+    [Tooltip("Mou ajouté à la distance entre les extrémités (m), pour que le câble pende un peu.")]
+    [Min(0f)]
+    [SerializeField] private float slack = 0.1f;
+
+    public float BaseLength => baseLength;
+    public float MaxLength => maxLength;
+
+    private float baseLength;
+
     [Header("References")]
     [SerializeField] private Rope rope;
     [SerializeField] private RopeConstrainedGrabInteractable startGrab;
@@ -56,6 +83,36 @@ public class RopeDistanceLimiter : MonoBehaviour
         activeGrab = null;
     }
 
+    private void Start()
+    {
+        if (mode != LimitMode.DynamicLength || rope == null ||
+            rope.StartPoint == null || rope.EndPoint == null)
+            return;
+
+        // Longueur de base = distance entre les deux extrémités au lancement.
+        baseLength = Mathf.Min(
+            Vector3.Distance(rope.StartPoint.position, rope.EndPoint.position),
+            maxLength
+        );
+    }
+
+    private void Update()
+    {
+        if (mode != LimitMode.DynamicLength || rope == null ||
+            rope.StartPoint == null || rope.EndPoint == null)
+            return;
+
+        // Le câble s'allonge avec la distance, sans descendre sous la base
+        // ni dépasser le max.
+        float distance = Vector3.Distance(rope.StartPoint.position, rope.EndPoint.position);
+
+        rope.ropeLength = Mathf.Clamp(
+            distance + slack,
+            baseLength + slack,
+            Mathf.Max(maxLength, baseLength + slack)
+        );
+    }
+
     private void OnStartGrab(SelectEnterEventArgs args)
     {
         BeginGrab(startGrab);
@@ -68,6 +125,16 @@ public class RopeDistanceLimiter : MonoBehaviour
 
     private void BeginGrab(RopeConstrainedGrabInteractable grab)
     {
+        if (mode == LimitMode.DynamicLength)
+        {
+            if (rope == null)
+                return;
+
+            activeGrab = grab;
+            limitActive = true;
+            return;
+        }
+
         if (rope == null || anchorA == null || anchorB == null)
             return;
 
@@ -107,6 +174,9 @@ public class RopeDistanceLimiter : MonoBehaviour
             return requestedPosition;
 
         bool isStart = grab == startGrab;
+
+        if (mode == LimitMode.DynamicLength)
+            return ConstrainToMaxLength(isStart, requestedPosition);
 
         Vector3 fixedPoint = isStart
             ? rope.EndPoint.position
@@ -160,5 +230,22 @@ public class RopeDistanceLimiter : MonoBehaviour
         }
 
         return low;
+    }
+
+    // Mode DynamicLength : l'extrémité tenue reste dans une sphère
+    // de rayon maxLength autour de l'autre extrémité.
+    private Vector3 ConstrainToMaxLength(bool isStart, Vector3 requestedPosition)
+    {
+        Vector3 fixedPoint = isStart
+            ? rope.EndPoint.position
+            : rope.StartPoint.position;
+
+        float allowedLength = Mathf.Max(0.01f, maxLength - safetyMargin);
+        Vector3 offset = requestedPosition - fixedPoint;
+
+        if (offset.magnitude <= allowedLength)
+            return requestedPosition;
+
+        return fixedPoint + offset.normalized * allowedLength;
     }
 }

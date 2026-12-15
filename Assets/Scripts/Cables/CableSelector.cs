@@ -4,7 +4,8 @@ using UnityEngine;
 
 /// <summary>
 /// Retient le type de câble choisi par l'élève.
-/// Les boutons (CableSelectorButton) appellent Select, la prise (CableSource) lit SelectedType.
+/// Les boutons (CableSelectorButton) appellent Select ; le câble (CableAppearance)
+/// et la prise d'arrivée (CableConnectionFeedback) écoutent SelectedTypeChanged.
 /// </summary>
 public class CableSelector : MonoBehaviour
 {
