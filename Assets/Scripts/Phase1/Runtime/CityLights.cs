@@ -32,7 +32,7 @@ namespace VulgElec.Phase1
         [SerializeField] Olivini.VilleMaquetteLumieres villeMaquette;
         [Tooltip("Index des quartiers du village (0 = Quartier_1) eteints lors d'une coupure.")]
         [SerializeField] List<int> quartiersCoupes = new List<int> { 0, 1, 2, 3 };
-        [Tooltip("Halos lumineux au sol de chaque quartier (meme index que les quartiers), allumes avec lui.")]
+        [Tooltip("Lueurs des lampadaires de chaque quartier (meme index que les quartiers), allumees avec lui.")]
         [SerializeField] List<GameObject> halosQuartiers = new List<GameObject>();
 
         [Header("Groupes assignes a la main (optionnel)")]

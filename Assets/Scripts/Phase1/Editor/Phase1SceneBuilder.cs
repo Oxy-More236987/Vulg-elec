@@ -45,6 +45,9 @@ namespace VulgElec.Phase1.EditorTools
         static readonly Vector3 PositionGaz = new Vector3(1.34f, 1.026f, 9.05f);
         static readonly Vector3 BordInterconnexion = new Vector3(1.34f, 1.06f, 9.80f);
         static readonly Vector3 PositionJoueurType = new Vector3(-0.55f, 1.5f, 8.3f);
+        const string NomSocleCharbon = "SnapPoint (4)";
+        /// <summary>Position (x, z) du socle de l'usine a charbon : zone libre entre les socles existants, cote riviere.</summary>
+        static readonly Vector2 PositionSocleCharbon = new Vector2(0.55f, 8.62f);
 
         static readonly Dictionary<string, Material> materiaux = new Dictionary<string, Material>();
 
@@ -100,6 +103,7 @@ namespace VulgElec.Phase1.EditorTools
 
             BrancherVille(racine.transform, scene, out CityLights lumieresVille, out Transform ancrage, out GameObject toitsSolaires, out departInterconnexion);
 
+            AssurerSocleCharbon(scene);
             var socles = new List<SourceSocket>();
             foreach (XRSocketInteractor socket in Object.FindObjectsByType<XRSocketInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
                          .Where(s => s.gameObject.scene == scene && s.name.StartsWith("SnapPoint")).OrderBy(s => s.name))
@@ -197,7 +201,7 @@ namespace VulgElec.Phase1.EditorTools
             Unlit("PH_M_Fleche", new Color(0.2f, 0.6f, 1f));
             Particules("PH_M_Pluie", new Color(0.6f, 0.75f, 1f, 0.7f));
             Voile("PH_M_Voile");
-            HaloAdditif("PH_M_HaloVille", new Color(1f, 0.72f, 0.3f, 1f));
+            HaloAdditif("PH_M_LueurLampe", new Color(1f, 0.86f, 0.55f, 1f));
 
             // Ce qui doit rester lisible ou lumineux la nuit et pendant une coupure est dessine apres le voile.
             foreach (string nom in new[] { "PH_M_Panneau", "PH_M_Jauge", "PH_M_Bandeau", "PH_M_Ligne", "PH_M_Fleche", "PH_M_Carte",
@@ -277,30 +281,15 @@ namespace VulgElec.Phase1.EditorTools
         }
 
         /// <summary>
-        /// Copie renforcee d'un materiau « allume » du village (emission plus forte, dessinee apres le voile).
+        /// Materiau « allume » du village : non eclaire (Unlit), donc toujours a pleine luminosite, jour comme nuit,
+        /// et dessine apres le voile de nuit. Sans post-process sur Quest 2, une emission HDR ne brillerait pas davantage.
         /// Le materiau d'origine de l'equipe n'est pas modifie.
         /// </summary>
-        static Material CopieAllumeeForte(Material origine, string nom, float facteurEmission)
+        static Material AllumeIntense(string nom, Color couleur)
         {
-            if (origine == null) return null;
-            string chemin = DossierMateriaux + "/" + nom + ".mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(chemin);
-            if (mat == null)
-            {
-                mat = new Material(origine) { name = nom };
-                AssetDatabase.CreateAsset(mat, chemin);
-            }
-            else mat.CopyPropertiesFromMaterial(origine);
-            if (mat.HasProperty("_EmissionColor"))
-            {
-                Color e = origine.GetColor("_EmissionColor");
-                mat.SetColor("_EmissionColor", e * facteurEmission);
-                mat.EnableKeyword("_EMISSION");
-            }
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.Lerp(origine.GetColor("_BaseColor"), new Color(1f, 0.9f, 0.6f), 0.5f));
-            mat.renderQueue = FileApresVoile;
-            EditorUtility.SetDirty(mat);
-            return mat;
+            Material m = Unlit(nom, couleur);
+            m.renderQueue = FileApresVoile;
+            return m;
         }
 
         static Shader ShaderLit()
@@ -492,31 +481,17 @@ namespace VulgElec.Phase1.EditorTools
             go.transform.position = plateau.center;
             lumieres = go.AddComponent<CityLights>();
 
-            // Fenetres et lampadaires : copies plus lumineuses, dessinees par-dessus la nuit (override sur l'instance de scene).
-            // Les materiaux d'origine sont lus sur le prefab de l'equipe (l'instance pointe deja vers les copies apres une 1re integration).
+            // Fenetres et lampes allumees : materiaux Unlit a pleine luminosite, dessines par-dessus la nuit
+            // (override sur l'instance de scene ; le prefab et les materiaux de l'equipe ne sont pas modifies).
             var soVillage = new SerializedObject(village);
-            var villagePrefab = PrefabUtility.GetCorrespondingObjectFromSource(village);
-            var soOrigine = villagePrefab != null ? new SerializedObject(villagePrefab) : soVillage;
-            foreach (var (champ, nom) in new[] { ("fenetreAllumee", "PH_M_Ville_FenetreAllumeeForte"), ("lampeAllumee", "PH_M_Ville_LampeAllumeeForte") })
-            {
-                Material forte = CopieAllumeeForte(soOrigine.FindProperty(champ).objectReferenceValue as Material, nom, 3f);
-                if (forte != null) soVillage.FindProperty(champ).objectReferenceValue = forte;
-            }
+            soVillage.FindProperty("fenetreAllumee").objectReferenceValue = AllumeIntense("PH_M_Ville_FenetreAllumeeForte", new Color(1f, 0.9f, 0.55f));
+            soVillage.FindProperty("lampeAllumee").objectReferenceValue = AllumeIntense("PH_M_Ville_LampeAllumeeForte", new Color(1f, 0.96f, 0.8f));
             soVillage.ApplyModifiedPropertiesWithoutUndo();
 
-            // Un halo lumineux au sol par quartier (additif, sans lumiere temps reel : rien a calculer sur Quest 2).
+            // Une petite lueur nette autour de chaque lampe (pas de halo au sol, qui faisait un effet de brouillard).
             var halos = new List<Object>();
             for (int q = 1; q <= village.NombreQuartiers; q++)
-            {
-                Bounds bq = BoundsEnfant(tv, "Fenetres_Q" + q, out bool okF);
-                if (!okF) bq = BoundsEnfant(tv, "Batiments_Q" + q, out okF);
-                if (!okF) { halos.Add(null); continue; }
-                var halo = Prim(PrimitiveType.Quad, "PH_HaloQuartier_" + q, go.transform, Vector3.zero,
-                    new Vector3(bq.size.x * 1.2f + 0.03f, bq.size.z * 1.2f + 0.03f, 1f), "PH_M_HaloVille");
-                halo.transform.position = new Vector3(bq.center.x, plateau.max.y + 0.004f, bq.center.z);
-                halo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-                halos.Add(halo);
-            }
+                halos.Add(CreerLueurs(go.transform, Trouver(tv, "Lampes_Q" + q), "PH_LueursQuartier_" + q));
 
             var so = new SerializedObject(lumieres);
             so.FindProperty("villeMaquette").objectReferenceValue = village;
@@ -535,6 +510,80 @@ namespace VulgElec.Phase1.EditorTools
             depart = cable != null ? cable.position + new Vector3(0f, 0.01f, 0f) : new Vector3(plateau.max.x, plateau.max.y + 0.01f, plateau.center.z);
 
             toits = CreerToitsSolaires(racine, tv, plateau);
+        }
+
+        /// <summary>
+        /// Lueurs des lampes d'un quartier : les sommets du mesh « Lampes_Qn » sont regroupes par proximite
+        /// (un groupe = une tete de lampe) et chaque lampe recoit une particule fixe (LueursLampadaires).
+        /// </summary>
+        static GameObject CreerLueurs(Transform parent, Transform lampes, string nom)
+        {
+            MeshFilter mf = lampes != null ? lampes.GetComponent<MeshFilter>() : null;
+            if (mf == null || mf.sharedMesh == null) return null;
+            const float rayon = 0.008f;
+            var centres = new List<Vector3>();
+            var nombres = new List<int>();
+            foreach (Vector3 local in mf.sharedMesh.vertices)
+            {
+                Vector3 w = lampes.TransformPoint(local);
+                int i = centres.FindIndex(c => (c - w).sqrMagnitude < rayon * rayon);
+                if (i < 0) { centres.Add(w); nombres.Add(1); continue; }
+                centres[i] = (centres[i] * nombres[i] + w) / (nombres[i] + 1);
+                nombres[i]++;
+            }
+
+            var go = Vide(nom, parent, Vector3.zero);
+            go.transform.position = lampes.GetComponent<Renderer>().bounds.center;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.duration = 1f;
+            main.startSpeed = 0f;
+            main.startLifetime = 1e6f;
+            main.gravityModifier = 0f;
+            main.maxParticles = Mathf.Max(1, centres.Count);
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            var emission = ps.emission;
+            emission.enabled = false;
+            var forme = ps.shape;
+            forme.enabled = false;
+            var rendu = go.GetComponent<ParticleSystemRenderer>();
+            rendu.sharedMaterial = materiaux["PH_M_LueurLampe"];
+            rendu.renderMode = ParticleSystemRenderMode.Billboard;
+            rendu.shadowCastingMode = ShadowCastingMode.Off;
+            rendu.receiveShadows = false;
+            rendu.lightProbeUsage = LightProbeUsage.Off;
+            rendu.reflectionProbeUsage = ReflectionProbeUsage.Off;
+
+            var lueurs = go.AddComponent<LueursLampadaires>();
+            var so = new SerializedObject(lueurs);
+            SerializedProperty liste = so.FindProperty("positions");
+            liste.arraySize = centres.Count;
+            for (int i = 0; i < centres.Count; i++) liste.GetArrayElementAtIndex(i).vector3Value = go.transform.InverseTransformPoint(centres[i]);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return go;
+        }
+
+        /// <summary>
+        /// 5e socle, pour l'usine a charbon : copie du dernier socle de l'equipe, posee sur le terrain de la maquette
+        /// (meme hauteur au-dessus du sol que le socle copie). Rien n'est fait s'il existe deja.
+        /// </summary>
+        static void AssurerSocleCharbon(Scene scene)
+        {
+            List<XRSocketInteractor> sockets = Object.FindObjectsByType<XRSocketInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
+                .Where(s => s.gameObject.scene == scene && s.name.StartsWith("SnapPoint")).OrderBy(s => s.name).ToList();
+            if (sockets.Count == 0 || sockets.Any(s => s.name == NomSocleCharbon)) return;
+            Transform modele = sockets[sockets.Count - 1].transform;
+            GameObject copie = Object.Instantiate(modele.gameObject, modele.parent);
+            copie.name = NomSocleCharbon;
+            Physics.SyncTransforms();
+            float sol(Vector3 p) => Physics.Raycast(new Vector3(p.x, p.y + 1f, p.z), Vector3.down, out RaycastHit h, 2f) ? h.point.y : p.y;
+            Vector3 cible = new Vector3(PositionSocleCharbon.x, modele.position.y, PositionSocleCharbon.y);
+            cible.y = modele.position.y + (sol(cible) - sol(modele.position));
+            copie.transform.SetPositionAndRotation(cible, modele.rotation);
         }
 
         /// <summary>Panneaux solaires de l'epilogue, poses sur les toits du village (lancer de rayons sur les batiments).</summary>
