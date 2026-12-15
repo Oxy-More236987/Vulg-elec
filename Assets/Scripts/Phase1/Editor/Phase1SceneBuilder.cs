@@ -1,0 +1,835 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using Unity.VRTemplate;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+
+namespace VulgElec.Phase1.EditorTools
+{
+    /// <summary>
+    /// Integre la phase 1 « Mix energetique » dans « Scene Olivini » : assets de reglages, placeholders (PH_...),
+    /// prefab PH_Ville, composants sur les sources et les socles existants, et branchement des references.
+    /// Idempotent : relancer l'outil reconstruit les placeholders sans toucher aux assets de reglages existants.
+    /// Menu : Vulg'elec > Phase 1 > Integrer la phase 1 dans la scene.
+    /// </summary>
+    public static class Phase1SceneBuilder
+    {
+        public const string CheminScene = "Assets/Scenes/Scene Olivini.unity";
+        public const string ScenePhase2 = "Assets/Scenes/TestWireWithDecor.unity";
+        public const string Dossier = "Assets/Phase1";
+        public const string DossierReglages = Dossier + "/Reglages";
+        public const string DossierPlaceholders = Dossier + "/Placeholders";
+        public const string DossierMateriaux = DossierPlaceholders + "/Materiaux";
+        public const string CheminReglages = DossierReglages + "/Phase1_Equilibrage.asset";
+        public const string CheminRepliques = DossierReglages + "/Phase1_Repliques.asset";
+        public const string CheminVille = DossierPlaceholders + "/PH_Ville.prefab";
+        const string CheminBootstrap = "Assets/Prefab/==Boostrap==.prefab";
+        const string NomRacine = "Phase1_MixEnergetique";
+
+        // Repere de la maquette (mesures dans la scene) : plaine libre au nord des socles.
+        static readonly Vector3 PositionVille = new Vector3(0.65f, 1.105f, 9.10f);
+        static readonly Vector3 PositionTableau = new Vector3(1.62f, 1.56f, 8.76f);
+        static readonly Vector3 PositionCiel = new Vector3(2.45f, 2.2f, 8.76f);
+        static readonly Vector3 PositionMolette = new Vector3(-0.09f, 1.026f, 8.80f);
+        static readonly Vector3 PositionAlex = new Vector3(-0.85f, 0f, 9.75f);
+        static readonly Vector3 PositionCarte = new Vector3(1.55f, 1.45f, 10.05f);
+        static readonly Vector3 PositionGaz = new Vector3(1.34f, 1.026f, 9.05f);
+        static readonly Vector3 BordInterconnexion = new Vector3(1.34f, 1.06f, 9.80f);
+        static readonly Vector3 PositionJoueurType = new Vector3(-0.55f, 1.5f, 8.3f);
+
+        static readonly Dictionary<string, Material> materiaux = new Dictionary<string, Material>();
+
+        [MenuItem("Vulg'elec/Phase 1/Integrer la phase 1 dans la scene")]
+        public static void Menu()
+        {
+            if (SceneManager.GetActiveScene().path != CheminScene)
+            {
+                if (!EditorUtility.DisplayDialog("Phase 1", "Ouvrir « Scene Olivini » et y integrer la phase 1 ?", "Oui", "Annuler")) return;
+                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+                EditorSceneManager.OpenScene(CheminScene, OpenSceneMode.Single);
+            }
+            Construire();
+            Debug.Log("[Phase 1] Integration terminee. Sauvegarde la scene (Ctrl+S).");
+        }
+
+        /// <summary>Point d'entree en ligne de commande (-executeMethod) : ouvre, integre et sauvegarde la scene.</summary>
+        public static void ConstruireEnBatch()
+        {
+            var scene = EditorSceneManager.OpenScene(CheminScene, OpenSceneMode.Single);
+            Construire();
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Phase 1] Integration terminee et scene sauvegardee.");
+        }
+
+        public static void Construire()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            CreerDossiers();
+            Phase1BalanceSettings reglages = ChargerOuCreer<Phase1BalanceSettings>(CheminReglages, r => r.AppliquerProfilReference());
+            Phase1Dialogue dialogue = ChargerOuCreer<Phase1Dialogue>(CheminRepliques, d => d.AppliquerTextesReference());
+            CreerMateriaux();
+            GameObject prefabVille = CreerPrefabVille();
+
+            // Reconstruction propre des placeholders.
+            foreach (GameObject go in scene.GetRootGameObjects())
+                if (go.name == NomRacine || go.name == "PH_Epilogue" || go.name == "PH_SousTitres") Object.DestroyImmediate(go);
+
+            var racine = new GameObject(NomRacine);
+            var director = racine.AddComponent<Phase1Director>();
+            var transition = racine.AddComponent<Phase1Transition>();
+            var guide = racine.AddComponent<AdaptiveGuide>();
+
+            // --- Sources et socles existants
+            var sources = new List<SourceToken>
+            {
+                PreparerSource("Centrale_Nucleaire", EnergySource.Nucleaire),
+                PreparerSource("Barrage", EnergySource.Hydraulique),
+                PreparerSource("Parc_Solaire", EnergySource.Solaire),
+                PreparerSource("Parc_Eolien", EnergySource.Eolien),
+            };
+            var halos = sources.Select(s => CreerHalo(racine.transform, s)).ToList();
+
+            var ville = (GameObject)PrefabUtility.InstantiatePrefab(prefabVille, scene);
+            ville.transform.SetParent(racine.transform, false);
+            ville.transform.position = PositionVille;
+            Transform ancrage = ville.transform.Find("Ancrage");
+
+            var socles = new List<SourceSocket>();
+            foreach (XRSocketInteractor socket in Object.FindObjectsByType<XRSocketInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
+                         .Where(s => s.name.StartsWith("SnapPoint")).OrderBy(s => s.name))
+                socles.Add(PreparerSocle(socket));
+
+            // --- Placeholders de presentation
+            LaunchKnob molette = CreerMolette(racine.transform, out Transform haloMolette);
+            Phase1Hud hud = CreerTableauDeBord(racine.transform, out Transform remplissageLac, out TMP_Text texteLac);
+            Phase1World monde = CreerMonde(racine.transform, ville, remplissageLac, texteLac);
+            AlexSpeaker alex = CreerAlex(racine.transform);
+            SourceCardPanel cartes = CreerCarte(racine.transform);
+            GameObject epilogue = CreerEpilogue(out GameObject interco, out GameObject gaz);
+
+            // --- Branchements
+            Set(guide, "alex", alex);
+            Set(transition, "sceneSuivante", ScenePhase2);
+            Set(director, "reglages", reglages);
+            Set(director, "dialogue", dialogue);
+            SetListe(director, "sources", sources.Cast<Object>().ToList());
+            SetListe(director, "socles", socles.Cast<Object>().ToList());
+            Set(director, "molette", molette);
+            SetListe(director, "halosSources", halos.Cast<Object>().ToList());
+            Set(director, "haloMolette", haloMolette);
+            Set(director, "ville", ville.GetComponent<CityLights>());
+            Set(director, "ancrageVille", ancrage);
+            Set(director, "hud", hud);
+            Set(director, "monde", monde);
+            Set(director, "alex", alex);
+            Set(director, "cartes", cartes);
+            Set(director, "guide", guide);
+            Set(director, "epilogueRacine", epilogue);
+            Set(director, "epilogueInterconnexion", interco);
+            Set(director, "epilogueToitsSolaires", ville.transform.Find("ToitsSolaires")?.gameObject);
+            Set(director, "epilogueCentraleGaz", gaz);
+            Set(director, "transition", transition);
+
+            AjouterBootstrap(scene);
+            AjouterScenesAuBuild();
+            EditorSceneManager.MarkSceneDirty(scene);
+        }
+
+        // ================================================================== assets
+
+        static void CreerDossiers()
+        {
+            if (!AssetDatabase.IsValidFolder(Dossier)) AssetDatabase.CreateFolder("Assets", "Phase1");
+            if (!AssetDatabase.IsValidFolder(DossierReglages)) AssetDatabase.CreateFolder(Dossier, "Reglages");
+            if (!AssetDatabase.IsValidFolder(DossierPlaceholders)) AssetDatabase.CreateFolder(Dossier, "Placeholders");
+            if (!AssetDatabase.IsValidFolder(DossierMateriaux)) AssetDatabase.CreateFolder(DossierPlaceholders, "Materiaux");
+        }
+
+        static T ChargerOuCreer<T>(string chemin, System.Action<T> init) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(chemin);
+            if (asset != null) return asset;
+            asset = ScriptableObject.CreateInstance<T>();
+            init(asset);
+            AssetDatabase.CreateAsset(asset, chemin);
+            AssetDatabase.SaveAssets();
+            return asset;
+        }
+
+        static void CreerMateriaux()
+        {
+            materiaux.Clear();
+            Mat("PH_M_Batiment", new Color(0.86f, 0.82f, 0.74f));
+            Mat("PH_M_Toit", new Color(0.65f, 0.28f, 0.22f));
+            Mat("PH_M_Sol", new Color(0.32f, 0.36f, 0.33f));
+            Mat("PH_M_FenetreAllumee", new Color(1f, 0.86f, 0.45f), new Color(1f, 0.8f, 0.35f) * 2.2f);
+            Mat("PH_M_FenetreEteinte", new Color(0.08f, 0.09f, 0.12f));
+            Mat("PH_M_LampadaireAllume", new Color(1f, 0.95f, 0.7f), new Color(1f, 0.9f, 0.6f) * 2.5f);
+            Mat("PH_M_Poteau", new Color(0.2f, 0.2f, 0.22f));
+            Mat("PH_M_PanneauSolaireToit", new Color(0.1f, 0.18f, 0.45f), new Color(0.1f, 0.25f, 0.6f) * 0.6f);
+            Mat("PH_M_Panneau", new Color(0.08f, 0.09f, 0.11f));
+            Mat("PH_M_Socle", new Color(0.3f, 0.32f, 0.36f));
+            Mat("PH_M_Molette", new Color(0.25f, 0.25f, 0.28f));
+            Mat("PH_M_Halo", new Color(0.2f, 0.9f, 1f), new Color(0.2f, 0.9f, 1f) * 1.5f);
+            Mat("PH_M_Alex", new Color(0.95f, 0.55f, 0.2f));
+            Mat("PH_M_Carte", new Color(0.97f, 0.95f, 0.88f));
+            Mat("PH_M_Cable", new Color(0.15f, 0.15f, 0.15f));
+            Mat("PH_M_Gaz", new Color(0.55f, 0.57f, 0.6f));
+            Mat("PH_M_Fumee", new Color(0.45f, 0.45f, 0.45f));
+            Mat("PH_M_Jauge", new Color(0.2f, 0.22f, 0.25f));
+            Mat("PH_M_Bandeau", new Color(0.35f, 0.04f, 0.03f));
+            Unlit("PH_M_Ciel", new Color(0.45f, 0.7f, 1f));
+            Unlit("PH_M_Soleil", new Color(1f, 0.92f, 0.4f));
+            Unlit("PH_M_Lune", new Color(0.85f, 0.9f, 1f));
+            Unlit("PH_M_Nuage", new Color(0.8f, 0.82f, 0.85f));
+            Unlit("PH_M_Ligne", Color.white);
+            Unlit("PH_M_Fleche", new Color(0.2f, 0.6f, 1f));
+            Particules("PH_M_Pluie", new Color(0.6f, 0.75f, 1f, 0.7f));
+            AssetDatabase.SaveAssets();
+        }
+
+        static Shader ShaderLit()
+        {
+            Shader s = GraphicsSettings.currentRenderPipeline != null ? GraphicsSettings.currentRenderPipeline.defaultShader : null;
+            return s != null ? s : Shader.Find("Universal Render Pipeline/Lit");
+        }
+
+        static Material Enregistrer(string nom, Shader shader, System.Action<Material> config)
+        {
+            string chemin = DossierMateriaux + "/" + nom + ".mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(chemin);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = nom };
+                AssetDatabase.CreateAsset(mat, chemin);
+            }
+            else mat.shader = shader;
+            config(mat);
+            EditorUtility.SetDirty(mat);
+            materiaux[nom] = mat;
+            return mat;
+        }
+
+        static Material Mat(string nom, Color c, Color? emission = null)
+        {
+            return Enregistrer(nom, ShaderLit(), m =>
+            {
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+                m.color = c;
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.2f);
+                if (emission.HasValue)
+                {
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", emission.Value);
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                }
+                else
+                {
+                    m.EnableKeyword("_EMISSION"); // permet aux placeholders de briller via MaterialPropertyBlock
+                    m.SetColor("_EmissionColor", Color.black);
+                }
+            });
+        }
+
+        static Material Unlit(string nom, Color c)
+        {
+            Shader s = Shader.Find("Universal Render Pipeline/Unlit");
+            return Enregistrer(nom, s, m =>
+            {
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+                m.color = c;
+            });
+        }
+
+        static Material Particules(string nom, Color c)
+        {
+            Shader s = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            return Enregistrer(nom, s, m =>
+            {
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+                m.SetFloat("_Surface", 1f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = (int)RenderQueue.Transparent;
+            });
+        }
+
+        // ================================================================== primitives
+
+        static GameObject Prim(PrimitiveType type, string nom, Transform parent, Vector3 posLocale, Vector3 echelle, string materiau, bool collider = false)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = nom;
+            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = posLocale;
+            go.transform.localScale = echelle;
+            if (materiau != null) go.GetComponent<Renderer>().sharedMaterial = materiaux[materiau];
+            var r = go.GetComponent<Renderer>();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            return go;
+        }
+
+        static GameObject Vide(string nom, Transform parent, Vector3 posLocale)
+        {
+            var go = new GameObject(nom);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = posLocale;
+            return go;
+        }
+
+        static TextMeshPro Texte(string nom, Transform parent, Vector3 posLocale, string contenu, float taille, Vector2 cadre, Color couleur,
+                                 TextAlignmentOptions alignement = TextAlignmentOptions.Center)
+        {
+            var go = new GameObject(nom);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = posLocale;
+            var t = go.AddComponent<TextMeshPro>();
+            t.text = contenu;
+            t.fontSize = taille;
+            t.color = couleur;
+            t.alignment = alignement;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.rectTransform.sizeDelta = cadre;
+            t.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            return t;
+        }
+
+        /// <summary>Barre a pivot en bas : on fait varier l'echelle Y du pivot.</summary>
+        static Transform Barre(string nom, Transform parent, Vector3 posLocale, float largeur, float hauteur, string materiau, out Renderer rendu)
+        {
+            GameObject pivot = Vide(nom, parent, posLocale);
+            pivot.transform.localScale = new Vector3(largeur, hauteur, 0.01f);
+            rendu = Prim(PrimitiveType.Cube, nom + "_Visuel", pivot.transform, new Vector3(0f, 0.5f, 0f), Vector3.one, materiau).GetComponent<Renderer>();
+            return pivot.transform;
+        }
+
+        static void Orienter(Transform t, Vector3 versLeJoueurDepuis)
+        {
+            Vector3 dir = t.position - versLeJoueurDepuis;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 1e-4f) t.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+        }
+
+        // ================================================================== PH_Ville
+
+        static GameObject CreerPrefabVille()
+        {
+            var racine = new GameObject("PH_Ville");
+            var lights = racine.AddComponent<CityLights>();
+            Prim(PrimitiveType.Cube, "Sol", racine.transform, new Vector3(0f, 0.0025f, 0f), new Vector3(0.56f, 0.005f, 0.46f), "PH_M_Sol");
+            Vide("Ancrage", racine.transform, new Vector3(-0.2f, 0.03f, -0.2f));
+
+            var groupes = new List<CityLights.LightGroup>
+            {
+                new CityLights.LightGroup { nom = "Quartier ouest (s'eteint)", sEteintEnCoupure = true },
+                new CityLights.LightGroup { nom = "Quartier est (s'eteint)", sEteintEnCoupure = true },
+                new CityLights.LightGroup { nom = "Centre - hopital (reste allume)", sEteintEnCoupure = false },
+            };
+            var visuels = Vide("Visuels", racine.transform, Vector3.zero).transform;
+            var toits = Vide("ToitsSolaires", racine.transform, Vector3.zero);
+
+            // Quartier ouest (cote joueur)
+            Maison(visuels, toits.transform, groupes[0], "Maison_O1", new Vector3(-0.2f, 0f, -0.14f), 0.07f, 0.06f, true);
+            Maison(visuels, toits.transform, groupes[0], "Maison_O2", new Vector3(-0.2f, 0f, 0.0f), 0.07f, 0.07f, false);
+            Maison(visuels, toits.transform, groupes[0], "Maison_O3", new Vector3(-0.2f, 0f, 0.14f), 0.07f, 0.06f, true);
+            Lampadaire(visuels, groupes[0], "Lampadaire_O1", new Vector3(-0.12f, 0f, -0.07f));
+            Lampadaire(visuels, groupes[0], "Lampadaire_O2", new Vector3(-0.12f, 0f, 0.07f));
+            // Quartier est
+            Immeuble(visuels, groupes[1], "Immeuble_E1", new Vector3(0.17f, 0f, -0.12f), 0.07f, 0.16f);
+            Maison(visuels, toits.transform, groupes[1], "Maison_E2", new Vector3(0.18f, 0f, 0.03f), 0.07f, 0.06f, false);
+            Maison(visuels, toits.transform, groupes[1], "Maison_E3", new Vector3(0.18f, 0f, 0.16f), 0.07f, 0.06f, false);
+            Lampadaire(visuels, groupes[1], "Lampadaire_E1", new Vector3(0.09f, 0f, -0.03f));
+            Lampadaire(visuels, groupes[1], "Lampadaire_E2", new Vector3(0.09f, 0f, 0.1f));
+            // Centre : hopital (reste alimente en priorite)
+            Immeuble(visuels, groupes[2], "Hopital_C1", new Vector3(0f, 0f, 0.04f), 0.1f, 0.1f);
+            Prim(PrimitiveType.Cube, "Croix_H", visuels, new Vector3(-0.051f, 0.085f, 0.04f), new Vector3(0.002f, 0.025f, 0.008f), "PH_M_Halo");
+            Prim(PrimitiveType.Cube, "Croix_V", visuels, new Vector3(-0.051f, 0.085f, 0.04f), new Vector3(0.002f, 0.008f, 0.025f), "PH_M_Halo");
+            Lampadaire(visuels, groupes[2], "Lampadaire_C1", new Vector3(0f, 0f, -0.1f));
+            Lampadaire(visuels, groupes[2], "Lampadaire_C2", new Vector3(0.0f, 0f, 0.17f));
+
+            var label = Texte("Nom", racine.transform, new Vector3(0f, 0.2f, 0f), "Ville", 0.35f, new Vector2(0.4f, 0.08f), Color.white);
+            label.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            toits.SetActive(false);
+
+            var so = new SerializedObject(lights);
+            so.FindProperty("materiauEteint").objectReferenceValue = materiaux["PH_M_FenetreEteinte"];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            // Les groupes contiennent des listes de references : on les assigne directement puis on enregistre.
+            var champ = typeof(CityLights).GetField("groupes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            champ.SetValue(lights, groupes);
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(racine, CheminVille);
+            Object.DestroyImmediate(racine);
+            return prefab;
+        }
+
+        static void Maison(Transform parent, Transform toits, CityLights.LightGroup groupe, string nom, Vector3 pos, float cote, float hauteur, bool toitSolaire)
+        {
+            var m = Vide(nom, parent, pos).transform;
+            Prim(PrimitiveType.Cube, "Murs", m, new Vector3(0f, hauteur / 2f + 0.005f, 0f), new Vector3(cote, hauteur, cote), "PH_M_Batiment");
+            var toit = Prim(PrimitiveType.Cube, "Toit", m, new Vector3(0f, hauteur + 0.005f, 0f), new Vector3(cote * 0.72f, cote * 0.72f, cote * 1.05f), "PH_M_Toit");
+            toit.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Fenetres(m, groupe, cote, hauteur, 1);
+            if (toitSolaire)
+            {
+                var p = Prim(PrimitiveType.Cube, nom + "_PanneauToit", toits, pos + new Vector3(-cote * 0.2f, hauteur + 0.022f, 0f),
+                    new Vector3(cote * 0.45f, 0.003f, cote * 0.8f), "PH_M_PanneauSolaireToit");
+                p.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            }
+        }
+
+        static void Immeuble(Transform parent, CityLights.LightGroup groupe, string nom, Vector3 pos, float cote, float hauteur)
+        {
+            var m = Vide(nom, parent, pos).transform;
+            Prim(PrimitiveType.Cube, "Murs", m, new Vector3(0f, hauteur / 2f + 0.005f, 0f), new Vector3(cote, hauteur, cote), "PH_M_Batiment");
+            Prim(PrimitiveType.Cube, "Toit", m, new Vector3(0f, hauteur + 0.007f, 0f), new Vector3(cote * 1.05f, 0.005f, cote * 1.05f), "PH_M_Poteau");
+            Fenetres(m, groupe, cote, hauteur, Mathf.Max(1, Mathf.RoundToInt(hauteur / 0.04f)));
+        }
+
+        /// <summary>Deux fenetres par face et par etage, sur les quatre faces.</summary>
+        static void Fenetres(Transform m, CityLights.LightGroup groupe, float cote, float hauteur, int etages)
+        {
+            float f = cote * 0.22f;
+            for (int e = 0; e < etages; e++)
+            {
+                float y = 0.005f + hauteur * (e + 0.55f) / etages;
+                for (int face = 0; face < 4; face++)
+                {
+                    Quaternion rot = Quaternion.Euler(0f, 90f * face, 0f);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        Vector3 p = rot * new Vector3(k * cote * 0.22f, 0f, -cote / 2f - 0.0015f);
+                        p.y = y;
+                        var w = Prim(PrimitiveType.Cube, $"Fenetre_{e}_{face}_{k}", m, p, Vector3.one, "PH_M_FenetreAllumee");
+                        w.transform.localRotation = rot;
+                        w.transform.localScale = new Vector3(f, f * 1.1f, 0.003f);
+                        groupe.renderers.Add(w.GetComponent<Renderer>());
+                    }
+                }
+            }
+        }
+
+        static void Lampadaire(Transform parent, CityLights.LightGroup groupe, string nom, Vector3 pos)
+        {
+            var l = Vide(nom, parent, pos).transform;
+            Prim(PrimitiveType.Cylinder, "Poteau", l, new Vector3(0f, 0.04f, 0f), new Vector3(0.006f, 0.04f, 0.006f), "PH_M_Poteau");
+            var tete = Prim(PrimitiveType.Sphere, "Lampe", l, new Vector3(0f, 0.085f, 0f), Vector3.one * 0.018f, "PH_M_LampadaireAllume");
+            groupe.renderers.Add(tete.GetComponent<Renderer>());
+        }
+
+        // ================================================================== sources et socles
+
+        static SourceToken PreparerSource(string nom, EnergySource type)
+        {
+            GameObject go = GameObject.Find(nom);
+            if (go == null) throw new System.Exception("[Phase 1] Source introuvable dans la scene : " + nom);
+            var token = go.GetComponent<SourceToken>();
+            if (token == null) token = go.AddComponent<SourceToken>();
+            Set(token, "source", type);
+            return token;
+        }
+
+        static Transform CreerHalo(Transform parent, SourceToken s)
+        {
+            Bounds b = s.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, c) => { a.Encapsulate(c); return a; });
+            float d = Mathf.Max(b.size.x, b.size.z) + 0.03f;
+            var halo = Prim(PrimitiveType.Cylinder, "PH_Halo_" + s.Source, parent, Vector3.zero, new Vector3(d, 0.0008f, d), "PH_M_Halo");
+            halo.transform.position = new Vector3(b.center.x, b.min.y - 0.0004f, b.center.z);
+            return halo.transform;
+        }
+
+        static SourceSocket PreparerSocle(XRSocketInteractor socket)
+        {
+            var socle = socket.GetComponent<SourceSocket>();
+            if (socle == null) socle = socket.gameObject.AddComponent<SourceSocket>();
+            Transform marqueur = socket.transform.Find("SnapMarker");
+            Transform ancien = socket.transform.Find("PH_LienVille");
+            if (ancien != null) Object.DestroyImmediate(ancien.gameObject);
+            var lien = new GameObject("PH_LienVille");
+            lien.transform.SetParent(socket.transform, false);
+            var lr = lien.AddComponent<LineRenderer>();
+            lr.sharedMaterial = materiaux["PH_M_Halo"];
+            lr.widthMultiplier = 0.006f;
+            lr.numCapVertices = 2;
+            lr.shadowCastingMode = ShadowCastingMode.Off;
+            lr.enabled = false;
+            if (marqueur != null) Set(socle, "indicateur", marqueur.GetComponent<Renderer>());
+            Set(socle, "lienVille", lr);
+            return socle;
+        }
+
+        // ================================================================== molette
+
+        static LaunchKnob CreerMolette(Transform parent, out Transform halo)
+        {
+            var racine = Vide("PH_Molette", parent, Vector3.zero);
+            racine.transform.position = PositionMolette;
+            Prim(PrimitiveType.Cylinder, "Socle", racine.transform, new Vector3(0f, 0.006f, 0f), new Vector3(0.1f, 0.006f, 0.1f), "PH_M_Socle");
+            var haloGo = Prim(PrimitiveType.Cylinder, "PH_HaloMolette", racine.transform, new Vector3(0f, 0.0006f, 0f), new Vector3(0.13f, 0.0005f, 0.13f), "PH_M_Halo");
+            halo = haloGo.transform;
+
+            var knobGo = Vide("Molette", racine.transform, new Vector3(0f, 0.012f, 0f));
+            var poignee = Vide("Poignee", knobGo.transform, Vector3.zero);
+            var disque = Prim(PrimitiveType.Cylinder, "Disque", poignee.transform, new Vector3(0f, 0.008f, 0f), new Vector3(0.08f, 0.008f, 0.08f), "PH_M_Molette");
+            var barre = Prim(PrimitiveType.Cube, "Barre", poignee.transform, new Vector3(0f, 0.024f, 0f), new Vector3(0.075f, 0.022f, 0.02f), "PH_M_Molette");
+            var repere = Prim(PrimitiveType.Cube, "Repere", poignee.transform, new Vector3(0.032f, 0.0365f, 0f), new Vector3(0.012f, 0.003f, 0.012f), "PH_M_Halo");
+            var col = knobGo.AddComponent<SphereCollider>();
+            col.radius = 0.05f;
+            col.center = new Vector3(0f, 0.02f, 0f);
+
+            // Graduations : depart (0) et lancement (quart de tour).
+            Prim(PrimitiveType.Cube, "Graduation_Depart", racine.transform, new Vector3(0.055f, 0.012f, 0f), new Vector3(0.012f, 0.002f, 0.004f), "PH_M_Poteau");
+            Prim(PrimitiveType.Cube, "Graduation_Lancer", racine.transform, new Vector3(0f, 0.012f, -0.055f), new Vector3(0.004f, 0.002f, 0.012f), "PH_M_Halo");
+            var t = Texte("Etiquette", racine.transform, new Vector3(0f, 0.06f, 0.0f), "Lancer la journée\n(¼ de tour)", 0.2f, new Vector2(0.25f, 0.06f), Color.white);
+            t.transform.localRotation = Quaternion.Euler(30f, 90f, 0f);
+
+            var knob = knobGo.AddComponent<XRKnob>();
+            var so = new SerializedObject(knob);
+            so.FindProperty("m_Handle").objectReferenceValue = poignee.transform;
+            so.FindProperty("m_Value").floatValue = 0f;
+            so.FindProperty("m_MinAngle").floatValue = 0f;
+            so.FindProperty("m_MaxAngle").floatValue = 90f;
+            so.FindProperty("m_ClampedMotion").boolValue = true;
+            so.FindProperty("m_PositionTrackedRadius").floatValue = 0.06f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var launch = racine.AddComponent<LaunchKnob>();
+            Set(launch, "molette", knob);
+            SetListe(launch, "surbrillance", new List<Object> { disque.GetComponent<Renderer>(), barre.GetComponent<Renderer>() });
+            return launch;
+        }
+
+        // ================================================================== tableau de bord
+
+        static Phase1Hud CreerTableauDeBord(Transform parent, out Transform remplissageLac, out TMP_Text texteLac)
+        {
+            var racine = Vide("PH_TableauDeBord", parent, Vector3.zero).transform;
+            racine.position = PositionTableau;
+            racine.rotation = Quaternion.Euler(0f, 90f, 0f); // lisible depuis le cote des sources (vers +X)
+            Prim(PrimitiveType.Quad, "Fond", racine, new Vector3(0f, 0f, 0.01f), new Vector3(1.4f, 0.8f, 1f), "PH_M_Panneau");
+
+            var horloge = Texte("Horloge", racine, new Vector3(-0.38f, 0.32f, 0f), "J1 12 h 00", 0.7f, new Vector2(0.6f, 0.11f), Color.white, TextAlignmentOptions.Left);
+            var meteo = Texte("Meteo", racine, new Vector3(0.3f, 0.32f, 0f), "Ensoleillé · vent fort", 0.38f, new Vector2(0.75f, 0.1f), new Color(0.8f, 0.9f, 1f), TextAlignmentOptions.Right);
+
+            // Graphe : origine en bas a gauche.
+            var graphe = Vide("Graphe", racine, new Vector3(-0.64f, -0.33f, -0.002f)).transform;
+            var axeX = Prim(PrimitiveType.Quad, "AxeX", graphe, new Vector3(0.4f, -0.003f, 0f), new Vector3(0.8f, 0.004f, 1f), "PH_M_Ligne");
+            var axeY = Prim(PrimitiveType.Quad, "AxeY", graphe, new Vector3(-0.002f, 0.21f, 0f), new Vector3(0.004f, 0.42f, 1f), "PH_M_Ligne");
+            Texte("Legende", graphe, new Vector3(0.4f, 0.47f, 0f), "<color=#40D959>Production</color>   <color=#FFD966>Consommation</color>", 0.26f, new Vector2(0.8f, 0.06f), Color.white);
+            Texte("Debut", graphe, new Vector3(0.05f, -0.03f, 0f), "J1 12 h", 0.2f, new Vector2(0.2f, 0.04f), Color.gray);
+            Texte("Fin", graphe, new Vector3(0.75f, -0.03f, 0f), "J3 00 h", 0.2f, new Vector2(0.2f, 0.04f), Color.gray);
+            LineRenderer courbe(string nom)
+            {
+                var go = Vide(nom, graphe, Vector3.zero);
+                var lr = go.AddComponent<LineRenderer>();
+                lr.useWorldSpace = false;
+                lr.sharedMaterial = materiaux["PH_M_Ligne"];
+                lr.widthMultiplier = 0.007f;
+                lr.positionCount = 0;
+                lr.shadowCastingMode = ShadowCastingMode.Off;
+                lr.alignment = LineAlignment.TransformZ;
+                return lr;
+            }
+            var lrProd = courbe("CourbeProduction");
+            var lrConso = courbe("CourbeConsommation");
+
+            // Jauge production / consommation.
+            var jauge = Vide("Jauge", racine, new Vector3(0.33f, -0.33f, -0.002f)).transform;
+            var cadre = Prim(PrimitiveType.Quad, "Cadre", jauge, new Vector3(0f, 0.22f, 0.004f), new Vector3(0.3f, 0.5f, 1f), "PH_M_Jauge");
+            var barreProd = Barre("BarreProduction", jauge, new Vector3(-0.07f, 0f, 0f), 0.08f, 0.2f, "PH_M_Jauge", out Renderer rProd);
+            var barreConso = Barre("BarreConsommation", jauge, new Vector3(0.07f, 0f, 0f), 0.08f, 0.2f, "PH_M_Jauge", out Renderer rConso);
+            var vProd = Texte("ValeurProduction", jauge, new Vector3(-0.07f, -0.05f, 0f), "Production\n0", 0.17f, new Vector2(0.14f, 0.07f), Color.white);
+            var vConso = Texte("ValeurConsommation", jauge, new Vector3(0.07f, -0.05f, 0f), "Consommation\n0", 0.17f, new Vector2(0.14f, 0.07f), Color.white);
+
+            // Jauge du lac.
+            var lac = Vide("Lac", racine, new Vector3(0.6f, -0.33f, -0.002f)).transform;
+            Prim(PrimitiveType.Quad, "Cuve", lac, new Vector3(0f, 0.2f, 0.004f), new Vector3(0.1f, 0.42f, 1f), "PH_M_Jauge");
+            remplissageLac = Barre("Eau", lac, new Vector3(0f, 0f, 0f), 0.08f, 0.4f, "PH_M_Fleche", out _);
+            texteLac = Texte("TexteLac", lac, new Vector3(0f, -0.05f, 0f), "Lac du barrage", 0.15f, new Vector2(0.18f, 0.07f), Color.white);
+
+            // Bandeau d'evenement (coupure).
+            var bandeau = Vide("Evenement", racine, new Vector3(-0.24f, 0.07f, -0.006f));
+            Prim(PrimitiveType.Quad, "Fond", bandeau.transform, new Vector3(0f, 0f, 0.002f), new Vector3(0.82f, 0.25f, 1f), "PH_M_Bandeau");
+            var texteEvt = Texte("Texte", bandeau.transform, Vector3.zero, "COUPURE !", 0.3f, new Vector2(0.78f, 0.23f), Color.white);
+            bandeau.SetActive(false);
+
+            var hud = racine.gameObject.AddComponent<Phase1Hud>();
+            Set(hud, "horloge", horloge);
+            Set(hud, "meteo", meteo);
+            Set(hud, "barreProduction", barreProd);
+            Set(hud, "barreConsommation", barreConso);
+            Set(hud, "rendererProduction", rProd);
+            Set(hud, "rendererConsommation", rConso);
+            Set(hud, "cadreJauge", cadre.GetComponent<Renderer>());
+            Set(hud, "valeurProduction", vProd);
+            Set(hud, "valeurConsommation", vConso);
+            Set(hud, "hauteurBarre", 0.42f);
+            Set(hud, "courbeProduction", lrProd);
+            Set(hud, "courbeConsommation", lrConso);
+            Set(hud, "tailleGraphe", new Vector2(0.8f, 0.42f));
+            Set(hud, "bandeauEvenement", bandeau);
+            Set(hud, "texteEvenement", texteEvt);
+            return hud;
+        }
+
+        // ================================================================== ciel, lac, production, interconnexion
+
+        static Phase1World CreerMonde(Transform parent, GameObject ville, Transform remplissageLac, TMP_Text texteLac)
+        {
+            var racine = Vide("PH_Ciel", parent, Vector3.zero).transform;
+            racine.position = PositionCiel;
+            racine.rotation = Quaternion.Euler(0f, 90f, 0f);
+            var fond = Prim(PrimitiveType.Quad, "Fond", racine, new Vector3(0f, 0f, 0.02f), new Vector3(2.6f, 1.1f, 1f), "PH_M_Ciel");
+            var pivot = Vide("PivotSoleil", racine, new Vector3(0f, -0.55f, 0f)).transform;
+            var soleil = Prim(PrimitiveType.Sphere, "Soleil", pivot, new Vector3(0f, 0.95f, -0.01f), Vector3.one * 0.14f, "PH_M_Soleil");
+            var lune = Prim(PrimitiveType.Sphere, "Lune", racine, new Vector3(0.7f, 0.3f, -0.01f), Vector3.one * 0.09f, "PH_M_Lune");
+            var nuages = Vide("Nuages", racine, Vector3.zero);
+            for (int i = 0; i < 6; i++)
+                Prim(PrimitiveType.Sphere, "Nuage" + i, nuages.transform, new Vector3(-1.0f + i * 0.4f, 0.32f + 0.06f * Mathf.Sin(i * 2.1f), -0.03f),
+                    new Vector3(0.32f, 0.12f, 0.05f), "PH_M_Nuage");
+            nuages.SetActive(false);
+
+            // Pluie au-dessus de la maquette (visible seulement quand la meteo du jour l'indique).
+            var pluieGo = Vide("PH_Pluie", parent, Vector3.zero);
+            pluieGo.transform.position = new Vector3(0.64f, 1.75f, 8.76f);
+            var ps = pluieGo.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.startLifetime = 0.45f;
+            main.startSpeed = 1.6f;
+            main.startSize = 0.006f;
+            main.maxParticles = 600;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = ps.emission;
+            emission.rateOverTime = 260f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(1.25f, 2.0f, 0.02f);
+            shape.rotation = new Vector3(90f, 0f, 0f);
+            var pr = pluieGo.GetComponent<ParticleSystemRenderer>();
+            pr.renderMode = ParticleSystemRenderMode.Stretch;
+            pr.lengthScale = 6f;
+            pr.sharedMaterial = materiaux["PH_M_Pluie"];
+
+            // Interconnexion : de la ville vers le bord de la maquette (« pays voisins »).
+            var interco = Vide("PH_Interconnexion", parent, Vector3.zero).transform;
+            Vector3 a = PositionVille + new Vector3(0.28f, 0.01f, 0.1f);
+            Vector3 b = BordInterconnexion;
+            interco.position = a;
+            interco.rotation = Quaternion.LookRotation(b - a, Vector3.up) * Quaternion.Euler(0f, -90f, 0f); // +X local = vers l'exterieur
+            float longueur = Vector3.Distance(a, b);
+            var cable = Prim(PrimitiveType.Cylinder, "Cable", interco, new Vector3(longueur / 2f, 0f, 0f), new Vector3(0.008f, longueur / 2f, 0.008f), "PH_M_Cable");
+            cable.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            var fleche = Prim(PrimitiveType.Cube, "FlecheExport", interco, new Vector3(0.05f, 0.015f, 0f), new Vector3(0.04f, 0.01f, 0.02f), "PH_M_Fleche");
+            fleche.SetActive(false);
+            var borne = Prim(PrimitiveType.Cube, "Borne", interco, new Vector3(longueur, 0.02f, 0f), new Vector3(0.03f, 0.05f, 0.03f), "PH_M_Gaz");
+            var etiquette = Texte("Etiquette", interco, new Vector3(longueur, 0.08f, 0f), "Vers les pays voisins", 0.18f, new Vector2(0.3f, 0.05f), Color.white);
+            etiquette.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+
+            var monde = racine.gameObject.AddComponent<Phase1World>();
+            Set(monde, "fondCiel", fond.GetComponent<Renderer>());
+            Set(monde, "pivotSoleil", pivot);
+            Set(monde, "soleil", soleil.GetComponent<Renderer>());
+            Set(monde, "lune", lune);
+            Set(monde, "nuages", nuages);
+            Set(monde, "pluie", ps);
+            var lumiere = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID).FirstOrDefault(l => l.type == LightType.Directional);
+            Set(monde, "lumiereSoleil", lumiere);
+
+            GameObject eau = GameObject.Find("Maquette_Eau");
+            Set(monde, "surfaceLac", eau != null ? eau.transform : null);
+            Set(monde, "remplissageLac", remplissageLac);
+            Set(monde, "texteLac", texteLac);
+
+            GameObject solaire = GameObject.Find("Parc_Solaire");
+            if (solaire != null) SetListe(monde, "panneauxSolaires", solaire.GetComponentsInChildren<Renderer>().Cast<Object>().ToList());
+            GameObject eolien = GameObject.Find("Parc_Eolien");
+            if (eolien != null)
+            {
+                var pivots = eolien.GetComponentsInChildren<Transform>().Where(t => t.name.EndsWith("_Pivot")).ToList();
+                SetListe(monde, "rotors", pivots.Cast<Object>().ToList());
+                Set(monde, "axeRotor", AxeRotor(pivots));
+            }
+            SetListe(monde, "cableInterconnexion", new List<Object> { cable.GetComponent<Renderer>(), borne.GetComponent<Renderer>() });
+            Set(monde, "flecheExport", fleche.transform);
+            return monde;
+        }
+
+        /// <summary>Axe de rotation des pales = direction la plus fine du maillage du rotor (dans le repere du pivot).</summary>
+        static Vector3 AxeRotor(List<Transform> pivots)
+        {
+            foreach (Transform p in pivots)
+            {
+                var mf = p.GetComponentInChildren<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                Bounds b = mf.sharedMesh.bounds;
+                Vector3 s = Vector3.Scale(b.size, mf.transform.localScale);
+                Vector3 axeMaillage = s.x <= s.y && s.x <= s.z ? Vector3.right : (s.y <= s.z ? Vector3.up : Vector3.forward);
+                Vector3 monde = mf.transform.TransformDirection(axeMaillage);
+                return p.InverseTransformDirection(monde).normalized;
+            }
+            return Vector3.forward;
+        }
+
+        // ================================================================== Alex et sous-titres
+
+        static AlexSpeaker CreerAlex(Transform parent)
+        {
+            var alex = Vide("PH_Alex", parent, Vector3.zero).transform;
+            alex.position = PositionAlex;
+            alex.rotation = Quaternion.LookRotation(new Vector3(PositionJoueurType.x - PositionAlex.x, 0f, PositionJoueurType.z - PositionAlex.z).normalized);
+            Prim(PrimitiveType.Capsule, "Corps", alex, new Vector3(0f, 0.62f, 0f), new Vector3(0.36f, 0.6f, 0.3f), "PH_M_Alex");
+            var tete = Prim(PrimitiveType.Sphere, "Tete", alex, new Vector3(0f, 1.38f, 0f), Vector3.one * 0.24f, "PH_M_Batiment");
+            var nom = Texte("Nom", alex, new Vector3(0f, 1.62f, 0f), "Alex", 0.4f, new Vector2(0.4f, 0.08f), Color.white);
+            nom.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var audio = alex.gameObject.AddComponent<AudioSource>();
+            audio.playOnAwake = false;
+            audio.spatialBlend = 0.6f;
+
+            // Sous-titres : suivent doucement le regard (LazyFollow du XRI, comme les panneaux du template).
+            var st = new GameObject("PH_SousTitres");
+            st.transform.position = PositionJoueurType + new Vector3(1f, -0.3f, 0f);
+            var lazy = st.AddComponent<LazyFollow>();
+            Camera cam = Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID).FirstOrDefault(c => c.CompareTag("MainCamera"));
+            if (cam != null) lazy.target = cam.transform;
+            lazy.targetOffset = new Vector3(0f, -0.28f, 1.1f);
+            lazy.rotationFollowMode = LazyFollow.RotationFollowMode.LookAtWithWorldUp;
+            var fond = Prim(PrimitiveType.Quad, "Fond", st.transform, new Vector3(0f, 0f, 0.005f), new Vector3(0.95f, 0.15f, 1f), "PH_M_Panneau");
+            var texte = Texte("SousTitre", st.transform, Vector3.zero, "", 0.3f, new Vector2(0.9f, 0.14f), Color.white);
+            var fondAide = Prim(PrimitiveType.Quad, "FondAide", st.transform, new Vector3(0f, 0.13f, 0.005f), new Vector3(0.95f, 0.09f, 1f), "PH_M_Jauge");
+            var aide = Texte("Aide", st.transform, new Vector3(0f, 0.13f, 0f), "", 0.24f, new Vector2(0.9f, 0.08f), new Color(1f, 0.85f, 0.3f));
+
+            var speaker = alex.gameObject.AddComponent<AlexSpeaker>();
+            Set(speaker, "sousTitre", texte);
+            Set(speaker, "fondSousTitre", fond);
+            Set(speaker, "voix", audio);
+            Set(speaker, "texteAide", aide);
+            Set(speaker, "fondAide", fondAide);
+            Set(speaker, "visuel", tete.transform);
+            return speaker;
+        }
+
+        // ================================================================== carte pedagogique
+
+        static SourceCardPanel CreerCarte(Transform parent)
+        {
+            var racine = Vide("PH_Carte", parent, Vector3.zero).transform;
+            racine.position = PositionCarte;
+            Orienter(racine, PositionJoueurType);
+            var carte = Vide("Carte", racine, Vector3.zero);
+            Prim(PrimitiveType.Quad, "Fond", carte.transform, new Vector3(0f, 0f, 0.005f), new Vector3(0.62f, 0.46f, 1f), "PH_M_Carte");
+            var titre = Texte("Titre", carte.transform, new Vector3(0f, 0.17f, 0f), "Source", 0.42f, new Vector2(0.56f, 0.08f), new Color(0.1f, 0.15f, 0.3f));
+            var texte = Texte("Texte", carte.transform, new Vector3(0f, -0.05f, 0f), "", 0.22f, new Vector2(0.56f, 0.32f), new Color(0.1f, 0.1f, 0.1f), TextAlignmentOptions.TopLeft);
+            var illu = Vide("Illustration", carte.transform, new Vector3(0.22f, 0.17f, -0.002f)).AddComponent<SpriteRenderer>();
+            illu.enabled = false;
+            var panel = racine.gameObject.AddComponent<SourceCardPanel>();
+            Set(panel, "racine", carte);
+            Set(panel, "titre", titre);
+            Set(panel, "texte", texte);
+            Set(panel, "illustration", illu);
+            return panel;
+        }
+
+        // ================================================================== epilogue
+
+        static GameObject CreerEpilogue(out GameObject interco, out GameObject gaz)
+        {
+            var racine = new GameObject("PH_Epilogue");
+
+            interco = Vide("PH_InterconnexionDeuxSens", racine.transform, Vector3.zero);
+            interco.transform.position = BordInterconnexion + new Vector3(0f, 0.06f, -0.12f);
+            var export = Prim(PrimitiveType.Cube, "Export", interco.transform, new Vector3(0f, 0.02f, 0.05f), new Vector3(0.012f, 0.012f, 0.08f), "PH_M_Fleche");
+            var import = Prim(PrimitiveType.Cube, "Import", interco.transform, new Vector3(0f, -0.02f, 0.05f), new Vector3(0.012f, 0.012f, 0.08f), "PH_M_LampadaireAllume");
+            Prim(PrimitiveType.Cube, "PointeExport", interco.transform, new Vector3(0f, 0.02f, 0.1f), new Vector3(0.025f, 0.025f, 0.012f), "PH_M_Fleche");
+            Prim(PrimitiveType.Cube, "PointeImport", interco.transform, new Vector3(0f, -0.02f, 0f), new Vector3(0.025f, 0.025f, 0.012f), "PH_M_LampadaireAllume");
+            var t1 = Texte("Etiquette", interco.transform, new Vector3(0f, 0.09f, 0.05f), "Export ⇄ Import", 0.2f, new Vector2(0.3f, 0.05f), Color.white);
+            t1.text = "Export / Import";
+            t1.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+
+            gaz = Vide("PH_CentraleGaz", racine.transform, Vector3.zero);
+            gaz.transform.position = PositionGaz;
+            Prim(PrimitiveType.Cube, "Batiment", gaz.transform, new Vector3(0f, 0.02f, 0f), new Vector3(0.07f, 0.04f, 0.05f), "PH_M_Gaz");
+            Prim(PrimitiveType.Cylinder, "Cheminee", gaz.transform, new Vector3(0.02f, 0.06f, 0f), new Vector3(0.016f, 0.04f, 0.016f), "PH_M_Poteau");
+            for (int i = 0; i < 3; i++)
+                Prim(PrimitiveType.Sphere, "Fumee" + i, gaz.transform, new Vector3(0.02f + 0.01f * i, 0.11f + 0.025f * i, 0f), Vector3.one * (0.022f + 0.008f * i), "PH_M_Fumee");
+            var t2 = Texte("Etiquette", gaz.transform, new Vector3(0f, 0.2f, 0f), "Centrale au gaz\nappoint rapide, émet du CO<sub>2</sub>", 0.18f, new Vector2(0.32f, 0.08f), Color.white);
+            t2.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            racine.SetActive(false);
+            return racine;
+        }
+
+        // ================================================================== transition existante
+
+        static void AjouterBootstrap(Scene scene)
+        {
+            if (Object.FindObjectsByType<BootstrapManager>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0) return;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CheminBootstrap);
+            if (prefab == null)
+            {
+                Debug.LogWarning("[Phase 1] Prefab de transition introuvable : " + CheminBootstrap);
+                return;
+            }
+            PrefabUtility.InstantiatePrefab(prefab, scene);
+        }
+
+        static void AjouterScenesAuBuild()
+        {
+            var scenes = EditorBuildSettings.scenes.ToList();
+            bool modifie = false;
+            foreach (string chemin in new[] { CheminScene, ScenePhase2 })
+            {
+                if (scenes.Any(s => s.path == chemin)) continue;
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(chemin) == null) continue;
+                scenes.Add(new EditorBuildSettingsScene(chemin, true)); // ajoutees a la fin : les index existants ne bougent pas
+                modifie = true;
+            }
+            if (modifie) EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        // ================================================================== SerializedObject
+
+        static void Set(Object cible, string champ, object valeur)
+        {
+            var so = new SerializedObject(cible);
+            SerializedProperty p = so.FindProperty(champ);
+            if (p == null) throw new System.Exception($"[Phase 1] Champ introuvable : {cible.GetType().Name}.{champ}");
+            switch (valeur)
+            {
+                case null: p.objectReferenceValue = null; break;
+                case Object o: p.objectReferenceValue = o; break;
+                case float f: p.floatValue = f; break;
+                case bool b: p.boolValue = b; break;
+                case string s: p.stringValue = s; break;
+                case Vector2 v2: p.vector2Value = v2; break;
+                case Vector3 v3: p.vector3Value = v3; break;
+                case System.Enum e: p.enumValueIndex = System.Array.IndexOf(System.Enum.GetValues(e.GetType()), e); break;
+                default: throw new System.Exception("Type non gere : " + valeur.GetType());
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetListe(Object cible, string champ, List<Object> valeurs)
+        {
+            var so = new SerializedObject(cible);
+            SerializedProperty p = so.FindProperty(champ);
+            p.arraySize = valeurs.Count;
+            for (int i = 0; i < valeurs.Count; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = valeurs[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
+#endif

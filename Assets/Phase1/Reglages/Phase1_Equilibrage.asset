@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2711a0305ce403741ac3f285e559b455, type: 3}
+  m_Name: Phase1_Equilibrage
+  m_EditorClassIdentifier: VulgElec.Phase1.Core::VulgElec.Phase1.Phase1BalanceSettings
+  heureDebut: 12
+  dureeSimuleeHeures: 36
+  pasMinutes: 1
+  dureeReelleSecondes: 30
+  consommationParJour:
+  - points:
+    - heure: 0
+      valeur: 60
+    - heure: 6
+      valeur: 60
+    - heure: 9
+      valeur: 80
+    - heure: 17
+      valeur: 80
+    - heure: 19
+      valeur: 100
+    - heure: 21
+      valeur: 100
+    - heure: 24
+      valeur: 60
+  - points:
+    - heure: 0
+      valeur: 60
+    - heure: 6
+      valeur: 60
+    - heure: 9
+      valeur: 80
+    - heure: 17
+      valeur: 80
+    - heure: 19
+      valeur: 100
+    - heure: 21
+      valeur: 100
+    - heure: 24
+      valeur: 60
+  nucleairePuissance: 65
+  solaireLever: 6
+  solaireHeurePic: 13
+  solaireCoucher: 20
+  solairePicParJour:
+  - 110
+  - 40
+  solaireExposantForme: 1
+  eolienParJour:
+  - points:
+    - heure: 0
+      valeur: 100
+    - heure: 24
+      valeur: 100
+  - points:
+    - heure: 0
+      valeur: 5
+    - heure: 24
+      valeur: 5
+  hydroDebitMax: 40
+  hydroReserveInitiale: 400
+  meteoParJour:
+  - ciel: 0
+    pluieDebut: 0
+    pluieFin: 0
+  - ciel: 1
+    pluieDebut: 9
+    pluieFin: 12
+  tolerance: 0.001
+  seuilVentFaible: 0.5
