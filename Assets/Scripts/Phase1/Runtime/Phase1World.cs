@@ -23,7 +23,15 @@ namespace VulgElec.Phase1
         [SerializeField] ParticleSystem pluie;
         [Tooltip("Lumiere du soleil de la scene (optionnel). Son intensite suit le jour et la nuit.")]
         [SerializeField] Light lumiereSoleil;
-        [SerializeField, Range(0f, 1f)] float intensiteNuitRelative = 0.35f;
+        [SerializeField, Range(0f, 1f)] float intensiteNuitRelative = 0.15f;
+        [Tooltip("Couleur de la lumiere la nuit (clair de lune).")]
+        [SerializeField] Color couleurLune = new Color(0.55f, 0.65f, 1f);
+        [Tooltip("Couleur au lever et au coucher du soleil.")]
+        [SerializeField] Color couleurAube = new Color(1f, 0.62f, 0.35f);
+        [Tooltip("Hauteur maximale du soleil dans le ciel (degres) ; il se leve a l'est et se couche a l'ouest.")]
+        [SerializeField, Range(10f, 85f)] float hauteurSoleilMax = 60f;
+        [Tooltip("Nuit et coupure sur toute la scene (voile autour de la camera).")]
+        [SerializeField] Phase1Ambiance ambiance;
 
         [Header("Lac du barrage")]
         [Tooltip("Surface de l'eau : descend entre la position pleine et la position vide selon la reserve.")]
@@ -50,7 +58,10 @@ namespace VulgElec.Phase1
         [SerializeField] Color cableAllume = new Color(0.2f, 0.6f, 1f);
 
         Phase1BalanceSettings reglages;
+        bool pret;
         float intensiteJour = 1f;
+        Color couleurJour = Color.white;
+        Quaternion rotationJour = Quaternion.identity;
         Vector3 positionLacPlein;
         float hauteurJaugeLac = 1f;
         float vitesseRotor;
@@ -62,9 +73,23 @@ namespace VulgElec.Phase1
         public bool ExportAffiche => export;
         public float NiveauLac { get; private set; } = 1f;
 
-        void Awake()
+        void Awake() => Preparer();
+
+        /// <summary>
+        /// Memorise l'etat d'origine une seule fois, avant toute modification. Appele aussi par Initialiser :
+        /// le directeur peut s'initialiser avant ce composant (sinon la jauge du lac prenait l'echelle 1 et sortait du cadre).
+        /// </summary>
+        void Preparer()
         {
-            if (lumiereSoleil != null) intensiteJour = lumiereSoleil.intensity;
+            if (pret) return;
+            pret = true;
+            if (!ambiance) ambiance = null;
+            if (lumiereSoleil != null)
+            {
+                intensiteJour = lumiereSoleil.intensity;
+                couleurJour = lumiereSoleil.color;
+                rotationJour = lumiereSoleil.transform.rotation;
+            }
             if (surfaceLac != null) positionLacPlein = surfaceLac.position;
             if (remplissageLac != null) hauteurJaugeLac = remplissageLac.localScale.y;
             if (flecheExport != null) departFleche = flecheExport.localPosition;
@@ -72,13 +97,29 @@ namespace VulgElec.Phase1
 
         void OnDisable()
         {
-            if (lumiereSoleil != null) lumiereSoleil.intensity = intensiteJour;
+            if (lumiereSoleil != null)
+            {
+                lumiereSoleil.intensity = intensiteJour;
+                lumiereSoleil.color = couleurJour;
+                lumiereSoleil.transform.rotation = rotationJour;
+            }
         }
 
         public void Initialiser(Phase1BalanceSettings r)
         {
+            Preparer();
             reglages = r;
             Reinitialiser();
+        }
+
+        /// <summary>
+        /// Affiche une heure et un niveau de lac sans simulation (retour dans le temps a la relance).
+        /// </summary>
+        public void Previsualiser(float heure, float niveauLac)
+        {
+            if (reglages == null) return;
+            AppliquerHeure(heure);
+            AppliquerLac(niveauLac);
         }
 
         /// <summary>Relance : J1 midi, meteo du J1, lac plein, export eteint.</summary>
@@ -123,8 +164,9 @@ namespace VulgElec.Phase1
                 if (pleut && !pluie.isPlaying) pluie.Play();
                 if (!pleut && pluie.isPlaying) pluie.Stop();
             }
-            if (lumiereSoleil != null)
-                lumiereSoleil.intensity = intensiteJour * Mathf.Lerp(intensiteNuitRelative, 1f, Mathf.Clamp01(jour * 1.5f)) * (nuageux ? 0.8f : 1f);
+            AppliquerLumiere(h, jour, nuageux);
+            // Toute la scene suit l'heure : 0 en plein jour, 1 en pleine nuit (crepuscule progressif).
+            ambiance?.DefinirNuit(1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(jour / 0.3f)), nuageux);
 
             // Panneaux : eclat proportionnel au soleil disponible (donnees de la journee).
             float soleilRelatif = reglages.SolaireMax() > 0f ? reglages.Solaire(heure) / reglages.SolaireMax() : 0f;
@@ -135,6 +177,32 @@ namespace VulgElec.Phase1
             // Pales : vitesse proportionnelle au vent du moment (vent nul = pales immobiles).
             float ventMax = Mathf.Max(0.01f, reglages.EolienMaxSurEssai());
             vitesseRotor = vitesseRotorMax * Mathf.Clamp01(reglages.Eolien(heure) / ventMax);
+        }
+
+        void AppliquerLumiere(float h, float jour, bool nuageux)
+        {
+            if (lumiereSoleil == null) return;
+            float k = Mathf.Clamp01(jour * 1.5f);
+            lumiereSoleil.intensity = intensiteJour * Mathf.Lerp(intensiteNuitRelative, 1f, k) * (nuageux ? 0.8f : 1f);
+            // Couleur : lune la nuit, orange a l'aube et au crepuscule, couleur d'origine en journee.
+            Color c = jour <= 0f ? couleurLune : Color.Lerp(couleurAube, couleurJour, Mathf.Clamp01(jour * 2.5f));
+            lumiereSoleil.color = c;
+            // Direction : le soleil traverse le ciel d'est en ouest ; la nuit, la lune reste haute.
+            Vector3 e = rotationJour.eulerAngles;
+            float hauteur;
+            float azimut;
+            if (jour > 0f)
+            {
+                float x = Mathf.InverseLerp(reglages.solaireLever, reglages.solaireCoucher, h);
+                hauteur = Mathf.Lerp(4f, hauteurSoleilMax, Mathf.Sin(Mathf.PI * x));
+                azimut = e.y + Mathf.Lerp(-80f, 80f, x);
+            }
+            else
+            {
+                hauteur = 40f;
+                azimut = e.y + 150f;
+            }
+            lumiereSoleil.transform.rotation = Quaternion.Euler(hauteur, azimut, 0f);
         }
 
         void AppliquerLac(float fraction)

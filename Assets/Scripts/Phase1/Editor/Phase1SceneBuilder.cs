@@ -16,7 +16,8 @@ namespace VulgElec.Phase1.EditorTools
 {
     /// <summary>
     /// Integre la phase 1 « Mix energetique » dans « Scene Olivini » : assets de reglages, placeholders (PH_...),
-    /// prefab PH_Ville, composants sur les sources et les socles existants, et branchement des references.
+    /// ville (le village P_Ville_Maquette de la scene, sinon le prefab de secours PH_Ville), composants sur les sources
+    /// et les socles existants, et branchement des references.
     /// Idempotent : relancer l'outil reconstruit les placeholders sans toucher aux assets de reglages existants.
     /// Menu : Vulg'elec > Phase 1 > Integrer la phase 1 dans la scene.
     /// </summary>
@@ -77,7 +78,6 @@ namespace VulgElec.Phase1.EditorTools
             Phase1BalanceSettings reglages = ChargerOuCreer<Phase1BalanceSettings>(CheminReglages, r => r.AppliquerProfilReference());
             Phase1Dialogue dialogue = ChargerOuCreer<Phase1Dialogue>(CheminRepliques, d => d.AppliquerTextesReference());
             CreerMateriaux();
-            GameObject prefabVille = CreerPrefabVille();
 
             // Reconstruction propre des placeholders.
             foreach (GameObject go in scene.GetRootGameObjects())
@@ -98,20 +98,20 @@ namespace VulgElec.Phase1.EditorTools
             };
             var halos = sources.Select(s => CreerHalo(racine.transform, s)).ToList();
 
-            var ville = (GameObject)PrefabUtility.InstantiatePrefab(prefabVille, scene);
-            ville.transform.SetParent(racine.transform, false);
-            ville.transform.position = PositionVille;
-            Transform ancrage = ville.transform.Find("Ancrage");
+            BrancherVille(racine.transform, scene, out CityLights lumieresVille, out Transform ancrage, out GameObject toitsSolaires, out departInterconnexion);
 
             var socles = new List<SourceSocket>();
             foreach (XRSocketInteractor socket in Object.FindObjectsByType<XRSocketInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
-                         .Where(s => s.name.StartsWith("SnapPoint")).OrderBy(s => s.name))
+                         .Where(s => s.gameObject.scene == scene && s.name.StartsWith("SnapPoint")).OrderBy(s => s.name))
                 socles.Add(PreparerSocle(socket));
 
             // --- Placeholders de presentation
             LaunchKnob molette = CreerMolette(racine.transform, out Transform haloMolette);
             Phase1Hud hud = CreerTableauDeBord(racine.transform, out Transform remplissageLac, out TMP_Text texteLac);
-            Phase1World monde = CreerMonde(racine.transform, ville, remplissageLac, texteLac);
+            Phase1World monde = CreerMonde(racine.transform, remplissageLac, texteLac);
+            Phase1Ambiance ambiance = CreerAmbiance(racine.transform);
+            Set(monde, "ambiance", ambiance);
+            SourceInfoPanel infos = CreerPanneauInfos(racine.transform);
             AlexSpeaker alex = CreerAlex(racine.transform);
             SourceCardPanel cartes = CreerCarte(racine.transform);
             GameObject epilogue = CreerEpilogue(out GameObject interco, out GameObject gaz);
@@ -126,16 +126,18 @@ namespace VulgElec.Phase1.EditorTools
             Set(director, "molette", molette);
             SetListe(director, "halosSources", halos.Cast<Object>().ToList());
             Set(director, "haloMolette", haloMolette);
-            Set(director, "ville", ville.GetComponent<CityLights>());
+            Set(director, "ville", lumieresVille);
             Set(director, "ancrageVille", ancrage);
             Set(director, "hud", hud);
             Set(director, "monde", monde);
+            Set(director, "ambiance", ambiance);
+            Set(director, "infosSources", infos);
             Set(director, "alex", alex);
             Set(director, "cartes", cartes);
             Set(director, "guide", guide);
             Set(director, "epilogueRacine", epilogue);
             Set(director, "epilogueInterconnexion", interco);
-            Set(director, "epilogueToitsSolaires", ville.transform.Find("ToitsSolaires")?.gameObject);
+            Set(director, "epilogueToitsSolaires", toitsSolaires);
             Set(director, "epilogueCentraleGaz", gaz);
             Set(director, "transition", transition);
 
@@ -194,7 +196,111 @@ namespace VulgElec.Phase1.EditorTools
             Unlit("PH_M_Ligne", Color.white);
             Unlit("PH_M_Fleche", new Color(0.2f, 0.6f, 1f));
             Particules("PH_M_Pluie", new Color(0.6f, 0.75f, 1f, 0.7f));
+            Voile("PH_M_Voile");
+            HaloAdditif("PH_M_HaloVille", new Color(1f, 0.72f, 0.3f, 1f));
+
+            // Ce qui doit rester lisible ou lumineux la nuit et pendant une coupure est dessine apres le voile.
+            foreach (string nom in new[] { "PH_M_Panneau", "PH_M_Jauge", "PH_M_Bandeau", "PH_M_Ligne", "PH_M_Fleche", "PH_M_Carte",
+                                           "PH_M_Halo", "PH_M_Ciel", "PH_M_Soleil", "PH_M_Lune", "PH_M_Nuage", "PH_M_PanneauSolaireToit" })
+                materiaux[nom].renderQueue = FileApresVoile;
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>File de rendu du voile de nuit / coupure (premier objet transparent, juste apres le decor).</summary>
+        const int FileVoile = 2501;
+        /// <summary>File des objets dessines par-dessus le voile (restent lumineux ou lisibles).</summary>
+        const int FileApresVoile = 2502;
+
+        static Material Voile(string nom)
+        {
+            Shader s = Shader.Find("Universal Render Pipeline/Unlit");
+            return Enregistrer(nom, s, m =>
+            {
+                m.SetColor("_BaseColor", new Color(0f, 0f, 0.05f, 0f));
+                m.SetFloat("_Surface", 1f);
+                m.SetFloat("_Blend", 0f);
+                m.SetFloat("_Cull", 0f);             // visible de l'interieur de la sphere
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_SrcBlendAlpha", (int)BlendMode.One);
+                m.SetInt("_DstBlendAlpha", (int)BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = FileVoile;
+            });
+        }
+
+        static Material HaloAdditif(string nom, Color c)
+        {
+            Shader s = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            Texture2D tex = TextureHalo();
+            return Enregistrer(nom, s, m =>
+            {
+                m.SetColor("_BaseColor", c);
+                m.SetTexture("_BaseMap", tex);
+                m.SetFloat("_Surface", 1f);
+                m.SetFloat("_Blend", 2f);            // additif
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)BlendMode.One);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = FileApresVoile + 1;
+            });
+        }
+
+        /// <summary>Degrade radial (blanc au centre, transparent au bord) pour les halos de la ville.</summary>
+        static Texture2D TextureHalo()
+        {
+            string chemin = DossierMateriaux + "/PH_T_Halo.png";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(chemin);
+            if (tex != null) return tex;
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                t.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+            }
+            System.IO.File.WriteAllBytes(chemin, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(chemin);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(chemin);
+            imp.wrapMode = TextureWrapMode.Clamp;
+            imp.alphaIsTransparency = true;
+            imp.mipmapEnabled = false;
+            imp.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(chemin);
+        }
+
+        /// <summary>
+        /// Copie renforcee d'un materiau « allume » du village (emission plus forte, dessinee apres le voile).
+        /// Le materiau d'origine de l'equipe n'est pas modifie.
+        /// </summary>
+        static Material CopieAllumeeForte(Material origine, string nom, float facteurEmission)
+        {
+            if (origine == null) return null;
+            string chemin = DossierMateriaux + "/" + nom + ".mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(chemin);
+            if (mat == null)
+            {
+                mat = new Material(origine) { name = nom };
+                AssetDatabase.CreateAsset(mat, chemin);
+            }
+            else mat.CopyPropertiesFromMaterial(origine);
+            if (mat.HasProperty("_EmissionColor"))
+            {
+                Color e = origine.GetColor("_EmissionColor");
+                mat.SetColor("_EmissionColor", e * facteurEmission);
+                mat.EnableKeyword("_EMISSION");
+            }
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.Lerp(origine.GetColor("_BaseColor"), new Color(1f, 0.9f, 0.6f), 0.5f));
+            mat.renderQueue = FileApresVoile;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         static Shader ShaderLit()
@@ -323,7 +429,182 @@ namespace VulgElec.Phase1.EditorTools
             if (dir.sqrMagnitude > 1e-4f) t.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
         }
 
-        // ================================================================== PH_Ville
+        // ================================================================== ambiance (nuit, coupure) et infos des sources
+
+        static Phase1Ambiance CreerAmbiance(Transform parent)
+        {
+            var go = Vide("PH_Ambiance", parent, Vector3.zero);
+            var voile = Prim(PrimitiveType.Sphere, "PH_VoileNuit", go.transform, Vector3.zero, Vector3.one * 0.5f, "PH_M_Voile");
+            var r = voile.GetComponent<Renderer>();
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            var ambiance = go.AddComponent<Phase1Ambiance>();
+            Set(ambiance, "voile", r);
+            return ambiance;
+        }
+
+        static SourceInfoPanel CreerPanneauInfos(Transform parent)
+        {
+            var go = Vide("PH_InfoSource", parent, Vector3.zero);
+            var panneau = Vide("Panneau", go.transform, Vector3.zero).transform;
+            // Le panneau est oriente comme le regard (+Z vers l'avant) : le fond est juste derriere le texte.
+            var fond = Prim(PrimitiveType.Quad, "Fond", panneau, new Vector3(0f, 0.06f, 0.002f), new Vector3(0.36f, 0.135f, 1f), "PH_M_Panneau");
+            fond.transform.localRotation = Quaternion.identity;
+            var texte = Texte("Texte", panneau, new Vector3(0f, 0.06f, 0f), "", 0.13f, new Vector2(0.34f, 0.125f), Color.white, TextAlignmentOptions.Left);
+            var info = go.AddComponent<SourceInfoPanel>();
+            Set(info, "panneau", panneau);
+            Set(info, "texte", texte);
+            panneau.gameObject.SetActive(false);
+            return info;
+        }
+
+        // ================================================================== ville
+
+        static Vector3 departInterconnexion;
+
+        /// <summary>
+        /// Branche la ville de la scene. Priorite au village de la maquette (PB05.1, composant VilleMaquetteLumieres) :
+        /// il n'est pas modifie, un objet Phase1_LumieresVille le pilote. Sinon, le prefab de secours PH_Ville est instancie.
+        /// </summary>
+        static void BrancherVille(Transform racine, Scene scene, out CityLights lumieres, out Transform ancrage, out GameObject toits, out Vector3 depart)
+        {
+            Olivini.VilleMaquetteLumieres village = Object.FindObjectsByType<Olivini.VilleMaquetteLumieres>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
+                .FirstOrDefault(v => v.gameObject.scene == scene);
+            if (village == null)
+            {
+                Debug.LogWarning("[Phase 1] Village P_Ville_Maquette introuvable dans la scene : utilisation du prefab de secours PH_Ville.");
+                var ville = (GameObject)PrefabUtility.InstantiatePrefab(CreerPrefabVille(), scene);
+                ville.transform.SetParent(racine, false);
+                ville.transform.position = PositionVille;
+                lumieres = ville.GetComponent<CityLights>();
+                ancrage = ville.transform.Find("Ancrage");
+                toits = ville.transform.Find("ToitsSolaires").gameObject;
+                depart = PositionVille + new Vector3(0.28f, 0.01f, 0.1f);
+                return;
+            }
+
+            Transform tv = village.transform;
+            Bounds plateau = BoundsEnfant(tv, "Plateau", out bool plateauTrouve);
+            if (!plateauTrouve) plateau = BoundsDe(tv);
+
+            var go = Vide("Phase1_LumieresVille", racine, Vector3.zero);
+            go.transform.position = plateau.center;
+            lumieres = go.AddComponent<CityLights>();
+
+            // Fenetres et lampadaires : copies plus lumineuses, dessinees par-dessus la nuit (override sur l'instance de scene).
+            // Les materiaux d'origine sont lus sur le prefab de l'equipe (l'instance pointe deja vers les copies apres une 1re integration).
+            var soVillage = new SerializedObject(village);
+            var villagePrefab = PrefabUtility.GetCorrespondingObjectFromSource(village);
+            var soOrigine = villagePrefab != null ? new SerializedObject(villagePrefab) : soVillage;
+            foreach (var (champ, nom) in new[] { ("fenetreAllumee", "PH_M_Ville_FenetreAllumeeForte"), ("lampeAllumee", "PH_M_Ville_LampeAllumeeForte") })
+            {
+                Material forte = CopieAllumeeForte(soOrigine.FindProperty(champ).objectReferenceValue as Material, nom, 3f);
+                if (forte != null) soVillage.FindProperty(champ).objectReferenceValue = forte;
+            }
+            soVillage.ApplyModifiedPropertiesWithoutUndo();
+
+            // Un halo lumineux au sol par quartier (additif, sans lumiere temps reel : rien a calculer sur Quest 2).
+            var halos = new List<Object>();
+            for (int q = 1; q <= village.NombreQuartiers; q++)
+            {
+                Bounds bq = BoundsEnfant(tv, "Fenetres_Q" + q, out bool okF);
+                if (!okF) bq = BoundsEnfant(tv, "Batiments_Q" + q, out okF);
+                if (!okF) { halos.Add(null); continue; }
+                var halo = Prim(PrimitiveType.Quad, "PH_HaloQuartier_" + q, go.transform, Vector3.zero,
+                    new Vector3(bq.size.x * 1.2f + 0.03f, bq.size.z * 1.2f + 0.03f, 1f), "PH_M_HaloVille");
+                halo.transform.position = new Vector3(bq.center.x, plateau.max.y + 0.004f, bq.center.z);
+                halo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                halos.Add(halo);
+            }
+
+            var so = new SerializedObject(lumieres);
+            so.FindProperty("villeMaquette").objectReferenceValue = village;
+            so.FindProperty("materiauEteint").objectReferenceValue = materiaux["PH_M_FenetreEteinte"];
+            so.FindProperty("origineOnde").objectReferenceValue = Trouver(tv, "Ancre_CableInterconnexion");
+            SerializedProperty listeHalos = so.FindProperty("halosQuartiers");
+            listeHalos.arraySize = halos.Count;
+            for (int i = 0; i < halos.Count; i++) listeHalos.GetArrayElementAtIndex(i).objectReferenceValue = halos[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Ancrage des liens source -> ville : bord du plateau cote socles.
+            ancrage = Vide("PH_AncrageVille", racine, Vector3.zero).transform;
+            ancrage.position = new Vector3(plateau.center.x, plateau.max.y + 0.01f, plateau.min.z + 0.04f);
+
+            Transform cable = Trouver(tv, "Ancre_CableInterconnexion");
+            depart = cable != null ? cable.position + new Vector3(0f, 0.01f, 0f) : new Vector3(plateau.max.x, plateau.max.y + 0.01f, plateau.center.z);
+
+            toits = CreerToitsSolaires(racine, tv, plateau);
+        }
+
+        /// <summary>Panneaux solaires de l'epilogue, poses sur les toits du village (lancer de rayons sur les batiments).</summary>
+        static GameObject CreerToitsSolaires(Transform racine, Transform village, Bounds plateau)
+        {
+            var toits = Vide("PH_ToitsSolaires", racine, Vector3.zero);
+            toits.transform.position = plateau.center;
+            var temporaires = new List<MeshCollider>();
+            var cibles = new List<Collider>();
+            foreach (MeshFilter mf in village.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.name.StartsWith("Batiments_Q") && mf.name != "Mairie" && mf.name != "Ecole") continue;
+                var mc = mf.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+                temporaires.Add(mc);
+                cibles.Add(mc);
+            }
+            Physics.SyncTransforms();
+
+            float cote = Mathf.Max(0.012f, Mathf.Min(plateau.size.x, plateau.size.z) * 0.04f);
+            var poses = new List<Vector3>();
+            int n = 0;
+            const int grille = 18;
+            for (int i = 0; i < grille && n < 14; i++)
+            for (int j = 0; j < grille && n < 14; j++)
+            {
+                // Grille decalee pour repartir les panneaux sur tout le village.
+                float u = (i + 0.5f) / grille, v = ((j * 7 + i * 3) % grille + 0.5f) / grille;
+                Vector3 haut = new Vector3(Mathf.Lerp(plateau.min.x, plateau.max.x, u), plateau.max.y + 0.5f, Mathf.Lerp(plateau.min.z, plateau.max.z, v));
+                RaycastHit meilleur = default;
+                bool touche = false;
+                foreach (Collider c in cibles)
+                    if (c.Raycast(new Ray(haut, Vector3.down), out RaycastHit h, 1f) && (!touche || h.distance < meilleur.distance)) { meilleur = h; touche = true; }
+                if (!touche || meilleur.point.y < plateau.max.y + 0.015f || Vector3.Angle(meilleur.normal, Vector3.up) > 50f) continue;
+                if (poses.Any(p => Vector3.Distance(p, meilleur.point) < cote * 3f)) continue;
+                poses.Add(meilleur.point);
+                var p2 = Prim(PrimitiveType.Cube, "PanneauToit_" + n, toits.transform, Vector3.zero, new Vector3(cote, 0.002f, cote * 1.4f), "PH_M_PanneauSolaireToit");
+                p2.transform.position = meilleur.point + meilleur.normal * 0.002f;
+                p2.transform.rotation = Quaternion.FromToRotation(Vector3.up, meilleur.normal);
+                n++;
+            }
+            foreach (MeshCollider mc in temporaires) Object.DestroyImmediate(mc);
+            if (n == 0) Debug.LogWarning("[Phase 1] Aucun toit trouve pour les panneaux solaires de l'epilogue.");
+            toits.SetActive(false);
+            return toits;
+        }
+
+        static Transform Trouver(Transform parent, string nom)
+        {
+            foreach (Transform t in parent.GetComponentsInChildren<Transform>(true)) if (t.name == nom) return t;
+            return null;
+        }
+
+        static Bounds BoundsEnfant(Transform parent, string nom, out bool trouve)
+        {
+            Transform t = Trouver(parent, nom);
+            Renderer r = t != null ? t.GetComponent<Renderer>() : null;
+            trouve = r != null;
+            return trouve ? r.bounds : default;
+        }
+
+        static Bounds BoundsDe(Transform racine)
+        {
+            Renderer[] rs = racine.GetComponentsInChildren<Renderer>(true);
+            Bounds b = rs.Length > 0 ? rs[0].bounds : new Bounds(racine.position, Vector3.zero);
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        // ------------------------------------------------------------------ prefab de secours PH_Ville
 
         static GameObject CreerPrefabVille()
         {
@@ -468,6 +749,11 @@ namespace VulgElec.Phase1.EditorTools
             lr.enabled = false;
             if (marqueur != null) Set(socle, "indicateur", marqueur.GetComponent<Renderer>());
             Set(socle, "lienVille", lr);
+            Transform attache = socket.attachTransform != null ? socket.attachTransform : socket.transform.Find("SnapAttach");
+            Set(socle, "pointDeFixation", attache);
+            // Socle sans collider ni zone de detection : la pose se fait par la distance, au relachement.
+            foreach (Collider c in socket.GetComponents<Collider>()) Object.DestroyImmediate(c);
+            socket.enabled = false;
             return socle;
         }
 
@@ -587,7 +873,7 @@ namespace VulgElec.Phase1.EditorTools
 
         // ================================================================== ciel, lac, production, interconnexion
 
-        static Phase1World CreerMonde(Transform parent, GameObject ville, Transform remplissageLac, TMP_Text texteLac)
+        static Phase1World CreerMonde(Transform parent, Transform remplissageLac, TMP_Text texteLac)
         {
             var racine = Vide("PH_Ciel", parent, Vector3.zero).transform;
             racine.position = PositionCiel;
@@ -627,7 +913,7 @@ namespace VulgElec.Phase1.EditorTools
 
             // Interconnexion : de la ville vers le bord de la maquette (« pays voisins »).
             var interco = Vide("PH_Interconnexion", parent, Vector3.zero).transform;
-            Vector3 a = PositionVille + new Vector3(0.28f, 0.01f, 0.1f);
+            Vector3 a = departInterconnexion;
             Vector3 b = BordInterconnexion;
             interco.position = a;
             interco.rotation = Quaternion.LookRotation(b - a, Vector3.up) * Quaternion.Euler(0f, -90f, 0f); // +X local = vers l'exterieur

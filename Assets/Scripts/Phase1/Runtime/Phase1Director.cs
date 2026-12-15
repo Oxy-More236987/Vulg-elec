@@ -46,6 +46,10 @@ namespace VulgElec.Phase1
         [SerializeField] Transform ancrageVille;
         [SerializeField] Phase1Hud hud;
         [SerializeField] Phase1World monde;
+        [Tooltip("Nuit et coupure de courant sur toute la scene.")]
+        [SerializeField] Phase1Ambiance ambiance;
+        [Tooltip("Panneau d'informations des sources (survol au pointeur, ou source tenue et regardee).")]
+        [SerializeField] SourceInfoPanel infosSources;
         [SerializeField] AlexSpeaker alex;
         [SerializeField] SourceCardPanel cartes;
         [SerializeField] AdaptiveGuide guide;
@@ -65,6 +69,10 @@ namespace VulgElec.Phase1
         [SerializeField, Min(0f)] float pauseAvantExplication = 1.5f;
         [Tooltip("Delai apres un relachement hors socle avant le retour de la source a sa place.")]
         [SerializeField, Min(0f)] float delaiRetour = 0.2f;
+        [Tooltip("Duree (secondes) du retour dans le temps jusqu'a J1 midi avant chaque nouvel essai.")]
+        [SerializeField, Min(0f)] float dureeRetourTemps = 2.5f;
+        [Tooltip("Attente maximale de la fin de l'onde de coupure dans la ville (secondes).")]
+        [SerializeField, Min(0f)] float dureeMaxOnde = 4f;
 
         readonly Phase1Progress progres = new Phase1Progress();
         EnergySimulation simulation;
@@ -79,6 +87,8 @@ namespace VulgElec.Phase1
         public LaunchKnob Molette => molette;
         public CityLights Ville => ville;
         public Phase1World Monde => monde;
+        public Phase1Ambiance Ambiance => ambiance;
+        public SourceInfoPanel InfosSources => infosSources;
         public Phase1Transition Transition => transition;
         /// <summary>Nombre de flashs de surplus declenches pendant l'essai courant (verifications).</summary>
         public int FlashsSurplusEssai { get; private set; }
@@ -102,7 +112,10 @@ namespace VulgElec.Phase1
             if (!cartes) cartes = null;
             if (!alex) alex = null;
             if (!transition) transition = null;
+            if (!ambiance) ambiance = null;
+            if (!infosSources) infosSources = null;
             guide?.Initialiser(dialogue);
+            infosSources?.Initialiser(reglages, sources);
             hud?.Initialiser(reglages);
             monde?.Initialiser(reglages);
             if (epilogueRacine != null) epilogueRacine.SetActive(false);
@@ -171,6 +184,7 @@ namespace VulgElec.Phase1
         void Update()
         {
             monde?.Animer(Etat == Phase1Etat.Simulation);
+            IndiquerPosesPossibles();
             if (Etat != Phase1Etat.Simulation || simulation == null) return;
 
             // Pas fixe de temps simule, independant du framerate.
@@ -239,14 +253,44 @@ namespace VulgElec.Phase1
             guide?.Attendre(ActionAttendue.Poser, MarqueursSoclesLibres());
         }
 
+        /// <summary>Socle libre le plus proche qui accepterait la source si elle etait relachee maintenant (sinon null).</summary>
+        public SourceSocket SoclePourPose(SourceToken s)
+        {
+            SourceSocket meilleur = null;
+            float d = float.MaxValue;
+            foreach (SourceSocket socle in socles)
+            {
+                if (socle == null || !socle.Accepte(s)) continue;
+                float ds = socle.Distance(s);
+                if (ds < d) { d = ds; meilleur = socle; }
+            }
+            return meilleur;
+        }
+
+        /// <summary>Source tenue pres d'un socle libre : la source et le socle changent de couleur.</summary>
+        void IndiquerPosesPossibles()
+        {
+            SourceSocket cible = null;
+            foreach (SourceToken s in sources)
+            {
+                if (s == null) continue;
+                SourceSocket socle = s.EstTenueEnMain ? SoclePourPose(s) : null;
+                s.IndiquerPosePossible(socle != null);
+                if (socle != null) cible = socle;
+            }
+            foreach (SourceSocket socle in socles) if (socle != null) socle.IndiquerCible(socle == cible);
+        }
+
         void OnSourceRelachee(SourceToken s)
         {
+            // Pose decidee au relachement, par la distance (les socles n'ont plus de collider).
+            SourceSocket socle = SoclePourPose(s);
+            if (socle != null && socle.Poser(s)) return;
             StartCoroutine(VerifierPose(s));
         }
 
         IEnumerator VerifierPose(SourceToken s)
         {
-            // Le socle prend la source juste apres le relachement : on lui laisse le temps de le faire.
             yield return new WaitForSeconds(delaiRetour);
             if (s.EstPosee || s.EstTenueEnMain) yield break;
             s.RevenirASaPlace();
@@ -312,10 +356,17 @@ namespace VulgElec.Phase1
             RegleExplication regle = dialogue.Explication(s.causes);
             Debug.Log($"[Phase 1] Coupure a {EnergySimulation.FormatHeure(s.heure)} ({EnergySimulation.Signature(progres.OrdrePose)}), causes : {s.causes}");
 
-            // Constat visible : horloge figee, conso en rouge au-dessus de la production, ville en partie eteinte.
+            // Constat visible : horloge figee, conso en rouge au-dessus de la production,
+            // puis la ville s'eteint quartier par quartier et la coupure gagne la piece.
             monde?.AfficherExport(false);
-            ville?.CouperPartiellement();
             hud?.AfficherCoupure(s, regle != null ? regle.evenement : "Production insuffisante");
+            if (ville != null)
+            {
+                ville.Couper();
+                float limite = Time.time + dureeMaxOnde;
+                while (ville.OndeEnCours && Time.time < limite) yield return null;
+            }
+            ambiance?.Couper();
 
             yield return new WaitForSeconds(pauseAvantExplication);
             yield return Dire(dialogue.constatCoupure);
@@ -365,10 +416,33 @@ namespace VulgElec.Phase1
         IEnumerator Relance()
         {
             Etat = Phase1Etat.Relance;
-            ReinitialiserAffichage();
+            cartes?.Cacher();
+            yield return RemonterLeTemps();
+            // De retour a J1 midi : le courant revient, la ville se rallume.
+            ReinitialiserAffichage(true);
             molette?.Reinitialiser();
             yield return Dire(dialogue.consigneNouvelleSource);
             OuvrirPose();
+        }
+
+        /// <summary>
+        /// Retour dans le temps visible avant un nouvel essai : l'horloge, le ciel, la lumiere et le lac
+        /// reviennent jusqu'a J1 midi ; la ville reste dans son etat (eteinte si coupure) jusqu'au retour du courant.
+        /// </summary>
+        IEnumerator RemonterLeTemps()
+        {
+            float h0 = simulation != null ? simulation.HeureCourante : reglages.heureDebut;
+            float h1 = reglages.heureDebut;
+            float lac0 = monde != null ? monde.NiveauLac : 1f;
+            if (h0 - h1 < 0.01f || dureeRetourTemps <= 0f) yield break;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / dureeRetourTemps)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t);
+                float h = Mathf.Lerp(h0, h1, k);
+                hud?.AfficherHeure(h);
+                monde?.Previsualiser(h, Mathf.Lerp(lac0, 1f, k));
+                yield return null;
+            }
         }
 
         IEnumerator Conclusion()
@@ -381,7 +455,8 @@ namespace VulgElec.Phase1
             foreach (Replique r in dialogue.rolesDesSources) yield return Dire(r);
 
             Etat = Phase1Etat.Epilogue;
-            ville?.ToutAllumer();
+            ville?.Rallumer();
+            ambiance?.Retablir();
             if (epilogueRacine != null) epilogueRacine.SetActive(true);
             Activer(epilogueInterconnexion, false);
             Activer(epilogueToitsSolaires, false);
@@ -425,9 +500,18 @@ namespace VulgElec.Phase1
 
         // ------------------------------------------------------------------ utilitaires
 
-        void ReinitialiserAffichage()
+        void ReinitialiserAffichage(bool retourDuCourant = false)
         {
-            ville?.ToutAllumer();
+            if (retourDuCourant)
+            {
+                ambiance?.Retablir();
+                ville?.Rallumer();
+            }
+            else
+            {
+                ambiance?.Retablir(true);
+                ville?.ToutAllumer();
+            }
             hud?.Reinitialiser();
             monde?.Reinitialiser();
             cartes?.Cacher();

@@ -126,7 +126,7 @@ namespace VulgElec.Phase1
                 texteEvenement.text = $"COUPURE ! {EnergySimulation.FormatHeure(s.heure)}\n{evenement}\nConsommation {s.consommation:0} > production {s.production:0}";
         }
 
-        void AfficherHeure(float heure)
+        public void AfficherHeure(float heure)
         {
             if (horloge != null) horloge.text = EnergySimulation.FormatHeure(heure);
             if (meteo != null && reglages != null) meteo.text = TexteMeteo(reglages, heure);

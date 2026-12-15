@@ -22,6 +22,9 @@ namespace VulgElec.Phase1
         [SerializeField] List<Renderer> renderersAssombris = new List<Renderer>();
         [SerializeField, Range(0f, 1f)] float facteurAssombri = 0.3f;
         [SerializeField, Min(0.05f)] float dureeRetour = 0.35f;
+        [Tooltip("Couleur de la source quand on la tient pres d'un socle libre (on peut la poser).")]
+        [SerializeField] Color couleurPosePossible = new Color(0.3f, 1f, 0.45f);
+        [SerializeField, Min(0.02f)] float dureeAimantation = 0.15f;
 
         XRGrabInteractable grab;
         Rigidbody corps;
@@ -30,6 +33,8 @@ namespace VulgElec.Phase1
         Color[] couleursOrigine;
         Coroutine retour;
         bool tentativeEnCours;
+        bool posePossible;
+        bool assombrie;
 
         public EnergySource Source => source;
         public XRGrabInteractable Grab => grab;
@@ -37,6 +42,18 @@ namespace VulgElec.Phase1
         public SourceSocket Socle { get; private set; }
         public bool EstPosee => Socle != null;
         public bool EnRetour => retour != null;
+        public bool PosePossibleIndiquee => posePossible;
+
+        /// <summary>Survolee par une manette ou une main (pointeur ou contact), hors socles.</summary>
+        public bool EstSurvolee
+        {
+            get
+            {
+                if (grab == null) return false;
+                foreach (IXRHoverInteractor h in grab.interactorsHovering) if (!(h is XRSocketInteractor)) return true;
+                return false;
+            }
+        }
         public bool EstTenueEnMain
         {
             get
@@ -61,6 +78,23 @@ namespace VulgElec.Phase1
                     else b.Encapsulate(c.bounds);
                 }
                 return init ? b.center : transform.position;
+            }
+        }
+
+        /// <summary>Boite englobante visible de la source (renderers), pour placer le panneau d'informations.</summary>
+        public Bounds Bornes
+        {
+            get
+            {
+                bool init = false;
+                Bounds b = default;
+                foreach (Renderer r in renderersAssombris)
+                {
+                    if (r == null || !r.enabled) continue;
+                    if (!init) { b = r.bounds; init = true; }
+                    else b.Encapsulate(r.bounds);
+                }
+                return init ? b : new Bounds(Centre, Vector3.one * 0.05f);
             }
         }
 
@@ -106,8 +140,8 @@ namespace VulgElec.Phase1
 
         public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable)
         {
-            // Les socles ont leur propre filtre (seuil + etat de la phase).
-            if (interactor is XRSocketInteractor) return !EstPosee || ReferenceEquals(interactor, Socle != null ? Socle.Socket : null);
+            // Les socles de la phase n'utilisent plus de XRSocketInteractor : aucun socle XR ne prend une source.
+            if (interactor is XRSocketInteractor) return false;
             return SaisieAutorisee && !EstPosee;
         }
 
@@ -139,6 +173,7 @@ namespace VulgElec.Phase1
                 corps.isKinematic = true;
                 corps.useGravity = false;
             }
+            IndiquerPosePossible(false);
             Relachee?.Invoke(this);
         }
 
@@ -149,29 +184,59 @@ namespace VulgElec.Phase1
             Socle = socle;
         }
 
+        /// <summary>
+        /// Place la source sur un point de fixation, comme le faisait le XRSocketInteractor : le point d'accroche
+        /// de la source (attachTransform du grab, sinon son pivot) rejoint le point de fixation, en douceur.
+        /// </summary>
+        public void AllerSur(Transform cible)
+        {
+            if (retour != null) StopCoroutine(retour);
+            Transform accroche = grab.attachTransform != null ? grab.attachTransform : transform;
+            Quaternion relRot = Quaternion.Inverse(transform.rotation) * accroche.rotation;
+            Vector3 relPos = transform.InverseTransformPoint(accroche.position);
+            Quaternion rot = cible.rotation * Quaternion.Inverse(relRot);
+            Vector3 pos = cible.position - rot * Vector3.Scale(relPos, transform.lossyScale);
+            retour = StartCoroutine(Glisser(pos, rot, dureeAimantation));
+        }
+
         public void RevenirASaPlace()
         {
             if (EstPosee || EstTenueEnMain) return;
             if (retour != null) StopCoroutine(retour);
-            retour = StartCoroutine(Retour());
+            retour = StartCoroutine(Glisser(positionInitiale, rotationInitiale, dureeRetour));
         }
 
-        IEnumerator Retour()
+        IEnumerator Glisser(Vector3 pos, Quaternion rot, float duree)
         {
             Vector3 p0 = transform.position;
             Quaternion r0 = transform.rotation;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / dureeRetour)
+            for (float t = 0f; t < 1f; t += Time.deltaTime / duree)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t);
-                transform.SetPositionAndRotation(Vector3.Lerp(p0, positionInitiale, k), Quaternion.Slerp(r0, rotationInitiale, k));
+                transform.SetPositionAndRotation(Vector3.Lerp(p0, pos, k), Quaternion.Slerp(r0, rot, k));
                 yield return null;
             }
-            transform.SetPositionAndRotation(positionInitiale, rotationInitiale);
+            transform.SetPositionAndRotation(pos, rot);
             retour = null;
+        }
+
+        /// <summary>Teinte la source quand elle est tenue assez pres d'un socle libre pour y etre posee.</summary>
+        public void IndiquerPosePossible(bool possible)
+        {
+            if (posePossible == possible) return;
+            posePossible = possible;
+            if (possible)
+            {
+                foreach (Renderer r in renderersAssombris)
+                    if (r != null) Phase1Visuals.Teinter(r, couleurPosePossible, 0.8f);
+            }
+            else Assombrir(assombrie);
         }
 
         public void Assombrir(bool sombre)
         {
+            assombrie = sombre;
+            if (posePossible) return;
             for (int i = 0; i < renderersAssombris.Count; i++)
             {
                 Renderer r = renderersAssombris[i];

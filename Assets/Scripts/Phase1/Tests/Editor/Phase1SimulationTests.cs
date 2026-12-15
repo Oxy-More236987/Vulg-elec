@@ -237,6 +237,31 @@ namespace VulgElec.Phase1.Tests
             if (mots > 15) trop.Add($"{mots} mots : {r.texte}");
         }
 
+        [Test]
+        public void FicheDesSourcesSuitLesReglages()
+        {
+            var r = ChargerReference();
+            StringAssert.Contains("65", SourceFiche.Texte(EnergySource.Nucleaire, r));
+            StringAssert.Contains("40", SourceFiche.Texte(EnergySource.Hydraulique, r));
+            StringAssert.Contains("400", SourceFiche.Texte(EnergySource.Hydraulique, r));
+            StringAssert.Contains("110", SourceFiche.Texte(EnergySource.Solaire, r));
+            StringAssert.Contains("100", SourceFiche.Texte(EnergySource.Eolien, r));
+            foreach (EnergySource s in new[] { EnergySource.Nucleaire, EnergySource.Hydraulique, EnergySource.Solaire, EnergySource.Eolien })
+            {
+                string t = SourceFiche.Texte(s, r);
+                StringAssert.Contains("Puissance", t);
+                StringAssert.Contains("Pilotable", t);
+                StringAssert.Contains(SourceFiche.Titre(s), t);
+            }
+            var copie = Object.Instantiate(r);
+            try
+            {
+                copie.nucleairePuissance = 90f;
+                StringAssert.Contains("90", SourceFiche.Texte(EnergySource.Nucleaire, copie));
+            }
+            finally { Object.DestroyImmediate(copie); }
+        }
+
         static IEnumerable<EnergySource[]> Permutations(EnergySource[] items)
         {
             if (items.Length <= 1) { yield return items; yield break; }

@@ -13,7 +13,7 @@ namespace VulgElec.Phase1.EditorTools
 {
     /// <summary>
     /// Verification en Play Mode du parcours N -> E -> H -> S dans « Scene Olivini », sans casque :
-    /// les sources sont deplacees par script sur les socles (le XRSocketInteractor les prend lui-meme)
+    /// les sources sont deplacees par script pres d'un socle puis « relachees » (la pose se fait par la distance)
     /// et la molette est tournee en changeant sa valeur. Ecrit un rapport dans Logs/phase1_playmode.txt.
     /// Ne remplace pas un essai au casque : saisie a la main et lisibilite ne sont pas couvertes.
     /// Menu : Vulg'elec > Phase 1 > Verifier le parcours en Play Mode.
@@ -107,8 +107,15 @@ namespace VulgElec.Phase1.EditorTools
             void Placer(SourceToken t, SourceSocket socle)
             {
                 Vector3 delta = socle.PointDeFixation.position - t.Centre;
-                t.transform.position += delta;
+                t.transform.position += delta + new Vector3(0.03f, 0.02f, 0f); // a 3,6 cm : sous le seuil de 10 cm
             }
+
+            void Relacher(SourceToken t)
+            {
+                typeof(Phase1Director).GetMethod("OnSourceRelachee", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(dir, new object[] { t });
+            }
+
+            bool nuitVue, verifsInitiales;
 
             public void Tick()
             {
@@ -133,6 +140,23 @@ namespace VulgElec.Phase1.EditorTools
                 }
 
                 SuivreSimulation();
+                if (!verifsInitiales)
+                {
+                    verifsInitiales = true;
+                    Verifier(dir.Socles.All(sc => sc.GetComponents<Collider>().All(c => !c.enabled)
+                                                 && sc.GetComponents<UnityEngine.XR.Interaction.Toolkit.Interactors.XRSocketInteractor>().All(x => !x.enabled)),
+                        "socles sans collider ni zone de detection actifs");
+                    var jauge = typeof(Phase1World).GetField("remplissageLac", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(dir.Monde) as Transform;
+                    Verifier(jauge != null && jauge.localScale.y <= 0.401f, $"jauge du lac dans son cadre (echelle {(jauge != null ? jauge.localScale.y : -1):0.000} <= 0,4)");
+                    Verifier(dir.Ambiance != null && dir.Ambiance.Opacite < 0.05f && !dir.Ambiance.EnCoupure, "J1 midi : plein jour, courant dans la piece");
+                    foreach (SourceToken src in dir.Sources)
+                    {
+                        dir.InfosSources.Montrer(src);
+                        Verifier(dir.InfosSources.Texte.Contains("Puissance") && dir.InfosSources.Texte.Contains("Pilotable"),
+                            $"fiche de {src.Source} : {dir.InfosSources.Texte.Split('\n')[1].Replace("<color=#9FD3FF>", "").Replace("</color>", "")}");
+                    }
+                    dir.InfosSources.Montrer(null);
+                }
                 switch (etape)
                 {
                     case 0: // attente de la pose
@@ -140,6 +164,7 @@ namespace VulgElec.Phase1.EditorTools
                         if (essai > 0)
                         {
                             Verifier(dir.Ville.GroupesEteints == 0, $"essai {essai + 1} : ville rallumee a la relance");
+                            Verifier(!dir.Ambiance.EnCoupure && dir.Ambiance.Opacite < 0.05f, $"essai {essai + 1} : retour a J1 midi, le courant revient dans la piece");
                             Verifier(Mathf.Approximately(dir.Monde.NiveauLac, 1f), $"essai {essai + 1} : lac plein a la relance");
                         }
                         var t = Token(Ordre[essai]);
@@ -149,7 +174,8 @@ namespace VulgElec.Phase1.EditorTools
                             // Relache hors socle : retour a la place, aucun changement d'etat.
                             Vector3 origine = t.transform.position;
                             t.transform.position += new Vector3(0.25f, 0.2f, 0f);
-                            typeof(Phase1Director).GetMethod("OnSourceRelachee", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(dir, new object[] { t });
+                            Verifier(dir.SoclePourPose(t) == null, "loin des socles : aucune pose proposee");
+                            Relacher(t);
                             attente = EditorApplication.timeSinceStartup + 1.0;
                             etapeRetour = origine;
                             etape = 1;
@@ -170,6 +196,8 @@ namespace VulgElec.Phase1.EditorTools
                         var tok = Token(Ordre[essai]);
                         socleCible = dir.Socles.First(s => s.EstLibre);
                         Placer(tok, socleCible);
+                        Verifier(dir.SoclePourPose(tok) == socleCible, $"{tok.Source} tenue pres d'un socle libre : pose proposee (changement de couleur)");
+                        Relacher(tok);
                         attente = EditorApplication.timeSinceStartup + 1.5;
                         etape = 3;
                         return;
@@ -192,6 +220,8 @@ namespace VulgElec.Phase1.EditorTools
                             autreOrigine = autre.transform.position;
                             autreTest = autre;
                             Placer(autre, dir.Socles.First(s => s.EstLibre));
+                            Verifier(dir.SoclePourPose(autre) == null, "source verrouillee pres d'un socle : aucune pose proposee");
+                            Relacher(autre);
                         }
                         Verifier(dir.Molette.Allumee, "molette allumee apres la pose");
                         if (dir.Etat == Phase1Etat.Consigne)
@@ -239,7 +269,7 @@ namespace VulgElec.Phase1.EditorTools
                         Verifier(r.tient == attenduTient, $"essai {essai + 1} ({mix}) : {(r.tient ? "tient" : "coupure a " + EnergySimulation.FormatHeure(r.coupure.heure))}");
                         if (!r.tient)
                         {
-                            attente = EditorApplication.timeSinceStartup + 0.3;
+                            attente = EditorApplication.timeSinceStartup + 0.8;
                             etape = 7;
                             return;
                         }
@@ -249,9 +279,11 @@ namespace VulgElec.Phase1.EditorTools
 
                     case 7: // coupure : ville en partie eteinte, horloge figee
                         if (EditorApplication.timeSinceStartup < attente) return;
-                        int total = dir.Ville.Groupes.Count;
-                        Verifier(dir.Ville.GroupesEteints > 0 && dir.Ville.GroupesEteints < total,
-                            $"coupure : PH_Ville en partie eteinte ({dir.Ville.GroupesEteints}/{total} groupes)");
+                        int total = dir.Ville.NombreGroupes;
+                        Verifier(dir.Ville.GroupesEteints == total && !dir.Ville.OndeEnCours,
+                            $"coupure : toute la ville eteinte quartier par quartier ({dir.Ville.GroupesEteints}/{total})");
+                        Verifier(dir.Ambiance.EnCoupure && dir.Ambiance.Opacite > 0.5f && dir.Ambiance.Opacite < 0.9f,
+                            $"coupure dans la piece, decor encore visible (voile {dir.Ambiance.Opacite:0.00})");
                         Verifier(dir.Simulation.PasCourant == pasCoupure, "coupure : horloge figee");
                         etape = 8;
                         return;
@@ -263,7 +295,11 @@ namespace VulgElec.Phase1.EditorTools
                             return;
                         }
                         if (dir.Etat != Phase1Etat.AttentePose) return;
-                        if (essai == 1) Verifier(surplusVerifie, "un surplus a ete observe (NE au J1)");
+                        if (essai == 1)
+                        {
+                            Verifier(surplusVerifie, "un surplus a ete observe (NE au J1)");
+                            Verifier(nuitVue, "la nuit simulee assombrit la scene");
+                        }
                         essai++;
                         etape = 0;
                         return;
@@ -307,6 +343,12 @@ namespace VulgElec.Phase1.EditorTools
                 var sim = dir.Simulation;
                 if (sim.Coupure && pasCoupure < 0) pasCoupure = sim.PasCourant;
                 if (dir.Etat != Phase1Etat.Simulation) return;
+                float hj = Phase1BalanceSettings.HeureDuJour(sim.HeureCourante);
+                if (!nuitVue && hj >= 0.5f && hj <= 4f)
+                {
+                    nuitVue = true;
+                    Verifier(dir.Ambiance.Opacite > 0.4f, $"nuit ({EnergySimulation.FormatHeure(sim.HeureCourante)}) : scene assombrie (voile {dir.Ambiance.Opacite:0.00})");
+                }
                 var s = sim.DernierEchantillon;
                 if (s.etat == BalanceState.Surplus && pasAuSurplus < 0)
                 {
