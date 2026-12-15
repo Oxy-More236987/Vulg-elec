@@ -1,0 +1,35 @@
+using System;
+using TMPro;
+using UnityEngine;
+
+/// <summary>
+/// Retient le type de câble choisi par l'élève.
+/// Les boutons (CableSelectorButton) appellent Select, la prise (CableSource) lit SelectedType.
+/// </summary>
+public class CableSelector : MonoBehaviour
+{
+    [SerializeField] private CableType defaultType;
+    [SerializeField] private TMP_Text selectionLabel;
+
+    public CableType SelectedType { get; private set; }
+
+    public event Action<CableType> SelectedTypeChanged;
+
+    private void Awake()
+    {
+        Select(defaultType);
+    }
+
+    public void Select(CableType type)
+    {
+        if (type == null)
+            return;
+
+        SelectedType = type;
+
+        if (selectionLabel != null)
+            selectionLabel.text = "Câble choisi :\n" + type.displayName + "\n" + type.voltageLabel;
+
+        SelectedTypeChanged?.Invoke(type);
+    }
+}
