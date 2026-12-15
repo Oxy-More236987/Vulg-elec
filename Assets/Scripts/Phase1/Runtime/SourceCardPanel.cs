@@ -33,8 +33,19 @@ namespace VulgElec.Phase1
             }
             if (racine != null) racine.SetActive(true);
             int mots = string.IsNullOrEmpty(corps) ? 0 : corps.Split(' ', '\n').Length;
-            yield return new WaitForSeconds(Mathf.Max(dureeMinimale, mots * secondesParMot));
+            float fin = Time.time + Mathf.Max(dureeMinimale, mots * secondesParMot);
+            passer = false;
+            while (Time.time < fin && !passer) yield return null;
+            passer = false;
             Cacher();
+        }
+
+        bool passer;
+
+        /// <summary>Raccourci de test : ferme tout de suite la carte affichee (sans effet si aucune carte n'est visible).</summary>
+        public void Passer()
+        {
+            if (Visible) passer = true;
         }
 
         public void Cacher()

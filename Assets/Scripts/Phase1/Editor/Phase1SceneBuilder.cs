@@ -121,6 +121,12 @@ namespace VulgElec.Phase1.EditorTools
             SourceCardPanel cartes = CreerCarte(racine.transform);
             GameObject epilogue = CreerEpilogue(out GameObject interco, out GameObject gaz);
 
+            // Raccourci de test (A / X) : passer les repliques, maintenir pour accelerer. Desactivable dans l'Inspector.
+            var raccourci = racine.AddComponent<Phase1RaccourciTest>();
+            raccourci.BoutonsParDefaut();
+            Set(raccourci, "alex", alex);
+            Set(raccourci, "cartes", cartes);
+
             // --- Branchements
             Set(guide, "alex", alex);
             Set(transition, "sceneSuivante", ScenePhase2);

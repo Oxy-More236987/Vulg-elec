@@ -31,6 +31,14 @@ namespace VulgElec.Phase1
 
         public bool EnParole { get; private set; }
 
+        bool passer;
+
+        /// <summary>Raccourci de test : termine tout de suite la replique en cours (sans effet si Alex ne parle pas).</summary>
+        public void Passer()
+        {
+            if (EnParole) passer = true;
+        }
+
         void Awake()
         {
             if (visuel != null) echelleVisuel = visuel.localScale;
@@ -54,12 +62,15 @@ namespace VulgElec.Phase1
             Afficher(sousTitre, fondSousTitre, r.texte);
             Jouer(r.voix); // coupe une aide vocale en cours : la replique principale est prioritaire
             float fin = Time.time + Duree(r);
-            while (Time.time < fin)
+            passer = false;
+            while (Time.time < fin && !passer)
             {
                 if (visuel != null) visuel.localScale = echelleVisuel * (1f + 0.03f * Mathf.Sin(Time.time * 18f));
                 yield return null;
             }
             if (visuel != null) visuel.localScale = echelleVisuel;
+            if (passer && voix != null) voix.Stop();
+            passer = false;
             Afficher(sousTitre, fondSousTitre, null);
             EnParole = false;
             if (pauseEntreRepliques > 0f) yield return new WaitForSeconds(pauseEntreRepliques);
