@@ -13,6 +13,11 @@ namespace VulgElec.Phase1
         public AudioClip voix;
         [Tooltip("Duree d'affichage sans voix (secondes). 0 = duree calculee selon la longueur du texte.")]
         [Min(0f)] public float duree;
+        [Tooltip("Texte lu par la voix de synthese s'il differe du sous-titre (prononciation : « J1 » -> « jour un »). Vide = le sous-titre.")]
+        [TextArea(1, 3)] public string textePrononce;
+
+        /// <summary>Texte envoye a la synthese vocale.</summary>
+        public string TexteParle => string.IsNullOrWhiteSpace(textePrononce) ? texte : textePrononce;
 
         public Replique() { }
         public Replique(string texte, float duree = 0f)

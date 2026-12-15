@@ -984,7 +984,11 @@ namespace VulgElec.Phase1.EditorTools
             nom.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             var audio = alex.gameObject.AddComponent<AudioSource>();
             audio.playOnAwake = false;
-            audio.spatialBlend = 0.6f;
+            audio.spatialBlend = 0.6f;      // on entend d'ou parle Alex, sans perdre l'intelligibilite
+            audio.priority = 0;             // la voix pedagogique n'est jamais coupee par le moteur audio
+            audio.dopplerLevel = 0f;
+            audio.bypassReverbZones = true;
+            audio.minDistance = 2f;         // volume plein a la distance de jeu
 
             // Sous-titres : suivent doucement le regard (LazyFollow du XRI, comme les panneaux du template).
             var st = new GameObject("PH_SousTitres");

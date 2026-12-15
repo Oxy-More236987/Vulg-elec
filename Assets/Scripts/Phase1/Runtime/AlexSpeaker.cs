@@ -5,7 +5,7 @@ using UnityEngine;
 namespace VulgElec.Phase1
 {
     /// <summary>
-    /// Alex : joue une replique (voix optionnelle) et affiche son sous-titre.
+    /// Alex : joue une replique (voix optionnelle, pre-generee : menu Vulg'elec > Phase 1 > Voix d'Alex) et affiche son sous-titre.
     /// Sans voix, le sous-titre reste affiche pendant la duree de la replique (ou une duree calculee).
     /// Une seconde zone affiche les aides courtes sans interrompre la replique en cours.
     /// </summary>
@@ -52,7 +52,7 @@ namespace VulgElec.Phase1
             if (r == null || r.EstVide) yield break;
             EnParole = true;
             Afficher(sousTitre, fondSousTitre, r.texte);
-            if (r.voix != null && voix != null) voix.PlayOneShot(r.voix);
+            Jouer(r.voix); // coupe une aide vocale en cours : la replique principale est prioritaire
             float fin = Time.time + Duree(r);
             while (Time.time < fin)
             {
@@ -83,10 +83,22 @@ namespace VulgElec.Phase1
         IEnumerator AfficherAide(Replique r)
         {
             Afficher(texteAide, fondAide, r.texte);
-            if (r.voix != null && voix != null) voix.PlayOneShot(r.voix);
-            yield return new WaitForSeconds(Mathf.Max(dureeAide, r.voix != null ? r.voix.length : 0f));
+            // Pendant une replique, l'aide reste ecrite : deux voix d'Alex en meme temps seraient incomprehensibles.
+            bool parlee = !EnParole && r.voix != null;
+            if (parlee) Jouer(r.voix);
+            yield return new WaitForSeconds(Mathf.Max(dureeAide, parlee ? r.voix.length : 0f));
             Afficher(texteAide, fondAide, null);
             aideEnCours = null;
+        }
+
+        /// <summary>Une seule voix a la fois sur la source d'Alex (pas de PlayOneShot, qui empilerait les voix).</summary>
+        void Jouer(AudioClip clip)
+        {
+            if (voix == null) return;
+            voix.Stop();
+            if (clip == null) return;
+            voix.clip = clip;
+            voix.Play();
         }
 
         static void Afficher(TMP_Text texte, GameObject fond, string contenu)
