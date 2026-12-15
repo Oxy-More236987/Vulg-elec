@@ -8,6 +8,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.UI;
@@ -39,7 +40,7 @@ namespace VulgElec.Phase1.EditorTools
         static readonly Vector3 PositionVille = new Vector3(0.65f, 1.105f, 9.10f);
         static readonly Vector3 PositionTableau = new Vector3(1.62f, 1.56f, 8.76f);
         static readonly Vector3 PositionCiel = new Vector3(2.45f, 2.2f, 8.76f);
-        static readonly Vector3 PositionMolette = new Vector3(-0.09f, 1.026f, 8.80f);
+        static readonly Vector3 PositionBouton = new Vector3(-0.09f, 1.026f, 8.80f);
         static readonly Vector3 PositionAlex = new Vector3(-0.85f, 0f, 9.75f);
         static readonly Vector3 PositionCarte = new Vector3(1.55f, 1.45f, 10.05f);
         static readonly Vector3 PositionGaz = new Vector3(1.34f, 1.026f, 9.05f);
@@ -110,7 +111,7 @@ namespace VulgElec.Phase1.EditorTools
                 socles.Add(PreparerSocle(socket));
 
             // --- Placeholders de presentation
-            LaunchKnob molette = CreerMolette(racine.transform, out Transform haloMolette);
+            LaunchButton bouton = CreerBoutonLancement(racine.transform, out Transform haloBouton);
             Phase1Hud hud = CreerTableauDeBord(racine.transform, out Transform remplissageLac, out TMP_Text texteLac);
             Phase1World monde = CreerMonde(racine.transform, remplissageLac, texteLac);
             Phase1Ambiance ambiance = CreerAmbiance(racine.transform);
@@ -134,9 +135,9 @@ namespace VulgElec.Phase1.EditorTools
             Set(director, "dialogue", dialogue);
             SetListe(director, "sources", sources.Cast<Object>().ToList());
             SetListe(director, "socles", socles.Cast<Object>().ToList());
-            Set(director, "molette", molette);
+            Set(director, "boutonLancement", bouton);
             SetListe(director, "halosSources", halos.Cast<Object>().ToList());
-            Set(director, "haloMolette", haloMolette);
+            Set(director, "haloBouton", haloBouton);
             Set(director, "ville", lumieresVille);
             Set(director, "ancrageVille", ancrage);
             Set(director, "hud", hud);
@@ -191,7 +192,7 @@ namespace VulgElec.Phase1.EditorTools
             Mat("PH_M_PanneauSolaireToit", new Color(0.1f, 0.18f, 0.45f), new Color(0.1f, 0.25f, 0.6f) * 0.6f);
             Mat("PH_M_Panneau", new Color(0.08f, 0.09f, 0.11f));
             Mat("PH_M_Socle", new Color(0.3f, 0.32f, 0.36f));
-            Mat("PH_M_Molette", new Color(0.25f, 0.25f, 0.28f));
+            Mat("PH_M_Bouton", new Color(0.45f, 0.12f, 0.1f));
             Mat("PH_M_Halo", new Color(0.2f, 0.9f, 1f), new Color(0.2f, 0.9f, 1f) * 1.5f);
             Mat("PH_M_Alex", new Color(0.95f, 0.55f, 0.2f));
             Mat("PH_M_Carte", new Color(0.97f, 0.95f, 0.88f));
@@ -820,45 +821,41 @@ namespace VulgElec.Phase1.EditorTools
             return socle;
         }
 
-        // ================================================================== molette
+        // ================================================================== bouton de lancement
 
-        static LaunchKnob CreerMolette(Transform parent, out Transform halo)
+        static LaunchButton CreerBoutonLancement(Transform parent, out Transform halo)
         {
-            var racine = Vide("PH_Molette", parent, Vector3.zero);
-            racine.transform.position = PositionMolette;
-            Prim(PrimitiveType.Cylinder, "Socle", racine.transform, new Vector3(0f, 0.006f, 0f), new Vector3(0.1f, 0.006f, 0.1f), "PH_M_Socle");
-            var haloGo = Prim(PrimitiveType.Cylinder, "PH_HaloMolette", racine.transform, new Vector3(0f, 0.0006f, 0f), new Vector3(0.13f, 0.0005f, 0.13f), "PH_M_Halo");
+            var racine = Vide("PH_BoutonLancement", parent, Vector3.zero);
+            racine.transform.position = PositionBouton;
+            Prim(PrimitiveType.Cylinder, "Socle", racine.transform, new Vector3(0f, 0.008f, 0f), new Vector3(0.1f, 0.008f, 0.1f), "PH_M_Socle");
+            var haloGo = Prim(PrimitiveType.Cylinder, "PH_HaloBouton", racine.transform, new Vector3(0f, 0.0006f, 0f), new Vector3(0.13f, 0.0005f, 0.13f), "PH_M_Halo");
             halo = haloGo.transform;
 
-            var knobGo = Vide("Molette", racine.transform, new Vector3(0f, 0.012f, 0f));
-            var poignee = Vide("Poignee", knobGo.transform, Vector3.zero);
-            var disque = Prim(PrimitiveType.Cylinder, "Disque", poignee.transform, new Vector3(0f, 0.008f, 0f), new Vector3(0.08f, 0.008f, 0.08f), "PH_M_Molette");
-            var barre = Prim(PrimitiveType.Cube, "Barre", poignee.transform, new Vector3(0f, 0.024f, 0f), new Vector3(0.075f, 0.022f, 0.02f), "PH_M_Molette");
-            var repere = Prim(PrimitiveType.Cube, "Repere", poignee.transform, new Vector3(0.032f, 0.0365f, 0f), new Vector3(0.012f, 0.003f, 0.012f), "PH_M_Halo");
-            var col = knobGo.AddComponent<SphereCollider>();
-            col.radius = 0.05f;
-            col.center = new Vector3(0f, 0.02f, 0f);
+            // Capuchon : partie mobile qui s'enfonce. Collider genereux pour viser ou pousser facilement.
+            var capuchon = Vide("Capuchon", racine.transform, new Vector3(0f, 0.016f, 0f));
+            var dessus = Prim(PrimitiveType.Cylinder, "Dessus", capuchon.transform, new Vector3(0f, 0.008f, 0f), new Vector3(0.065f, 0.008f, 0.065f), "PH_M_Bouton");
+            var col = capuchon.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.008f, 0f);
+            col.size = new Vector3(0.075f, 0.02f, 0.075f);
 
-            // Graduations : depart (0) et lancement (quart de tour).
-            Prim(PrimitiveType.Cube, "Graduation_Depart", racine.transform, new Vector3(0.055f, 0.012f, 0f), new Vector3(0.012f, 0.002f, 0.004f), "PH_M_Poteau");
-            Prim(PrimitiveType.Cube, "Graduation_Lancer", racine.transform, new Vector3(0f, 0.012f, -0.055f), new Vector3(0.004f, 0.002f, 0.012f), "PH_M_Halo");
-            var t = Texte("Etiquette", racine.transform, new Vector3(0f, 0.06f, 0.0f), "Lancer la journée\n(¼ de tour)", 0.2f, new Vector2(0.25f, 0.06f), Color.white);
+            var t = Texte("Etiquette", racine.transform, new Vector3(0f, 0.095f, 0f), "Lancer la journée\n(appuie)", 0.2f, new Vector2(0.25f, 0.06f), Color.white);
             t.transform.localRotation = Quaternion.Euler(30f, 90f, 0f);
 
-            var knob = knobGo.AddComponent<XRKnob>();
-            var so = new SerializedObject(knob);
-            so.FindProperty("m_Handle").objectReferenceValue = poignee.transform;
-            so.FindProperty("m_Value").floatValue = 0f;
-            so.FindProperty("m_MinAngle").floatValue = 0f;
-            so.FindProperty("m_MaxAngle").floatValue = 90f;
-            so.FindProperty("m_ClampedMotion").boolValue = true;
-            so.FindProperty("m_PositionTrackedRadius").floatValue = 0.06f;
+            // Appui au doigt (poke, vers le bas) ou au rayon + gachette.
+            var interactable = capuchon.AddComponent<XRSimpleInteractable>();
+            var filtre = capuchon.AddComponent<XRPokeFilter>();
+            var so = new SerializedObject(filtre);
+            SerializedProperty direction = so.FindProperty("m_PokeConfiguration.m_ConstantValue.m_PokeDirection");
+            int bas = System.Array.IndexOf(direction.enumNames, "NegativeY");
+            if (bas >= 0) direction.enumValueIndex = bas;
+            so.FindProperty("m_PokeConfiguration.m_ConstantValue.m_PokeAngleThreshold").floatValue = 60f;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            var launch = racine.AddComponent<LaunchKnob>();
-            Set(launch, "molette", knob);
-            SetListe(launch, "surbrillance", new List<Object> { disque.GetComponent<Renderer>(), barre.GetComponent<Renderer>() });
-            return launch;
+            var bouton = racine.AddComponent<LaunchButton>();
+            Set(bouton, "interactable", interactable);
+            Set(bouton, "capuchon", capuchon.transform);
+            SetListe(bouton, "surbrillance", new List<Object> { dessus.GetComponent<Renderer>() });
+            return bouton;
         }
 
         // ================================================================== tableau de bord

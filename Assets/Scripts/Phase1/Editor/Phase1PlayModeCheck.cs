@@ -14,7 +14,7 @@ namespace VulgElec.Phase1.EditorTools
     /// <summary>
     /// Verification en Play Mode du parcours N -> E -> H -> S dans « Scene Olivini », sans casque :
     /// les sources sont deplacees par script pres d'un socle puis « relachees » (la pose se fait par la distance)
-    /// et la molette est tournee en changeant sa valeur. Ecrit un rapport dans Logs/phase1_playmode.txt.
+    /// et le bouton de lancement est appuye par script. Ecrit un rapport dans Logs/phase1_playmode.txt.
     /// Ne remplace pas un essai au casque : saisie a la main et lisibilite ne sont pas couvertes.
     /// Menu : Vulg'elec > Phase 1 > Verifier le parcours en Play Mode.
     /// </summary>
@@ -223,13 +223,12 @@ namespace VulgElec.Phase1.EditorTools
                             Verifier(dir.SoclePourPose(autre) == null, "source verrouillee pres d'un socle : aucune pose proposee");
                             Relacher(autre);
                         }
-                        Verifier(dir.Molette.Allumee, "molette allumee apres la pose");
+                        Verifier(dir.BoutonLancement.Allumee, "bouton allume apres la pose");
                         if (dir.Etat == Phase1Etat.Consigne)
                         {
-                            Verifier(!dir.Molette.Utilisable, "molette inutilisable pendant la consigne");
-                            KnobValeur(1f);
-                            Verifier(dir.Etat == Phase1Etat.Consigne && dir.Progres.Resultats.Count == essai, "tourner pendant la consigne ne lance rien");
-                            KnobValeur(0f);
+                            Verifier(!dir.BoutonLancement.Utilisable, "bouton inutilisable pendant la consigne");
+                            dir.BoutonLancement.Appuyer();
+                            Verifier(dir.Etat == Phase1Etat.Consigne && dir.Progres.Resultats.Count == essai, "appuyer pendant la consigne ne lance rien");
                         }
                         attente = EditorApplication.timeSinceStartup + 0.6;
                         etape = 4;
@@ -248,11 +247,10 @@ namespace VulgElec.Phase1.EditorTools
 
                     case 5: // lancement
                         if (dir.Etat != Phase1Etat.AttenteLancement) return;
-                        KnobValeur(1f);
+                        dir.BoutonLancement.Appuyer();
                         var sim = dir.Simulation;
-                        Verifier(dir.Etat == Phase1Etat.Simulation && sim != null, $"essai {essai + 1} lance par un quart de tour");
-                        KnobValeur(0f);
-                        KnobValeur(1f);
+                        Verifier(dir.Etat == Phase1Etat.Simulation && sim != null, $"essai {essai + 1} lance par le bouton");
+                        dir.BoutonLancement.Appuyer();
                         Verifier(ReferenceEquals(sim, dir.Simulation) && dir.Progres.Resultats.Count == essai, "pas de double lancement");
                         Verifier(dir.Ville.GroupesEteints == 0, "ville allumee au lancement");
                         surplusVerifie = false;
@@ -361,12 +359,6 @@ namespace VulgElec.Phase1.EditorTools
                     Verifier(dir.Ville.GroupesEteints == 0, $"surplus : l'horloge avance ({EnergySimulation.FormatHeure(sim.HeureCourante)}) et la ville reste allumee");
                     Verifier(dir.FlashsSurplusEssai >= 1 && dir.FlashsSurplusEssai <= 3, $"flash bleu non repete a chaque pas ({dir.FlashsSurplusEssai} flash(s))");
                 }
-            }
-
-            void KnobValeur(float v)
-            {
-                var knob = typeof(LaunchKnob).GetField("molette", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(dir.Molette) as Unity.VRTemplate.XRKnob;
-                knob.value = v;
             }
 
             void Finir(string raison)

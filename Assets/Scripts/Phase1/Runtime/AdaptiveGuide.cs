@@ -8,11 +8,11 @@ namespace VulgElec.Phase1
         Aucune,
         Prendre,
         Poser,
-        Tourner,
+        Appuyer,
     }
 
     /// <summary>
-    /// Guide adaptatif sur l'action attendue (prendre, poser, tourner), par paliers 0 / 15 / 30 / 45 s :
+    /// Guide adaptatif sur l'action attendue (prendre, poser, appuyer), par paliers 0 / 15 / 30 / 45 s :
     /// 0 s : la cible est mise en valeur ; 15, 30 et 45 s : une aide de plus en plus explicite.
     /// Suspendu pendant les simulations et les explications.
     /// </summary>
@@ -85,7 +85,7 @@ namespace VulgElec.Phase1
             if (index == 0 || dialogue == null || alex == null) return;
             List<Replique> lignes = Action == ActionAttendue.Prendre ? dialogue.guidePrendre
                 : Action == ActionAttendue.Poser ? dialogue.guidePoser
-                : Action == ActionAttendue.Tourner ? dialogue.guideTourner : null;
+                : Action == ActionAttendue.Appuyer ? dialogue.guideTourner : null;
             if (lignes == null || lignes.Count == 0) return;
             alex.Aider(lignes[Mathf.Min(index - 1, lignes.Count - 1)]);
         }

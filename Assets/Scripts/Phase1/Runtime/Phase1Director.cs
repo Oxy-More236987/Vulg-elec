@@ -33,12 +33,12 @@ namespace VulgElec.Phase1
         [Header("Interactions VR")]
         [SerializeField] List<SourceToken> sources = new List<SourceToken>();
         [SerializeField] List<SourceSocket> socles = new List<SourceSocket>();
-        [SerializeField] LaunchKnob molette;
+        [SerializeField] LaunchButton boutonLancement;
         [Tooltip("Distance maximale (m) entre le centre de la source et le point de fixation du socle.")]
         [SerializeField, Min(0.01f)] float seuilFixation = 0.10f;
         [Tooltip("Halos de mise en valeur des sources (meme ordre que la liste des sources, optionnels).")]
         [SerializeField] List<Transform> halosSources = new List<Transform>();
-        [SerializeField] Transform haloMolette;
+        [SerializeField] Transform haloBouton;
 
         [Header("Presentation")]
         [SerializeField] CityLights ville;
@@ -84,7 +84,7 @@ namespace VulgElec.Phase1
         public Phase1BalanceSettings Reglages => reglages;
         public IReadOnlyList<SourceToken> Sources => sources;
         public IReadOnlyList<SourceSocket> Socles => socles;
-        public LaunchKnob Molette => molette;
+        public LaunchButton BoutonLancement => boutonLancement;
         public CityLights Ville => ville;
         public Phase1World Monde => monde;
         public Phase1Ambiance Ambiance => ambiance;
@@ -108,7 +108,7 @@ namespace VulgElec.Phase1
             if (!hud) hud = null;
             if (!monde) monde = null;
             if (!ville) ville = null;
-            if (!molette) molette = null;
+            if (!boutonLancement) boutonLancement = null;
             if (!cartes) cartes = null;
             if (!alex) alex = null;
             if (!transition) transition = null;
@@ -137,10 +137,10 @@ namespace VulgElec.Phase1
                 socle.AppliquerSeuil(seuilFixation);
                 socle.SourcePosee += OnSourcePosee;
             }
-            if (molette != null)
+            if (boutonLancement != null)
             {
-                molette.Tournee += OnMoletteTournee;
-                molette.TentativeRefusee += OnTentativeMoletteRefusee;
+                boutonLancement.Appuye += OnBoutonAppuye;
+                boutonLancement.TentativeRefusee += OnTentativeBoutonRefusee;
             }
         }
 
@@ -159,10 +159,10 @@ namespace VulgElec.Phase1
                 socle.PoseAutorisee = null;
                 socle.SourcePosee -= OnSourcePosee;
             }
-            if (molette != null)
+            if (boutonLancement != null)
             {
-                molette.Tournee -= OnMoletteTournee;
-                molette.TentativeRefusee -= OnTentativeMoletteRefusee;
+                boutonLancement.Appuye -= OnBoutonAppuye;
+                boutonLancement.TentativeRefusee -= OnTentativeBoutonRefusee;
             }
         }
 
@@ -235,7 +235,7 @@ namespace VulgElec.Phase1
                 if (disponible) s.Assombrir(false);
             }
             foreach (SourceSocket socle in socles) socle.MettreEnValeur(true);
-            molette?.Configurer(false, false);
+            boutonLancement?.Configurer(false, false);
             AfficherHalos(true, false);
             guide?.Attendre(ActionAttendue.Prendre, HalosDisponibles());
         }
@@ -318,17 +318,17 @@ namespace VulgElec.Phase1
             foreach (SourceToken t in sources) if (t != null && !t.EstPosee) t.Assombrir(true);
             foreach (SourceSocket socle in socles) socle.MettreEnValeur(false);
 
-            // La molette s'allume tout de suite (prochaine action) mais ne devient utilisable qu'apres la consigne.
-            molette?.Reinitialiser();
-            molette?.Configurer(true, false);
+            // Le bouton s'allume tout de suite (prochaine action) mais ne devient utilisable qu'apres la consigne.
+            boutonLancement?.Reinitialiser();
+            boutonLancement?.Configurer(true, false);
             yield return Dire(progres.EssaiCourant == 1 ? dialogue.consigneTourner : dialogue.consigneTournerSuivant);
-            molette?.Configurer(true, true);
+            boutonLancement?.Configurer(true, true);
             Etat = Phase1Etat.AttenteLancement;
             AfficherHalos(false, true);
-            guide?.Attendre(ActionAttendue.Tourner, haloMolette != null ? new[] { haloMolette } : null);
+            guide?.Attendre(ActionAttendue.Appuyer, haloBouton != null ? new[] { haloBouton } : null);
         }
 
-        void OnMoletteTournee()
+        void OnBoutonAppuye()
         {
             if (Etat != Phase1Etat.AttenteLancement || !progres.SourcePoseePourEssaiCourant) return;
             LancerEssai();
@@ -340,7 +340,7 @@ namespace VulgElec.Phase1
             guide?.Suspendre();
             alex?.EffacerAide();
             AfficherHalos(false, false);
-            molette?.Configurer(false, false);
+            boutonLancement?.Configurer(false, false);
             ReinitialiserAffichage();
             simulation = new EnergySimulation(reglages, progres.OrdrePose);
             accumulateurPas = 1f; // bilan calcule des J1 midi, sur la premiere image
@@ -420,7 +420,7 @@ namespace VulgElec.Phase1
             yield return RemonterLeTemps();
             // De retour a J1 midi : le courant revient, la ville se rallume.
             ReinitialiserAffichage(true);
-            molette?.Reinitialiser();
+            boutonLancement?.Reinitialiser();
             yield return Dire(dialogue.consigneNouvelleSource);
             OuvrirPose();
         }
@@ -449,7 +449,7 @@ namespace VulgElec.Phase1
         {
             Etat = Phase1Etat.Conclusion;
             guide?.Suspendre();
-            molette?.Configurer(false, false);
+            boutonLancement?.Configurer(false, false);
             bool dernierTient = progres.Resultats[progres.Resultats.Count - 1].tient;
             foreach (Replique r in dernierTient ? dialogue.conclusionTient : dialogue.conclusionCoupure) yield return Dire(r);
             foreach (Replique r in dialogue.rolesDesSources) yield return Dire(r);
@@ -490,7 +490,7 @@ namespace VulgElec.Phase1
             }
         }
 
-        void OnTentativeMoletteRefusee()
+        void OnTentativeBoutonRefusee()
         {
             if (Etat != Phase1Etat.Consigne || alex == null) return;
             if (progres.PremiereFois("molette-trop-tot")) alex.Aider(dialogue.aideMoletteIndisponible);
@@ -534,7 +534,7 @@ namespace VulgElec.Phase1
             foreach (SourceToken s in sources) if (s != null) s.SaisieAutorisee = !verrou && !s.EstPosee;
         }
 
-        void AfficherHalos(bool sources, bool moletteVisible)
+        void AfficherHalos(bool sources, bool boutonVisible)
         {
             for (int i = 0; i < halosSources.Count; i++)
             {
@@ -542,7 +542,7 @@ namespace VulgElec.Phase1
                 bool dispo = i < this.sources.Count && this.sources[i] != null && !this.sources[i].EstPosee;
                 halosSources[i].gameObject.SetActive(sources && dispo);
             }
-            if (haloMolette != null) haloMolette.gameObject.SetActive(moletteVisible);
+            if (haloBouton != null) haloBouton.gameObject.SetActive(boutonVisible);
         }
 
         IEnumerable<Transform> HalosDisponibles()

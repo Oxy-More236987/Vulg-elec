@@ -17,37 +17,46 @@ MonoBehaviour:
       nuit."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: Ces quatre sources peuvent l'alimenter. Testons-les une par une.
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: "\xC0 chaque essai, tu ajoutes une source aux pr\xE9c\xE9dentes."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   consignePoserPremiere:
     texte: Prends une source et pose-la sur un socle.
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   consigneTourner:
-    texte: "Elle est branch\xE9e ! Tourne la molette d'un quart de tour pour tester."
+    texte: "Elle est branch\xE9e ! Appuie sur le bouton rouge pour tester."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   consigneTournerSuivant:
-    texte: "Nouveau mix branch\xE9 ! Tourne la molette pour le tester."
+    texte: "Nouveau mix branch\xE9 ! Appuie sur le bouton pour le tester."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   consigneNouvelleSource:
     texte: On recommence. Ajoute une nouvelle source sur un socle libre.
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   constatCoupure:
     texte: Coupure ! La ville consomme plus que ce que tes sources produisent.
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   leconEquilibre:
     texte: "Production et consommation doivent \xEAtre \xE9gales \xE0 chaque instant,
       sinon c'est la coupure."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   explications:
   - nom: Lac vide
     causesRequises: 64
@@ -56,6 +65,7 @@ MonoBehaviour:
       texte: "Le lac s'est vid\xE9 : le barrage ne peut plus compl\xE9ter la production."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: "Midi, barrage \xE0 fond"
     causesRequises: 33
     evenement: "Demande trop forte d\xE8s midi"
@@ -64,6 +74,7 @@ MonoBehaviour:
         midi."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Midi, puissance max
     causesRequises: 1
     evenement: "Demande trop forte d\xE8s midi"
@@ -71,6 +82,7 @@ MonoBehaviour:
       texte: "M\xEAme \xE0 pleine puissance, ce mix ne couvre pas la demande de midi."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: "Nuit, vent faible, barrage \xE0 fond"
     causesRequises: 52
     evenement: Nuit sans vent
@@ -78,6 +90,7 @@ MonoBehaviour:
       texte: La nuit, sans soleil et presque sans vent, le barrage ne suffit plus.
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Nuit et vent faible
     causesRequises: 20
     evenement: Nuit sans vent
@@ -85,6 +98,7 @@ MonoBehaviour:
       texte: "La nuit, pas de soleil, et le vent est presque tomb\xE9."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: "Vent faible, barrage \xE0 fond"
     causesRequises: 36
     evenement: "Le vent est tomb\xE9"
@@ -93,6 +107,7 @@ MonoBehaviour:
         pas."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Soleil et vent faibles, demande en hausse
     causesRequises: 14
     evenement: Peu de soleil, peu de vent
@@ -100,6 +115,7 @@ MonoBehaviour:
       texte: Le soleil baisse, le vent est faible, et la demande monte.
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Soleil et vent faibles
     causesRequises: 12
     evenement: Peu de soleil, peu de vent
@@ -107,6 +123,7 @@ MonoBehaviour:
       texte: 'Le soleil baisse et le vent est faible : la production ne suit plus.'
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: "Soleil en baisse, barrage \xE0 fond"
     causesRequises: 40
     evenement: Le soleil baisse
@@ -114,6 +131,7 @@ MonoBehaviour:
       texte: "Le soleil baisse et le barrage est d\xE9j\xE0 au maximum de son d\xE9bit."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Soleil en baisse, demande en hausse
     causesRequises: 10
     evenement: Le soleil baisse
@@ -121,6 +139,7 @@ MonoBehaviour:
       texte: Le soleil baisse juste quand la ville consomme de plus en plus.
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Soleil en baisse
     causesRequises: 8
     evenement: Le soleil baisse
@@ -128,6 +147,7 @@ MonoBehaviour:
       texte: Le soleil baisse et ne produit plus assez pour la ville.
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Vent faible, demande en hausse
     causesRequises: 6
     evenement: Vent faible
@@ -135,6 +155,7 @@ MonoBehaviour:
       texte: 'Le vent est faible et la demande monte : la production ne suit plus.'
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Vent faible
     causesRequises: 4
     evenement: "Le vent est tomb\xE9"
@@ -143,6 +164,7 @@ MonoBehaviour:
         assez."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Nuit
     causesRequises: 16
     evenement: La nuit tombe
@@ -150,6 +172,7 @@ MonoBehaviour:
       texte: La nuit, les panneaux solaires ne produisent plus rien.
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: "Barrage \xE0 fond"
     causesRequises: 32
     evenement: Barrage au maximum
@@ -157,6 +180,7 @@ MonoBehaviour:
       texte: "Le barrage est \xE0 son d\xE9bit maximal et ne peut pas compenser plus."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: Demande en hausse
     causesRequises: 2
     evenement: La demande augmente
@@ -164,6 +188,7 @@ MonoBehaviour:
       texte: La demande monte plus vite que ce que ce mix peut produire.
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   - nom: "G\xE9n\xE9rique"
     causesRequises: 0
     evenement: Production insuffisante
@@ -171,118 +196,148 @@ MonoBehaviour:
       texte: "\xC0 ce moment-l\xE0, ce mix ne produisait pas assez pour la ville."
       voix: {fileID: 0}
       duree: 0
+      textePrononce: 
   essaiTenu:
     texte: Bravo, la ville a tenu jusqu'au bout, sans aucune coupure !
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   reussiteAvecBarrage:
     texte: "Le barrage a combl\xE9 chaque manque, et il reste de l'eau dans le lac."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   reussiteSansBarrage:
     texte: "Ce mix a suivi la demande de la ville \xE0 chaque instant."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   sourcesRestantes:
   - texte: 'Il reste une source : pose-la pour voir ce qu''elle change.'
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: 'Il reste deux sources : pose-les une par une pour voir ce qu''elles changent.'
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: 'Il reste trois sources : essaie-les aussi, une par une.'
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   conclusionTient:
   - texte: "Avec les quatre sources, la ville a tenu : elles se compl\xE8tent."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   conclusionCoupure:
   - texte: "M\xEAme avec les quatre sources, il y a eu une coupure cette fois."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: "Un mix vari\xE9 aide, mais il faut assez de puissance au bon moment."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   rolesDesSources:
   - texte: "Le nucl\xE9aire produit en continu, le barrage comble les creux \xE0
       la demande."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: "Le soleil et le vent produisent beaucoup, mais seulement quand la m\xE9t\xE9o
       le permet."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: "M\xE9langer les sources, c'est plus s\xFBr que de compter sur une seule."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   epilogueIntro:
     texte: "Dans la r\xE9alit\xE9, le r\xE9seau ne s'arr\xEAte pas aux limites de
       la ville."
     voix: {fileID: 0}
     duree: 5
+    textePrononce: 
   epilogueInterconnexion:
     texte: "Les lignes d'interconnexion \xE9changent de l'\xE9lectricit\xE9 avec
       les voisins, dans les deux sens."
     voix: {fileID: 0}
     duree: 5.5
+    textePrononce: 
   epilogueToitsSolaires:
     texte: "Des panneaux sur les toits peuvent aussi renvoyer leur surplus sur le
       r\xE9seau."
     voix: {fileID: 0}
     duree: 5
+    textePrononce: 
   epilogueGaz:
     texte: "Une centrale au gaz d\xE9marre vite en appoint, mais elle \xE9met du
       CO<sub>2</sub>."
     voix: {fileID: 0}
     duree: 5.5
+    textePrononce: 
   epilogueSortie:
     texte: "Prochaine \xE9tape : acheminer cette \xE9lectricit\xE9 jusqu'aux maisons
       !"
     voix: {fileID: 0}
     duree: 4
+    textePrononce: 
   aideSourceVerrouillee:
     texte: "Une source \xE0 la fois ! Teste d'abord celle que tu viens de poser."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   aideSourceFixee:
     texte: "Cette source reste branch\xE9e : on garde les sources d\xE9j\xE0 pos\xE9es."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   aideMoletteIndisponible:
-    texte: Attends la fin de l'explication avant de tourner la molette.
+    texte: Attends la fin de l'explication avant d'appuyer sur le bouton.
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   guidePrendre:
   - texte: "Approche ta main d'une source et serre la g\xE2chette lat\xE9rale."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: "Les sources sont sur la table, \xE0 c\xF4t\xE9 de la maquette."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: 'Choisis n''importe quelle source : il n''y a pas de mauvais ordre.'
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   guidePoser:
   - texte: "Approche la source d'un socle lumineux, puis l\xE2che-la."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: "L\xE2che la source tout pr\xE8s d'un socle : elle s'y fixe toute seule."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   - texte: Les socles libres brillent sur la maquette.
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   guideTourner:
-  - texte: Attrape la molette lumineuse et tourne-la d'un quart de tour.
+  - texte: "Appuie sur le bouton rouge lumineux pour lancer la journ\xE9e."
     voix: {fileID: 0}
     duree: 0
-  - texte: 'La molette est juste devant toi : saisis-la et tourne ton poignet.'
+    textePrononce: 
+  - texte: 'Le bouton est juste devant toi : enfonce-le avec ton doigt.'
     voix: {fileID: 0}
     duree: 0
-  - texte: "Tourne la molette jusqu'au bout pour lancer la journ\xE9e."
+    textePrononce: 
+  - texte: "Tu peux aussi le viser et appuyer sur la g\xE2chette."
     voix: {fileID: 0}
     duree: 0
+    textePrononce: 
   cartes:
   - source: 0
     titre: "Centrale nucl\xE9aire"

@@ -131,8 +131,8 @@ namespace VulgElec.Phase1
                 new Replique("À chaque essai, tu ajoutes une source aux précédentes."),
             };
             consignePoserPremiere = new Replique("Prends une source et pose-la sur un socle.");
-            consigneTourner = new Replique("Elle est branchée ! Tourne la molette d'un quart de tour pour tester.");
-            consigneTournerSuivant = new Replique("Nouveau mix branché ! Tourne la molette pour le tester.");
+            consigneTourner = new Replique("Elle est branchée ! Appuie sur le bouton rouge pour tester.");
+            consigneTournerSuivant = new Replique("Nouveau mix branché ! Appuie sur le bouton pour le tester.");
             consigneNouvelleSource = new Replique("On recommence. Ajoute une nouvelle source sur un socle libre.");
 
             constatCoupure = new Replique("Coupure ! La ville consomme plus que ce que tes sources produisent.");
@@ -210,7 +210,7 @@ namespace VulgElec.Phase1
 
             aideSourceVerrouillee = new Replique("Une source à la fois ! Teste d'abord celle que tu viens de poser.");
             aideSourceFixee = new Replique("Cette source reste branchée : on garde les sources déjà posées.");
-            aideMoletteIndisponible = new Replique("Attends la fin de l'explication avant de tourner la molette.");
+            aideMoletteIndisponible = new Replique("Attends la fin de l'explication avant d'appuyer sur le bouton.");
             guidePrendre = new List<Replique>
             {
                 new Replique("Approche ta main d'une source et serre la gâchette latérale."),
@@ -225,9 +225,9 @@ namespace VulgElec.Phase1
             };
             guideTourner = new List<Replique>
             {
-                new Replique("Attrape la molette lumineuse et tourne-la d'un quart de tour."),
-                new Replique("La molette est juste devant toi : saisis-la et tourne ton poignet."),
-                new Replique("Tourne la molette jusqu'au bout pour lancer la journée."),
+                new Replique("Appuie sur le bouton rouge lumineux pour lancer la journée."),
+                new Replique("Le bouton est juste devant toi : enfonce-le avec ton doigt."),
+                new Replique("Tu peux aussi le viser et appuyer sur la gâchette."),
             };
 
             cartes = new List<CarteSource>
