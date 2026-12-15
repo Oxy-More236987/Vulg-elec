@@ -32,6 +32,11 @@ namespace VulgElec.Phase1
         [SerializeField, Range(10f, 85f)] float hauteurSoleilMax = 60f;
         [Tooltip("Nuit et coupure sur toute la scene (voile autour de la camera).")]
         [SerializeField] Phase1Ambiance ambiance;
+        [Tooltip("Materiau de ciel (shader VulgElec/Ciel Phase 1). Remplace la skybox pendant la phase : il reprend le ciel " +
+                 "de jour de la scene et passe au crepuscule, aux nuages et a la nuit selon l'heure. Vide = skybox inchangee.")]
+        [SerializeField] Material cielSkybox;
+        [Tooltip("Largeur du crepuscule, en fraction de l'ensoleillement (0 = nuit, 1 = midi).")]
+        [SerializeField, Range(0.05f, 1f)] float dureeCrepuscule = 0.45f;
 
         [Header("Lac du barrage")]
         [Tooltip("Surface de l'eau : descend entre la position pleine et la position vide selon la reserve.")]
@@ -69,6 +74,16 @@ namespace VulgElec.Phase1
         Vector3 departFleche;
         bool barragePose;
         bool solairePose;
+        Material ciel;              // copie de « cielSkybox » modifiee pendant la phase (l'asset n'est pas touche)
+        Material skyboxOrigine;
+
+        static readonly int IdNuit = Shader.PropertyToID("_Nuit");
+        static readonly int IdCrepuscule = Shader.PropertyToID("_Crepuscule");
+        static readonly int IdNuageux = Shader.PropertyToID("_Nuageux");
+        static readonly int IdDirectionSoleil = Shader.PropertyToID("_DirectionSoleil");
+        static readonly int IdCouleurCrepuscule = Shader.PropertyToID("_CouleurCrepuscule");
+        static readonly int IdCouleurHorizonNuit = Shader.PropertyToID("_CouleurHorizonNuit");
+        Color brouillardOrigine;
 
         public bool ExportAffiche => export;
         public float NiveauLac { get; private set; } = 1f;
@@ -93,10 +108,43 @@ namespace VulgElec.Phase1
             if (surfaceLac != null) positionLacPlein = surfaceLac.position;
             if (remplissageLac != null) hauteurJaugeLac = remplissageLac.localScale.y;
             if (flecheExport != null) departFleche = flecheExport.localPosition;
+            PreparerCiel();
+        }
+
+        /// <summary>Copie du materiau de ciel, avec le ciel de jour de la scene (cubemap, teinte, rotation) s'il est compatible.</summary>
+        void PreparerCiel()
+        {
+            if (cielSkybox == null) return;
+            skyboxOrigine = RenderSettings.skybox;
+            brouillardOrigine = RenderSettings.fogColor;
+            ciel = new Material(cielSkybox) { name = cielSkybox.name + " (phase 1)" };
+            if (skyboxOrigine != null && skyboxOrigine.HasProperty("_Tex") && skyboxOrigine.GetTexture("_Tex") is Cubemap)
+            {
+                ciel.SetTexture("_Tex", skyboxOrigine.GetTexture("_Tex"));
+                foreach (string p in new[] { "_Exposure", "_Rotation" })
+                    if (skyboxOrigine.HasProperty(p)) ciel.SetFloat(p, skyboxOrigine.GetFloat(p));
+                if (skyboxOrigine.HasProperty("_Tint")) ciel.SetColor("_Tint", skyboxOrigine.GetColor("_Tint"));
+            }
+            RenderSettings.skybox = ciel;
+        }
+
+        void OnEnable()
+        {
+            if (ciel != null) RenderSettings.skybox = ciel;
+        }
+
+        void OnDestroy()
+        {
+            if (ciel != null) Destroy(ciel);
         }
 
         void OnDisable()
         {
+            if (ciel != null && RenderSettings.skybox == ciel)
+            {
+                RenderSettings.skybox = skyboxOrigine;
+                RenderSettings.fogColor = brouillardOrigine;
+            }
             if (lumiereSoleil != null)
             {
                 lumiereSoleil.intensity = intensiteJour;
@@ -165,6 +213,7 @@ namespace VulgElec.Phase1
                 if (!pleut && pluie.isPlaying) pluie.Stop();
             }
             AppliquerLumiere(h, jour, nuageux);
+            AppliquerCiel(jour, nuageux);
             // Toute la scene suit l'heure : 0 en plein jour, 1 en pleine nuit (crepuscule progressif).
             ambiance?.DefinirNuit(1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(jour / 0.3f)), nuageux);
 
@@ -203,6 +252,25 @@ namespace VulgElec.Phase1
                 azimut = e.y + 150f;
             }
             lumiereSoleil.transform.rotation = Quaternion.Euler(hauteur, azimut, 0f);
+        }
+
+        /// <summary>
+        /// Skybox : nuit des que le soleil est tres bas, crepuscule orange au lever et au coucher, gris par temps nuageux.
+        /// La lueur du crepuscule se place du cote de la lumiere du soleil de la scene.
+        /// </summary>
+        void AppliquerCiel(float jour, bool nuageux)
+        {
+            if (ciel == null) return;
+            float nuit = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(jour / 0.15f));
+            float crepuscule = jour > 0f ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(jour / dureeCrepuscule)) : 0f;
+            ciel.SetFloat(IdNuit, nuit);
+            ciel.SetFloat(IdCrepuscule, crepuscule);
+            ciel.SetFloat(IdNuageux, nuageux ? 1f : 0f);
+            if (lumiereSoleil != null) ciel.SetVector(IdDirectionSoleil, -lumiereSoleil.transform.forward);
+
+            // Le brouillard de la scene prend la couleur du ciel (sinon il reste clair la nuit et blanchit l'horizon).
+            Color brouillard = Color.Lerp(brouillardOrigine, brouillardOrigine * ciel.GetColor(IdCouleurCrepuscule), crepuscule);
+            RenderSettings.fogColor = Color.Lerp(brouillard, ciel.GetColor(IdCouleurHorizonNuit), nuit);
         }
 
         void AppliquerLac(float fraction)

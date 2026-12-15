@@ -115,6 +115,7 @@ namespace VulgElec.Phase1.EditorTools
             Phase1World monde = CreerMonde(racine.transform, remplissageLac, texteLac);
             Phase1Ambiance ambiance = CreerAmbiance(racine.transform);
             Set(monde, "ambiance", ambiance);
+            Set(monde, "cielSkybox", materiaux["PH_M_CielSkybox"]);
             SourceInfoPanel infos = CreerPanneauInfos(racine.transform);
             AlexSpeaker alex = CreerAlex(racine.transform);
             SourceCardPanel cartes = CreerCarte(racine.transform);
@@ -202,6 +203,13 @@ namespace VulgElec.Phase1.EditorTools
             Particules("PH_M_Pluie", new Color(0.6f, 0.75f, 1f, 0.7f));
             Voile("PH_M_Voile");
             HaloAdditif("PH_M_LueurLampe", new Color(1f, 0.86f, 0.55f, 1f));
+            // Skybox de la phase : le ciel de jour de la scene y est recopie au demarrage (Phase1World).
+            Enregistrer("PH_M_CielSkybox", Shader.Find("VulgElec/Ciel Phase 1"), m =>
+            {
+                m.SetColor("_CouleurCrepuscule", new Color(1f, 0.5f, 0.22f));
+                m.SetColor("_CouleurZenithNuit", new Color(0.01f, 0.015f, 0.05f));
+                m.SetColor("_CouleurHorizonNuit", new Color(0.04f, 0.06f, 0.14f));
+            });
 
             // Ce qui doit rester lisible ou lumineux la nuit et pendant une coupure est dessine apres le voile.
             foreach (string nom in new[] { "PH_M_Panneau", "PH_M_Jauge", "PH_M_Bandeau", "PH_M_Ligne", "PH_M_Fleche", "PH_M_Carte",
