@@ -12,6 +12,7 @@ using UnityEngine.Animations;
 using UnityEngine.Events;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VulgElec.Phase1;
@@ -158,6 +159,7 @@ namespace VulgElec.Tutoriel.EditorTools
             Transform attachePrise = Trouver(prise, PortPrise + "/" + Attache);
             var grabChargeur = chargeur.GetComponent<XRGrabInteractable>();
             var snapChargeur = chargeur.GetComponent<RopeEndSnap>();
+            VenirDansLaMain(grabChargeur);
 
             // --- Cable existant (SystemRope_model), surcharges locales a l'instance uniquement
             var cable = (GameObject)PrefabUtility.InstantiatePrefab(prefabCable, scene);
@@ -186,8 +188,18 @@ namespace VulgElec.Tutoriel.EditorTools
             Set(corde, "endAnchor", attacheSortie);
             Set(corde, "initialSlack", 0.6f);
 
+            // RopeDistanceLimiter suppose que les ancres sont les points FIXES du cable (anchorA -> embout A -> embout B -> anchorB).
+            // Ici les ancres sont les ports de destination, loin de l'etagere : la limite, calculee a la prise, enferme l'embout
+            // dans une ellipse tres fine autour de sa position de depart, et il ne suit plus la main. Desactive, le limiteur
+            // laisse passer la position demandee (RopeConstrainedGrabInteractable -> ConstrainTargetPosition).
+            limiteur.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(limiteur);
+
             var grabTel = emboutTel.GetComponent<XRGrabInteractable>();
             var grabChg = emboutChg.GetComponent<XRGrabInteractable>();
+            // Saisie au rayon : l'objet vient dans la main (sinon il reste au bout du rayon, a 2 m, impossible a brancher pour un debutant).
+            VenirDansLaMain(grabTel);
+            VenirDansLaMain(grabChg);
             var snapTel = emboutTel.GetComponent<RopeEndSnap>();
             var snapChg = emboutChg.GetComponent<RopeEndSnap>();
             // Usage documente de RopeEndSnap : sur les evenements de l'embout (verrouillage dans un socket, retour a l'etagere si lache).
@@ -243,11 +255,16 @@ namespace VulgElec.Tutoriel.EditorTools
             SetConnexion(tuto, "chargeurDansPrise", snapChargeur, attachePrise, Trouver(chargeur, AttacheChargeur));
             Set(tuto, "tete", tete);
             Set(tuto, "zoneApproche", boite);
-            SetListe(tuto, "piecesManipulables", new List<Object> { grabTel, grabChg, grabChargeur });
             Set(tuto, "sousTitres", sousTitres);
             Set(tuto, "transition", transition);
-            foreach (string champ in new[] { "consigneApproche", "consigneSaisie", "consigneBranchement", "conclusionBranche", "conclusionCourant" })
+            foreach (string champ in ChampsVoix)
                 RelierVoixTutoriel(tuto, champ);
+
+            // --- Guidage : fleche sur l'objet utile, nom des boutons sur les manettes, tableau de mission
+            Set(tuto, "repere", CreerRepere(poste, tete));
+            SetListe(tuto, "aidesManettes", CreerAidesManettes(rig, tete));
+            Set(tuto, "tableauMission", CreerTableauMission(poste, caisse, plateau));
+            SetListe(tuto, "gachettes", TrouverGachettes());
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -403,6 +420,109 @@ namespace VulgElec.Tutoriel.EditorTools
             PrefabUtility.RecordPrefabInstancePropertyModifications(socket);
         }
 
+        /// <summary>Repliques du tutoriel reliees a Assets/Tutorial/Voix/Tuto_{champ}.mp3 quand le fichier existe (sinon : sous-titre seul).</summary>
+        static readonly string[] ChampsVoix =
+        {
+            "consigneApproche", "consigneBranchement", "consigneSaisie",
+            "consignePrendreVert", "consignePoserVert", "consignePrendreOrange", "consignePoserOrange",
+            "consignePrendreChargeur", "consignePoserChargeur",
+            "conclusionBranche", "conclusionCourant", "aideReussite", "aideGachette", "aideLache",
+        };
+
+        const string CheminActionsXRI = "Assets/Samples/XR Interaction Toolkit/3.5.1/Starter Assets/XRI Default Input Actions.inputactions";
+
+        /// <summary>Saisie au rayon : la piece vient dans la main au lieu de rester au bout du rayon.</summary>
+        static void VenirDansLaMain(XRGrabInteractable grab)
+        {
+            grab.farAttachMode = InteractableFarAttachMode.Near;
+            if (PrefabUtility.IsPartOfPrefabInstance(grab)) PrefabUtility.RecordPrefabInstancePropertyModifications(grab);
+        }
+
+        /// <summary>Chevron lumineux (non eclaire) qui pointe vers le bas, au-dessus de la cible de l'etape.</summary>
+        static RepereCible CreerRepere(Transform parent, Transform tete)
+        {
+            var racine = Vide("Repere", parent, Vector3.zero);
+            var visuel = Vide("Visual", racine.transform, Vector3.zero);
+            foreach (float cote in new[] { -1f, 1f })
+            {
+                var branche = Prim(PrimitiveType.Cube, cote < 0 ? "Branche_G" : "Branche_D", visuel.transform,
+                                   new Vector3(0.022f * cote, 0.035f, 0f), new Vector3(0.018f, 0.085f, 0.018f), "PH_M_Repere");
+                branche.transform.localRotation = Quaternion.Euler(0f, 0f, 32f * cote);
+                branche.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            }
+            var repere = racine.AddComponent<RepereCible>();
+            Set(repere, "visuel", visuel);
+            Set(repere, "tete", tete);
+            return repere;
+        }
+
+        /// <summary>Etiquette sur chaque manette (« Left Controller » / « Right Controller » du rig).
+        /// Le deplacement (teleportation) n'est indique que sur la manette droite : un seul moyen, le plus confortable.</summary>
+        static List<Object> CreerAidesManettes(XROrigin rig, Transform tete)
+        {
+            var aides = new List<Object>();
+            Transform[] tous = rig.GetComponentsInChildren<Transform>(true);
+            foreach ((string nom, bool droite) in new[] { ("Left Controller", false), ("Right Controller", true) })
+            {
+                Transform manette = tous.FirstOrDefault(t => t.name == nom);
+                if (manette == null)
+                {
+                    Debug.LogWarning($"[Tutoriel] « {nom} » introuvable dans le rig : pas d'etiquette de boutons sur cette manette.");
+                    continue;
+                }
+                var racine = Vide("AideManette", manette, new Vector3(0f, 0.09f, 0f));
+                var fond = Prim(PrimitiveType.Quad, "Fond", racine.transform, new Vector3(0f, 0f, 0.002f), new Vector3(0.16f, 0.075f, 1f), "PH_M_FondAide");
+                fond.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                TMPro.TextMeshPro texte = Texte("Texte", racine.transform, Vector3.zero, 0.13f, new Vector2(0.15f, 0.07f), Color.white);
+                var aide = racine.AddComponent<AideManette>();
+                Set(aide, "texte", texte);
+                Set(aide, "fond", fond);
+                Set(aide, "tete", tete);
+                if (droite) Set(aide, "texteDeplacement", "<b>Joystick</b> : pousse vers l'avant,\nvise le sol, puis lâche\n= te déplacer");
+                aides.Add(aide);
+            }
+            return aides;
+        }
+
+        /// <summary>Tableau de mission au mur, au-dessus du poste : les trois branchements, coches au fur et a mesure.</summary>
+        static TMPro.TMP_Text CreerTableauMission(Transform parent, Bounds caisse, float plateau)
+        {
+            var racine = Vide("TableauMission", parent, Vector3.zero);
+            racine.transform.position = new Vector3(caisse.center.x - 0.15f, plateau + 0.6f, MurNordZ - 0.01f);
+            Prim(PrimitiveType.Quad, "Fond", racine.transform, new Vector3(0f, 0f, 0.003f), new Vector3(0.72f, 0.3f, 1f), "PH_M_FondAide")
+                .GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            return Texte("Texte", racine.transform, Vector3.zero, 0.3f, new Vector2(0.66f, 0.26f), Color.white, TMPro.TextAlignmentOptions.Left);
+        }
+
+        /// <summary>Actions « Activate » (gachette) des deux mains, dans les actions XRI utilisees par le rig.</summary>
+        static List<Object> TrouverGachettes()
+        {
+            var noms = new[] { "XRI Left Interaction/Activate", "XRI Right Interaction/Activate" };
+            List<Object> refs = AssetDatabase.LoadAllAssetsAtPath(CheminActionsXRI)
+                .OfType<UnityEngine.InputSystem.InputActionReference>()
+                .Where(r => noms.Contains(r.name))
+                .GroupBy(r => r.name).Select(g => g.First()) // l'asset contient des references en double pour une meme action
+                .Cast<Object>().ToList();
+            if (refs.Count != noms.Length)
+                Debug.LogWarning($"[Tutoriel] Gachettes trouvees : {refs.Count}/{noms.Length} dans {CheminActionsXRI}. L'aide « mauvais bouton » sera incomplete.");
+            return refs;
+        }
+
+        static TMPro.TextMeshPro Texte(string nom, Transform parent, Vector3 posLocale, float taille, Vector2 cadre, Color couleur,
+                                       TMPro.TextAlignmentOptions alignement = TMPro.TextAlignmentOptions.Center)
+        {
+            var go = Vide(nom, parent, posLocale);
+            var t = go.AddComponent<TMPro.TextMeshPro>();
+            t.text = "";
+            t.fontSize = taille;
+            t.color = couleur;
+            t.alignment = alignement;
+            t.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            t.rectTransform.sizeDelta = cadre;
+            t.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            return t;
+        }
+
         static void SetConnexion(TutorielBranchement tuto, string champ, RopeEndSnap piece, Transform port, Transform contact)
         {
             var so = new SerializedObject(tuto);
@@ -482,15 +602,19 @@ namespace VulgElec.Tutoriel.EditorTools
             Mat("PH_M_PrisePlaque", new Color(0.95f, 0.94f, 0.9f));
             Mat("PH_M_PriseTrou", new Color(0.05f, 0.05f, 0.05f));
             Mat("PH_M_Etagere", new Color(0.55f, 0.4f, 0.26f));
+            // Guidage : non eclaire, donc toujours bien visible
+            Mat("PH_M_Repere", new Color(1f, 0.84f, 0.2f), unlit: true);
+            Mat("PH_M_FondAide", new Color(0.07f, 0.08f, 0.12f), unlit: true);
         }
 
-        static void Mat(string nom, Color couleur, Color? emission = null)
+        static void Mat(string nom, Color couleur, Color? emission = null, bool unlit = false)
         {
             string chemin = $"{DossierMateriaux}/{nom}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(chemin);
             if (m == null)
             {
-                Shader shader = GraphicsSettings.currentRenderPipeline != null
+                Shader shader = unlit ? Shader.Find("Universal Render Pipeline/Unlit")
+                    : GraphicsSettings.currentRenderPipeline != null
                     ? GraphicsSettings.currentRenderPipeline.defaultShader
                     : Shader.Find("Universal Render Pipeline/Lit");
                 m = new Material(shader);
