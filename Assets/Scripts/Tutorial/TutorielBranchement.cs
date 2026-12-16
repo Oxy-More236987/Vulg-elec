@@ -61,8 +61,10 @@ namespace VulgElec.Tutoriel
         [Header("Fin")]
         [Tooltip("Temps (s) pendant lequel le montage doit rester complet avant la conclusion : le joueur voit que le telephone ne charge pas.")]
         [SerializeField, Min(0f)] float delaiAvantConclusion = 1.5f;
-        [Tooltip("Temps de lecture du dernier sous-titre (s) avant de lancer la transition.")]
-        [SerializeField, Min(0f)] float delaiFinal = 5f;
+        [Tooltip("Temps minimal de lecture du dernier sous-titre (s) avant de lancer la transition.")]
+        [SerializeField, Min(0f)] float delaiFinal = 2.5f;
+        [Tooltip("Le fondu demarre ce nombre de secondes avant la fin du dernier sous-titre (il reste lisible pendant le debut du fondu).")]
+        [SerializeField, Min(0f)] float avanceFondu = 0.8f;
         [Tooltip("Transition existante (scene cible reglee sur ce composant).")]
         [SerializeField] Phase1Transition transition;
 
@@ -147,6 +149,7 @@ namespace VulgElec.Tutoriel
 
         IEnumerator Conclure()
         {
+            float attente = delaiFinal;
             if (sousTitres != null)
             {
                 sousTitres.Passer();
@@ -154,8 +157,9 @@ namespace VulgElec.Tutoriel
                 yield return sousTitres.Dire(conclusionBranche);
                 // Le dernier sous-titre reste affiche pendant la lecture et le debut du fondu.
                 StartCoroutine(sousTitres.Dire(conclusionCourant));
+                attente = Mathf.Max(delaiFinal, sousTitres.Duree(conclusionCourant) - avanceFondu);
             }
-            yield return new WaitForSeconds(delaiFinal);
+            yield return new WaitForSeconds(attente);
             if (transition != null) transition.Declencher(); // Phase1Transition ne charge qu'une fois
             else Debug.LogWarning("[Tutoriel] Aucune transition assignee : la scene suivante ne sera pas chargee.", this);
         }

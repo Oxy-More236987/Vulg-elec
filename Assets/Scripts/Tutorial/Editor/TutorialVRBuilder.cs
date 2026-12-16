@@ -15,6 +15,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VulgElec.Phase1;
+using VulgElec.Phase1.EditorTools;
 using Object = UnityEngine.Object;
 
 namespace VulgElec.Tutoriel.EditorTools
@@ -34,6 +35,7 @@ namespace VulgElec.Tutoriel.EditorTools
         const string Dossier = "Assets/Tutorial";
         const string DossierPlaceholders = Dossier + "/Placeholders";
         const string DossierMateriaux = DossierPlaceholders + "/Materiaux";
+        const string DossierVoix = Dossier + "/Voix";
         public const string CheminTelephone = DossierPlaceholders + "/PH_Telephone.prefab";
         public const string CheminChargeur = DossierPlaceholders + "/PH_Chargeur.prefab";
         public const string CheminPrise = DossierPlaceholders + "/PH_Prise.prefab";
@@ -81,6 +83,35 @@ namespace VulgElec.Tutoriel.EditorTools
         /// <summary>Point d'entree en ligne de commande (-executeMethod).</summary>
         public static void ConstruireEnBatch() => Construire();
 
+        /// <summary>Ligne de commande : relie les voix d'Alex (phase 1, fichiers generes a la main sur le site ElevenLabs)
+        /// en les marquant a jour, puis reconstruit le tutoriel avec ses voix.</summary>
+        public static void RelierVoixEnBatch()
+        {
+            MarquerVoixAlexAJour();
+            Debug.Log("[Voix d'Alex] " + Phase1VoixAlex.RelierVoix());
+            Construire();
+        }
+
+        /// <summary>Note dans Tools/VoixAlex/etat.json l'empreinte actuelle de chaque replique dont le fichier Alex_{id}.mp3 existe
+        /// (meme format que le script Node), pour que Phase1VoixAlex les considere a jour.</summary>
+        static void MarquerVoixAlexAJour()
+        {
+            Phase1VoixAlex.ExporterManifeste();
+            string manifeste = System.IO.File.ReadAllText(Phase1VoixAlex.DossierScript + "/repliques.json");
+            var b = new System.Text.StringBuilder("{\n");
+            bool premier = true;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                         manifeste, "\"id\":\\s*\"([^\"]+)\",\\s*\"empreinte\":\\s*\"([0-9A-Fa-f]+)\""))
+            {
+                string id = m.Groups[1].Value;
+                if (!System.IO.File.Exists($"{Phase1VoixAlex.DossierVoix}/Alex_{id}.mp3")) continue;
+                b.Append(premier ? "" : ",\n").Append($"  \"{id}\": \"{m.Groups[2].Value}\"");
+                premier = false;
+            }
+            System.IO.File.WriteAllText(Phase1VoixAlex.DossierScript + "/etat.json", b.Append("\n}\n").ToString(), new System.Text.UTF8Encoding(false));
+            AssetDatabase.Refresh();
+        }
+
         public static void Construire()
         {
             CreerDossiers();
@@ -92,8 +123,14 @@ namespace VulgElec.Tutoriel.EditorTools
             if (prefabCable == null) throw new Exception("[Tutoriel] Cable introuvable : " + CheminCable);
 
             // --- Scene : copie de Scene Olivini, puis on ne garde que le decor et les systemes reutilises.
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CheminScene) != null) AssetDatabase.DeleteAsset(CheminScene);
-            if (!AssetDatabase.CopyAsset(SceneSource, CheminScene)) throw new Exception("[Tutoriel] Copie impossible de " + SceneSource);
+            if (System.IO.File.Exists(CheminScene))
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); // la scene ne doit pas etre ouverte pendant qu'on l'ecrase
+                // On ecrase le contenu sans toucher au .meta : le GUID reste celui reference par les Build Settings.
+                System.IO.File.Copy(SceneSource, CheminScene, true);
+                AssetDatabase.ImportAsset(CheminScene, ImportAssetOptions.ForceUpdate);
+            }
+            else if (!AssetDatabase.CopyAsset(SceneSource, CheminScene)) throw new Exception("[Tutoriel] Copie impossible de " + SceneSource);
             Scene scene = EditorSceneManager.OpenScene(CheminScene, OpenSceneMode.Single);
             foreach (GameObject racine in scene.GetRootGameObjects())
                 if (!RacinesConservees.Contains(racine.name)) Object.DestroyImmediate(racine);
@@ -188,6 +225,13 @@ namespace VulgElec.Tutoriel.EditorTools
             Set(sousTitres, "fondSousTitre", Trouver(st.transform, "Fond").gameObject);
             Set(sousTitres, "texteAide", Trouver(st.transform, "Aide").GetComponent<TMPro.TMP_Text>());
             Set(sousTitres, "fondAide", Trouver(st.transform, "FondAide").gameObject);
+            // Voix d'Alex (fichiers Assets/Tutorial/Voix/Tuto_<champ>.mp3) : source 2D, le panneau suit deja la tete.
+            var voix = st.AddComponent<AudioSource>();
+            voix.playOnAwake = false;
+            voix.spatialBlend = 0f;
+            voix.priority = 0;
+            voix.bypassReverbZones = true;
+            Set(sousTitres, "voix", voix);
 
             // --- Controleur du tutoriel et transition existante
             var racineTuto = new GameObject("Tutorial_VR");
@@ -202,6 +246,8 @@ namespace VulgElec.Tutoriel.EditorTools
             SetListe(tuto, "piecesManipulables", new List<Object> { grabTel, grabChg, grabChargeur });
             Set(tuto, "sousTitres", sousTitres);
             Set(tuto, "transition", transition);
+            foreach (string champ in new[] { "consigneApproche", "consigneSaisie", "consigneBranchement", "conclusionBranche", "conclusionCourant" })
+                RelierVoixTutoriel(tuto, champ);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -364,6 +410,30 @@ namespace VulgElec.Tutoriel.EditorTools
             p.FindPropertyRelative("piece").objectReferenceValue = piece;
             p.FindPropertyRelative("port").objectReferenceValue = port;
             p.FindPropertyRelative("contact").objectReferenceValue = contact;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Relie Tuto_{champ}.mp3 a la replique du meme nom, avec les reglages d'import des voix d'Alex (mono, Vorbis, 22 kHz).</summary>
+        static void RelierVoixTutoriel(TutorielBranchement tuto, string champ)
+        {
+            string chemin = $"{DossierVoix}/Tuto_{champ}.mp3";
+            if (!System.IO.File.Exists(chemin)) return; // pas de voix : sous-titre seul
+            if (AssetImporter.GetAtPath(chemin) is AudioImporter imp && !imp.forceToMono)
+            {
+                imp.forceToMono = true;
+                imp.loadInBackground = true;
+                var s = imp.defaultSampleSettings;
+                s.loadType = AudioClipLoadType.CompressedInMemory;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 0.45f;
+                s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
+                s.sampleRateOverride = 22050;
+                s.preloadAudioData = true;
+                imp.defaultSampleSettings = s;
+                imp.SaveAndReimport();
+            }
+            var so = new SerializedObject(tuto);
+            so.FindProperty(champ).FindPropertyRelative("voix").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(chemin);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

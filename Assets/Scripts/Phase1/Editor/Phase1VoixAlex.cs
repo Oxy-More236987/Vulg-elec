@@ -25,7 +25,7 @@ namespace VulgElec.Phase1.EditorTools
         const string CheminRepliques = "Assets/Phase1/Reglages/Phase1_Repliques.asset";
         const string CleApiPrefs = "VulgElec.Phase1.ElevenLabsApiKey";
         const string Api = "https://api.elevenlabs.io/v1";
-        const string FormatSortie = "wav_24000"; // WAV avec en-tete, 24 kHz : largement suffisant pour la voix
+        const string FormatSortie = "mp3_44100_128"; // format par defaut, ouvert au forfait gratuit ; Unity le reencode en Vorbis
 
         public enum EtatVoix { Manquante, Obsolete, AJour }
 
@@ -63,6 +63,10 @@ namespace VulgElec.Phase1.EditorTools
             }
         }
 
+        /// <summary>Vide ou forme plausible (lettres, chiffres, « _ » et « - » seulement) : evite d'envoyer un texte colle par erreur.</summary>
+        static bool CleValide(string cle) =>
+            string.IsNullOrEmpty(cle) || cle.All(c => c < 128 && (char.IsLetterOrDigit(c) || c == '_' || c == '-'));
+
         void Recharger()
         {
             dialogue = AssetDatabase.LoadAssetAtPath<Phase1Dialogue>(CheminRepliques);
@@ -85,6 +89,9 @@ namespace VulgElec.Phase1.EditorTools
             EditorGUILayout.LabelField("Compte ElevenLabs", EditorStyles.boldLabel);
             string cle = EditorGUILayout.PasswordField(new GUIContent("Cle d'API", "Enregistree sur ce poste uniquement (EditorPrefs). Variable ELEVENLABS_API_KEY acceptee."), EditorPrefs.GetString(CleApiPrefs, ""));
             if (GUI.changed) EditorPrefs.SetString(CleApiPrefs, cle.Trim());
+            if (!CleValide(CleApi))
+                EditorGUILayout.HelpBox("Ce texte ne ressemble pas a une cle d'API : une cle est un seul bloc de lettres et de chiffres, " +
+                                        "sans espace. Copie la cle elle-meme depuis la page API Keys d'ElevenLabs.", MessageType.Warning);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Voix (partagee avec l'equipe : ProjectSettings/Phase1VoixAlex.asset)", EditorStyles.boldLabel);
@@ -92,7 +99,7 @@ namespace VulgElec.Phase1.EditorTools
             using (new EditorGUILayout.HorizontalScope())
             {
                 r.voiceId = EditorGUILayout.TextField("Voice ID", r.voiceId);
-                using (new EditorGUI.DisabledScope(occupe || string.IsNullOrEmpty(CleApi)))
+                using (new EditorGUI.DisabledScope(occupe || string.IsNullOrEmpty(CleApi) || !CleValide(CleApi)))
                     if (GUILayout.Button("Voix du compte", GUILayout.Width(110))) _ = ChargerVoix();
             }
             if (voixCompte != null && voixCompte.Length > 0)
@@ -113,6 +120,7 @@ namespace VulgElec.Phase1.EditorTools
             {
                 r.Enregistrer();
                 foreach (Ligne l in lignes) l.Etat = EtatDe(l, r);
+                ExporterManifeste();
             }
 
             EditorGUILayout.Space();
@@ -120,7 +128,7 @@ namespace VulgElec.Phase1.EditorTools
             int caracteres = lignes.Where(l => l.Etat != EtatVoix.AJour).Sum(l => l.texte.Length);
             EditorGUILayout.LabelField($"{lignes.Count} repliques, {lignes.Count - manquantes} a jour, {manquantes} a generer ({caracteres} caracteres ≈ credits).");
 
-            bool pret = !occupe && !string.IsNullOrEmpty(CleApi) && !string.IsNullOrEmpty(r.voiceId);
+            bool pret = !occupe && !string.IsNullOrEmpty(CleApi) && CleValide(CleApi) && !string.IsNullOrEmpty(r.voiceId);
             using (new EditorGUILayout.HorizontalScope())
             using (new EditorGUI.DisabledScope(!pret))
             {
@@ -203,10 +211,10 @@ namespace VulgElec.Phase1.EditorTools
         public static string Identifiant(string chemin) =>
             chemin.Replace(".Array.data[", "_").Replace("]", "").Replace('.', '_');
 
-        static string CheminClip(Ligne l) => $"{DossierVoix}/Alex_{l.id}.wav";
+        static string CheminClip(Ligne l) => $"{DossierVoix}/Alex_{l.id}.mp3";
 
         /// <summary>Empreinte du texte et des reglages : un clip dont l'empreinte differe est obsolete.</summary>
-        static string Empreinte(string texte, Phase1VoixReglages r)
+        public static string Empreinte(string texte, Phase1VoixReglages r)
         {
             string s = string.Join("|", texte, r.voiceId, r.modele, r.stabilite.ToString("0.00"), r.similarite.ToString("0.00"), r.style.ToString("0.00"), r.vitesse.ToString("0.00"));
             using var sha = SHA1.Create();
@@ -230,7 +238,7 @@ namespace VulgElec.Phase1.EditorTools
             try
             {
                 byte[] wav = await Synthetiser(l, Phase1VoixReglages.instance);
-                string chemin = Path.GetFullPath("Temp/VoixAlex_Essai.wav");
+                string chemin = Path.GetFullPath("Temp/VoixAlex_Essai.mp3");
                 File.WriteAllBytes(chemin, wav);
                 message = $"Essai : « {l.texte} ». Ouvert dans le lecteur du systeme.";
                 EditorUtility.OpenWithDefaultApp(chemin);
@@ -269,6 +277,7 @@ namespace VulgElec.Phase1.EditorTools
                     imp.userData = Empreinte(l.texte, r);
                     imp.SaveAndReimport();
                     Assigner(l, AssetDatabase.LoadAssetAtPath<AudioClip>(chemin));
+                    NoterEtat(l.id, imp.userData); // le script Node ne la regenerera pas
                     faites++;
                 }
                 message = $"{faites} voix generee(s) et assignee(s)." + (annuler ? " Arret demande." : "");
@@ -287,6 +296,111 @@ namespace VulgElec.Phase1.EditorTools
             }
         }
 
+        // ================================================================== script Node (Tools/VoixAlex)
+
+        /// <summary>Dossier du script Node generer-voix.mjs, de son manifeste et de son etat (hors Assets).</summary>
+        public const string DossierScript = "Tools/VoixAlex";
+        static string CheminManifeste => $"{DossierScript}/repliques.json";
+        static string CheminEtat => $"{DossierScript}/etat.json";
+
+        /// <summary>
+        /// Ecrit repliques.json : textes a dire, contexte et empreinte attendue, avec les reglages de voix.
+        /// N'ecrit que si le contenu change (pas de bruit dans git).
+        /// </summary>
+        [MenuItem("Vulg'elec/Phase 1/Voix d'Alex : exporter les repliques pour le script")]
+        public static void ExporterManifeste()
+        {
+            var dialogue = AssetDatabase.LoadAssetAtPath<Phase1Dialogue>(CheminRepliques);
+            if (dialogue == null) return;
+            var r = Phase1VoixReglages.instance;
+            var b = new StringBuilder("{\n");
+            b.Append("  \"dossier\": ").Append(Json(DossierVoix)).Append(",\n");
+            b.Append("  \"reglages\": { \"voiceId\": ").Append(Json(r.voiceId)).Append(", \"modele\": ").Append(Json(r.modele))
+             .Append(", \"format\": ").Append(Json(FormatSortie))
+             .Append(", \"stabilite\": ").Append(Nombre(r.stabilite)).Append(", \"similarite\": ").Append(Nombre(r.similarite))
+             .Append(", \"style\": ").Append(Nombre(r.style)).Append(", \"vitesse\": ").Append(Nombre(r.vitesse)).Append(" },\n");
+            b.Append("  \"repliques\": [\n");
+            List<Ligne> lignes = Lister(dialogue);
+            for (int i = 0; i < lignes.Count; i++)
+            {
+                Ligne l = lignes[i];
+                b.Append("    { \"id\": ").Append(Json(l.id)).Append(", \"empreinte\": ").Append(Json(Empreinte(l.texte, r)))
+                 .Append(", \"texte\": ").Append(Json(l.texte));
+                if (!string.IsNullOrEmpty(l.precedent)) b.Append(", \"precedent\": ").Append(Json(l.precedent));
+                if (!string.IsNullOrEmpty(l.suivant)) b.Append(", \"suivant\": ").Append(Json(l.suivant));
+                b.Append(i + 1 < lignes.Count ? " },\n" : " }\n");
+            }
+            b.Append("  ]\n}\n");
+            Directory.CreateDirectory(DossierScript);
+            string contenu = b.ToString();
+            if (!File.Exists(CheminManifeste) || File.ReadAllText(CheminManifeste) != contenu)
+                File.WriteAllText(CheminManifeste, contenu, new UTF8Encoding(false));
+        }
+
+        /// <summary>id -> empreinte des voix deja generees (par Unity ou par le script Node).</summary>
+        static Dictionary<string, string> LireEtat()
+        {
+            var etat = new Dictionary<string, string>();
+            if (!File.Exists(CheminEtat)) return etat;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                         File.ReadAllText(CheminEtat), "\"([^\"]+)\"\\s*:\\s*\"([0-9A-Fa-f]+)\""))
+                etat[m.Groups[1].Value] = m.Groups[2].Value;
+            return etat;
+        }
+
+        static void NoterEtat(string id, string empreinte)
+        {
+            var etat = LireEtat();
+            etat[id] = empreinte;
+            Directory.CreateDirectory(DossierScript);
+            var b = new StringBuilder("{\n");
+            int n = 0;
+            foreach (var kv in etat.OrderBy(k => k.Key, StringComparer.Ordinal))
+                b.Append("  ").Append(Json(kv.Key)).Append(": ").Append(Json(kv.Value)).Append(++n < etat.Count ? ",\n" : "\n");
+            File.WriteAllText(CheminEtat, b.Append("}\n").ToString(), new UTF8Encoding(false));
+        }
+
+        /// <summary>
+        /// Relie chaque Alex_{id}.mp3 (ou .wav) du dossier des voix a sa replique et reporte l'empreinte notee
+        /// par le script : une voix dont le texte a change depuis reste marquee « Obsolete ». Idempotent.
+        /// </summary>
+        [MenuItem("Vulg'elec/Phase 1/Voix d'Alex : relier les fichiers generes")]
+        public static void RelierMenu() => Debug.Log("[Voix d'Alex] " + RelierVoix());
+
+        public static string RelierVoix()
+        {
+            var dialogue = AssetDatabase.LoadAssetAtPath<Phase1Dialogue>(CheminRepliques);
+            if (dialogue == null) return "repliques introuvables";
+            var etat = LireEtat();
+            var so = new SerializedObject(dialogue);
+            int reliees = 0, presentes = 0;
+            foreach (Ligne l in Lister(dialogue))
+            {
+                string chemin = new[] { ".mp3", ".wav" }.Select(ext => $"{DossierVoix}/Alex_{l.id}{ext}").FirstOrDefault(File.Exists);
+                if (chemin == null) continue;
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(chemin);
+                if (clip == null) continue; // pas encore importe : on repassera a la fin de l'import
+                presentes++;
+                SerializedProperty voix = so.FindProperty(l.chemin).FindPropertyRelative(nameof(Replique.voix));
+                if (voix.objectReferenceValue != clip) { voix.objectReferenceValue = clip; reliees++; }
+                var imp = AssetImporter.GetAtPath(chemin);
+                if (etat.TryGetValue(l.id, out string empreinte) && imp.userData != empreinte)
+                {
+                    imp.userData = empreinte;
+                    imp.SaveAndReimport();
+                }
+            }
+            if (so.ApplyModifiedPropertiesWithoutUndo())
+            {
+                EditorUtility.SetDirty(dialogue);
+                AssetDatabase.SaveAssetIfDirty(dialogue);
+            }
+            return $"{presentes} fichier(s) de voix trouve(s), {reliees} nouvellement relie(s).";
+        }
+
+        [InitializeOnLoadMethod]
+        static void ExporterAuChargement() => EditorApplication.delayCall += ExporterManifeste;
+
         void Assigner(Ligne l, AudioClip clip)
         {
             var so = new SerializedObject(dialogue);
@@ -296,7 +410,7 @@ namespace VulgElec.Phase1.EditorTools
             l.clip = clip;
         }
 
-        static async Task<byte[]> Synthetiser(Ligne l, Phase1VoixReglages r)
+        public static async Task<byte[]> Synthetiser(Ligne l, Phase1VoixReglages r)
         {
             var json = new StringBuilder("{");
             json.Append("\"text\":").Append(Json(l.texte));
@@ -320,8 +434,8 @@ namespace VulgElec.Phase1.EditorTools
             if (req.result != UnityWebRequest.Result.Success)
                 throw new Exception($"ElevenLabs {req.responseCode} : {req.downloadHandler?.text ?? req.error}");
             byte[] donnees = req.downloadHandler.data;
-            if (donnees == null || donnees.Length < 44 || Encoding.ASCII.GetString(donnees, 0, 4) != "RIFF")
-                throw new Exception("Reponse inattendue (pas un fichier WAV).");
+            if (donnees == null || donnees.Length < 1000 || !(Encoding.ASCII.GetString(donnees, 0, 3) == "ID3" || donnees[0] == 0xFF))
+                throw new Exception("Reponse inattendue (pas un fichier MP3).");
             return donnees;
         }
 
@@ -404,11 +518,22 @@ namespace VulgElec.Phase1.EditorTools
             s.loadType = AudioClipLoadType.CompressedInMemory;
             s.compressionFormat = AudioCompressionFormat.Vorbis;
             s.quality = 0.45f;
-            s.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
+            s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
+            s.sampleRateOverride = 22050; // largement suffisant pour une voix, moitie moins de memoire qu'en 44,1 kHz
             s.preloadAudioData = true; // clips courts : pas d'attente au premier mot
             imp.defaultSampleSettings = s;
             imp.ClearSampleSettingOverride("Android");
         }
+
+        /// <summary>Des que des voix arrivent dans le dossier (script Node ou copie a la main), on les relie aux repliques.</summary>
+        static void OnPostprocessAllAssets(string[] importes, string[] supprimes, string[] deplaces, string[] depuis)
+        {
+            if (!importes.Any(a => a.StartsWith(Phase1VoixAlex.DossierVoix + "/Alex_", StringComparison.Ordinal))) return;
+            EditorApplication.delayCall -= Relier;
+            EditorApplication.delayCall += Relier;
+        }
+
+        static void Relier() => Debug.Log("[Voix d'Alex] " + Phase1VoixAlex.RelierVoix());
     }
 }
 #endif

@@ -1,0 +1,15 @@
+{
+  "name": "vulgelec-voix-alex",
+  "private": true,
+  "type": "module",
+  "description": "Genere la voix d'Alex (phase 1) avec ElevenLabs",
+  "scripts": {
+    "generer": "node generer-voix.mjs",
+    "simuler": "node generer-voix.mjs --simuler",
+    "essai": "node generer-voix.mjs --essai"
+  },
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.0.0",
+    "dotenv": "^16.4.0"
+  }
+}
