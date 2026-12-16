@@ -1,0 +1,498 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GogoGaga.OptimizedRopesAndCables;
+using Unity.XR.CoreUtils;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Events;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using VulgElec.Phase1;
+using Object = UnityEngine.Object;
+
+namespace VulgElec.Tutoriel.EditorTools
+{
+    /// <summary>
+    /// Construit la scene « Tutorial_VR » a partir de « Scene Olivini » : on copie la scene (decor de la chambre, rig VR,
+    /// sous-titres, transition), on retire tout le contenu de jeu, puis on installe le poste de branchement
+    /// (PH_Telephone, PH_Chargeur, PH_Prise, cable SystemRope_model) et le controleur TutorielBranchement.
+    /// Les trois prefabs PH_ ne sont crees que s'ils n'existent pas : un modele definitif deja integre n'est jamais ecrase.
+    /// La scene, elle, est reconstruite a chaque lancement.
+    /// Menu : Vulg'elec > Tutoriel > Construire la scene Tutorial_VR.
+    /// </summary>
+    public static class TutorialVRBuilder
+    {
+        public const string SceneSource = "Assets/Scenes/Scene Olivini.unity";
+        public const string CheminScene = "Assets/Scenes/Tutorial_VR.unity";
+        const string Dossier = "Assets/Tutorial";
+        const string DossierPlaceholders = Dossier + "/Placeholders";
+        const string DossierMateriaux = DossierPlaceholders + "/Materiaux";
+        public const string CheminTelephone = DossierPlaceholders + "/PH_Telephone.prefab";
+        public const string CheminChargeur = DossierPlaceholders + "/PH_Chargeur.prefab";
+        public const string CheminPrise = DossierPlaceholders + "/PH_Prise.prefab";
+        const string CheminCable = "Assets/Prefab/SystemRope_model.prefab";
+
+        // Noms des enfants fonctionnels (stables : ne pas les renommer, l'outil les retrouve par leur chemin).
+        const string PortTelephone = "Port_Cable";
+        const string PortChargeur = "Port_Sortie";
+        const string PortPrise = "Port_Prise";
+        const string Attache = "Attache";
+        const string AttacheChargeur = "Attache_Prise";
+
+        /// <summary>Racines de « Scene Olivini » reprises : decor de la chambre, rig, eclairage, sous-titres, transition.</summary>
+        static readonly string[] RacinesConservees =
+        {
+            "XR Origin Hands (XR Rig)", "Hands Permissions Manager", "EventSystem", "==Boostrap==",
+            "Environment", "Lighting", "Teleport Area Setup", "Chambre_Greybox", "WoodBox_01", "PH_SousTitres",
+        };
+        const string NomCaisse = "WoodBox_01";
+
+        // Repere de la chambre (mesures dans Scene Olivini) : mur nord interieur en z = 12.78,
+        // caisse en bois contre ce mur (x 0.57 -> 2.14, z 12.09 -> 12.78, plateau a 1.13 m).
+        const float MurNordZ = 12.78f;
+        static readonly Vector3 PositionPrise = new Vector3(1.85f, 1.30f, MurNordZ);
+        static readonly Vector2 PositionTelephone = new Vector2(1.00f, 12.38f);    // (x, z) sur la caisse
+        static readonly Vector2 PositionChargeur = new Vector2(1.50f, 12.30f);
+        static readonly Vector3 PositionEtagere = new Vector3(-0.45f, 1.20f, 12.665f); // a gauche, hors de portee de main depuis la zone
+        static readonly Vector3 DepartJoueur = new Vector3(0.30f, 0f, 10.60f);
+        static readonly Vector3 CibleRegardDepart = new Vector3(0.60f, 0f, 12.50f);
+
+        static readonly Dictionary<string, Material> materiaux = new Dictionary<string, Material>();
+
+        [MenuItem("Vulg'elec/Tutoriel/Construire la scene Tutorial_VR")]
+        public static void Menu()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CheminScene) != null &&
+                !EditorUtility.DisplayDialog("Tutoriel VR",
+                    "La scene Tutorial_VR existe deja. La reconstruire depuis Scene Olivini ? (les prefabs PH_ existants sont conserves)",
+                    "Reconstruire", "Annuler"))
+                return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Construire();
+        }
+
+        /// <summary>Point d'entree en ligne de commande (-executeMethod).</summary>
+        public static void ConstruireEnBatch() => Construire();
+
+        public static void Construire()
+        {
+            CreerDossiers();
+            CreerMateriaux();
+            GameObject prefabTelephone = ChargerOuCreerPrefab(CheminTelephone, CreerTelephone);
+            GameObject prefabChargeur = ChargerOuCreerPrefab(CheminChargeur, CreerChargeur);
+            GameObject prefabPrise = ChargerOuCreerPrefab(CheminPrise, CreerPrise);
+            var prefabCable = AssetDatabase.LoadAssetAtPath<GameObject>(CheminCable);
+            if (prefabCable == null) throw new Exception("[Tutoriel] Cable introuvable : " + CheminCable);
+
+            // --- Scene : copie de Scene Olivini, puis on ne garde que le decor et les systemes reutilises.
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CheminScene) != null) AssetDatabase.DeleteAsset(CheminScene);
+            if (!AssetDatabase.CopyAsset(SceneSource, CheminScene)) throw new Exception("[Tutoriel] Copie impossible de " + SceneSource);
+            Scene scene = EditorSceneManager.OpenScene(CheminScene, OpenSceneMode.Single);
+            foreach (GameObject racine in scene.GetRootGameObjects())
+                if (!RacinesConservees.Contains(racine.name)) Object.DestroyImmediate(racine);
+
+            Bounds caisse = BornesRendu(scene.GetRootGameObjects().First(g => g.name == NomCaisse));
+            float plateau = caisse.max.y;
+
+            // --- Joueur
+            XROrigin rig = Object.FindObjectsByType<XROrigin>(FindObjectsInactive.Include, FindObjectsSortMode.None).First();
+            Vector3 regard = CibleRegardDepart - DepartJoueur;
+            regard.y = 0f;
+            rig.transform.SetPositionAndRotation(DepartJoueur, Quaternion.LookRotation(regard.normalized, Vector3.up));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(rig.transform);
+            Transform tete = rig.Camera.transform;
+
+            // --- Poste de branchement
+            var poste = new GameObject("PosteBranchement").transform;
+            var prise = Instancier(prefabPrise, poste, PositionPrise, Quaternion.identity);
+            var telephone = Instancier(prefabTelephone, poste, new Vector3(PositionTelephone.x, plateau, PositionTelephone.y), Quaternion.Euler(0f, 90f, 0f));
+            var chargeur = Instancier(prefabChargeur, poste, new Vector3(PositionChargeur.x, plateau + 0.025f, PositionChargeur.y), Quaternion.identity);
+            Transform etagere = CreerEtagere(poste);
+
+            Transform attacheTelephone = Trouver(telephone, PortTelephone + "/" + Attache);
+            Transform attacheSortie = Trouver(chargeur, PortChargeur + "/" + Attache);
+            Transform attachePrise = Trouver(prise, PortPrise + "/" + Attache);
+            var grabChargeur = chargeur.GetComponent<XRGrabInteractable>();
+            var snapChargeur = chargeur.GetComponent<RopeEndSnap>();
+
+            // --- Cable existant (SystemRope_model), surcharges locales a l'instance uniquement
+            var cable = (GameObject)PrefabUtility.InstantiatePrefab(prefabCable, scene);
+            cable.name = "Cable_Telephone";
+            cable.transform.SetParent(poste, true);
+            var corde = cable.GetComponentInChildren<Rope>(true);
+            var limiteur = cable.GetComponentInChildren<RopeDistanceLimiter>(true);
+            Transform emboutTel = corde.StartPoint;   // extremite A -> telephone
+            Transform emboutChg = corde.EndPoint;     // extremite B -> sortie du chargeur
+            float hauteurEmbout = PositionEtagere.y + 0.015f + 0.033f; // plateau de l'etagere + rayon de la sphere de l'embout
+            Placer(emboutTel, new Vector3(PositionEtagere.x - 0.07f, hauteurEmbout, PositionEtagere.z - 0.01f));
+            Placer(emboutChg, new Vector3(PositionEtagere.x + 0.07f, hauteurEmbout, PositionEtagere.z - 0.01f));
+
+            // Les sockets d'origine du cable (Anchor_A / Anchor_B) sont remplaces par les ports du telephone et du chargeur.
+            var soLimiteur = new SerializedObject(limiteur);
+            foreach (string champ in new[] { "anchorA", "anchorB" })
+            {
+                var ancre = soLimiteur.FindProperty(champ).objectReferenceValue as Transform;
+                if (ancre == null) continue;
+                ancre.gameObject.SetActive(false);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(ancre.gameObject);
+            }
+            Set(limiteur, "anchorA", attacheTelephone);
+            Set(limiteur, "anchorB", attacheSortie);
+            Set(corde, "startAnchor", attacheTelephone);
+            Set(corde, "endAnchor", attacheSortie);
+            Set(corde, "initialSlack", 0.6f);
+
+            var grabTel = emboutTel.GetComponent<XRGrabInteractable>();
+            var grabChg = emboutChg.GetComponent<XRGrabInteractable>();
+            var snapTel = emboutTel.GetComponent<RopeEndSnap>();
+            var snapChg = emboutChg.GetComponent<RopeEndSnap>();
+            // Usage documente de RopeEndSnap : sur les evenements de l'embout (verrouillage dans un socket, retour a l'etagere si lache).
+            BrancherSnap(grabTel, snapTel);
+            BrancherSnap(grabChg, snapChg);
+            AjouterEmbout(emboutTel, "PH_M_PortTelephone");
+            AjouterEmbout(emboutChg, "PH_M_PortChargeur");
+
+            // Compatibilites : chaque port n'accepte que sa piece (SocketObjectFilter existant).
+            var socketTel = Trouver(telephone, PortTelephone).GetComponent<XRSocketInteractor>();
+            var socketSortie = Trouver(chargeur, PortChargeur).GetComponent<XRSocketInteractor>();
+            var socketPrise = Trouver(prise, PortPrise).GetComponent<XRSocketInteractor>();
+            Set(socketTel.GetComponent<SocketObjectFilter>(), "expectedObject", grabTel);
+            Set(socketSortie.GetComponent<SocketObjectFilter>(), "expectedObject", grabChg);
+            Set(socketPrise.GetComponent<SocketObjectFilter>(), "expectedObject", grabChargeur);
+
+            // Une fois branche, l'embout suit son port (le chargeur peut etre deplace avec le cable deja branche).
+            Suivre(emboutTel, attacheTelephone, socketTel);
+            Suivre(emboutChg, attacheSortie, socketSortie);
+
+            // --- Zone d'approche devant la caisse
+            var zone = new GameObject("ZoneApproche");
+            zone.transform.SetParent(poste, false);
+            zone.layer = 2; // Ignore Raycast : les rayons de saisie et de teleportation l'ignorent
+            zone.transform.position = new Vector3(caisse.center.x, 1.1f, caisse.min.z - 0.45f);
+            var boite = zone.AddComponent<BoxCollider>();
+            boite.isTrigger = true;
+            boite.size = new Vector3(caisse.size.x, 2.2f, 0.9f);
+
+            // --- Sous-titres existants (PH_SousTitres) pilotes par AlexSpeaker, sans voix ni personnage
+            GameObject st = scene.GetRootGameObjects().First(g => g.name == "PH_SousTitres");
+            st.transform.position = DepartJoueur + new Vector3(0f, 1.2f, 1f);
+            var sousTitres = st.AddComponent<AlexSpeaker>();
+            Set(sousTitres, "sousTitre", Trouver(st.transform, "SousTitre").GetComponent<TMPro.TMP_Text>());
+            Set(sousTitres, "fondSousTitre", Trouver(st.transform, "Fond").gameObject);
+            Set(sousTitres, "texteAide", Trouver(st.transform, "Aide").GetComponent<TMPro.TMP_Text>());
+            Set(sousTitres, "fondAide", Trouver(st.transform, "FondAide").gameObject);
+
+            // --- Controleur du tutoriel et transition existante
+            var racineTuto = new GameObject("Tutorial_VR");
+            var transition = racineTuto.AddComponent<Phase1Transition>();
+            Set(transition, "sceneSuivante", SceneSource);
+            var tuto = racineTuto.AddComponent<TutorielBranchement>();
+            SetConnexion(tuto, "cableCoteTelephone", snapTel, attacheTelephone, null);
+            SetConnexion(tuto, "cableCoteChargeur", snapChg, attacheSortie, null);
+            SetConnexion(tuto, "chargeurDansPrise", snapChargeur, attachePrise, Trouver(chargeur, AttacheChargeur));
+            Set(tuto, "tete", tete);
+            Set(tuto, "zoneApproche", boite);
+            SetListe(tuto, "piecesManipulables", new List<Object> { grabTel, grabChg, grabChargeur });
+            Set(tuto, "sousTitres", sousTitres);
+            Set(tuto, "transition", transition);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AjouterAuBuildEnPremier();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Tutoriel] Scene construite : {CheminScene} (plateau {plateau:F2} m, etagere {etagere.position}).");
+        }
+
+        // ================================================================== prefabs PH_
+
+        static GameObject CreerTelephone()
+        {
+            // Telephone pose a plat, ecran vers le haut ; le port est au bout +Z (pivot sous le telephone).
+            var racine = new GameObject("PH_Telephone");
+            var visuel = Vide("Visual", racine.transform, Vector3.zero);
+            Prim(PrimitiveType.Cube, "Corps", visuel, new Vector3(0f, 0.005f, 0f), new Vector3(0.075f, 0.01f, 0.155f), "PH_M_TelephoneCorps");
+            Prim(PrimitiveType.Cube, "Ecran", visuel, new Vector3(0f, 0.0103f, -0.004f), new Vector3(0.066f, 0.0006f, 0.13f), "PH_M_TelephoneEcran");
+            Prim(PrimitiveType.Cube, "RepereCable", visuel, new Vector3(0f, 0.005f, 0.0778f), new Vector3(0.022f, 0.006f, 0.003f), "PH_M_PortTelephone");
+
+            Boite("Collider_Corps", racine.transform, new Vector3(0f, 0.005f, 0f), new Vector3(0.075f, 0.01f, 0.155f));
+            Port(PortTelephone, racine.transform, new Vector3(0f, 0.005f, 0.0775f), Quaternion.Euler(0f, 180f, 0f),
+                 new Vector3(0f, 0f, 0.035f), new Vector3(0.08f, 0.06f, 0.08f));
+            return racine;
+        }
+
+        static GameObject CreerChargeur()
+        {
+            // Bloc secteur : broches en +Z (vers le mur), sortie du cable en -Z.
+            var racine = new GameObject("PH_Chargeur");
+            var visuel = Vide("Visual", racine.transform, Vector3.zero);
+            Prim(PrimitiveType.Cube, "Corps", visuel, Vector3.zero, new Vector3(0.05f, 0.05f, 0.04f), "PH_M_ChargeurCorps");
+            Prim(PrimitiveType.Cube, "Broche_G", visuel, new Vector3(-0.009f, 0f, 0.029f), new Vector3(0.004f, 0.004f, 0.018f), "PH_M_Broche");
+            Prim(PrimitiveType.Cube, "Broche_D", visuel, new Vector3(0.009f, 0f, 0.029f), new Vector3(0.004f, 0.004f, 0.018f), "PH_M_Broche");
+            Prim(PrimitiveType.Cube, "RepereSortie", visuel, new Vector3(0f, 0f, -0.0205f), new Vector3(0.02f, 0.009f, 0.002f), "PH_M_PortChargeur");
+
+            var corps = Boite("Collider_Corps", racine.transform, Vector3.zero, new Vector3(0.05f, 0.05f, 0.04f));
+            var attache = Vide(AttacheChargeur, racine.transform, new Vector3(0f, 0f, 0.02f)).transform;
+            Port(PortChargeur, racine.transform, new Vector3(0f, 0f, -0.02f), Quaternion.identity,
+                 new Vector3(0f, 0f, -0.035f), new Vector3(0.07f, 0.07f, 0.07f));
+
+            var rb = racine.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            var grab = racine.AddComponent<XRGrabInteractable>();
+            grab.colliders.Clear();
+            grab.colliders.Add(corps);              // le trigger du port de sortie ne sert pas a saisir le chargeur
+            grab.attachTransform = attache;         // pose dans la prise (les sockets utilisent toujours ce point)
+            grab.useDynamicAttach = true;           // la main garde sa prise la ou elle a saisi
+            grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            grab.attachEaseInTime = 0f;
+            grab.throwOnDetach = false;
+            var snap = racine.AddComponent<RopeEndSnap>();
+            BrancherSnap(grab, snap);
+            return racine;
+        }
+
+        static GameObject CreerPrise()
+        {
+            // Prise murale : dos contre le mur en z = 0, la piece s'enfonce selon +Z.
+            var racine = new GameObject("PH_Prise");
+            var visuel = Vide("Visual", racine.transform, Vector3.zero);
+            Prim(PrimitiveType.Cube, "Plaque", visuel, new Vector3(0f, 0f, -0.005f), new Vector3(0.08f, 0.08f, 0.01f), "PH_M_PrisePlaque");
+            var tg = Prim(PrimitiveType.Cylinder, "Trou_G", visuel, new Vector3(-0.009f, 0f, -0.0102f), new Vector3(0.007f, 0.0005f, 0.007f), "PH_M_PriseTrou");
+            var td = Prim(PrimitiveType.Cylinder, "Trou_D", visuel, new Vector3(0.009f, 0f, -0.0102f), new Vector3(0.007f, 0.0005f, 0.007f), "PH_M_PriseTrou");
+            tg.transform.localRotation = td.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+            Boite("Collider_Plaque", racine.transform, new Vector3(0f, 0f, -0.005f), new Vector3(0.08f, 0.08f, 0.01f));
+            Port(PortPrise, racine.transform, new Vector3(0f, 0f, -0.01f), Quaternion.identity,
+                 new Vector3(0f, 0f, -0.05f), new Vector3(0.1f, 0.1f, 0.1f));
+            return racine;
+        }
+
+        /// <summary>Port = socket XRI existant + filtre de compatibilite + trigger ; son enfant « Attache » donne la pose de la piece branchee
+        /// (axe +Z = sens d'enfoncement).</summary>
+        static void Port(string nom, Transform parent, Vector3 position, Quaternion rotationAttache, Vector3 centreTrigger, Vector3 tailleTrigger)
+        {
+            var port = Vide(nom, parent, position);
+            var trigger = port.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.center = centreTrigger;
+            trigger.size = tailleTrigger;
+            var attache = Vide(Attache, port.transform, Vector3.zero).transform;
+            attache.localRotation = rotationAttache;
+            var socket = port.AddComponent<XRSocketInteractor>();
+            socket.attachTransform = attache;
+            port.AddComponent<SocketObjectFilter>();
+        }
+
+        static GameObject ChargerOuCreerPrefab(string chemin, Func<GameObject> creer)
+        {
+            var existant = AssetDatabase.LoadAssetAtPath<GameObject>(chemin);
+            if (existant != null) return existant;
+            GameObject temp = creer();
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, chemin);
+            Object.DestroyImmediate(temp);
+            return prefab;
+        }
+
+        // ================================================================== scene
+
+        static Transform Instancier(GameObject prefab, Transform parent, Vector3 position, Quaternion rotation)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.transform.SetPositionAndRotation(position, rotation);
+            return go.transform;
+        }
+
+        static Transform CreerEtagere(Transform parent)
+        {
+            var etagere = Vide("Etagere_Cable", parent, Vector3.zero).transform;
+            etagere.position = PositionEtagere;
+            Prim(PrimitiveType.Cube, "Plateau", etagere, Vector3.zero, new Vector3(0.5f, 0.03f, 0.23f), "PH_M_Etagere", collider: true);
+            Prim(PrimitiveType.Cube, "Rebord", etagere, new Vector3(0f, 0.025f, -0.11f), new Vector3(0.5f, 0.02f, 0.01f), "PH_M_Etagere", collider: true);
+            Prim(PrimitiveType.Cube, "Equerre_G", etagere, new Vector3(-0.2f, -0.07f, 0.1f), new Vector3(0.02f, 0.12f, 0.03f), "PH_M_Etagere");
+            Prim(PrimitiveType.Cube, "Equerre_D", etagere, new Vector3(0.2f, -0.07f, 0.1f), new Vector3(0.02f, 0.12f, 0.03f), "PH_M_Etagere");
+            return etagere;
+        }
+
+        static void Placer(Transform t, Vector3 position)
+        {
+            t.position = position;
+            t.rotation = Quaternion.identity;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(t);
+        }
+
+        static void BrancherSnap(XRGrabInteractable grab, RopeEndSnap snap)
+        {
+            UnityEventTools.AddPersistentListener(grab.selectEntered, snap.OnSelectEntered);
+            UnityEventTools.AddPersistentListener(grab.selectExited, snap.OnSelectExited);
+            if (PrefabUtility.IsPartOfPrefabInstance(grab)) PrefabUtility.RecordPrefabInstancePropertyModifications(grab);
+        }
+
+        /// <summary>Fiche visible sur l'embout (couleur de son port), orientee vers l'arriere de l'axe d'enfoncement.</summary>
+        static void AjouterEmbout(Transform embout, string materiau)
+        {
+            Prim(PrimitiveType.Cube, "Visual_Embout", embout, new Vector3(0f, 0f, -0.015f), new Vector3(0.014f, 0.009f, 0.03f), materiau);
+        }
+
+        /// <summary>ParentConstraint (composant Unity) active par le socket a la connexion : l'embout reste aligne sur son port.</summary>
+        static void Suivre(Transform embout, Transform attache, XRSocketInteractor socket)
+        {
+            var contrainte = embout.gameObject.AddComponent<ParentConstraint>();
+            contrainte.AddSource(new ConstraintSource { sourceTransform = attache, weight = 1f });
+            contrainte.SetTranslationOffset(0, Vector3.zero);
+            contrainte.SetRotationOffset(0, Vector3.zero);
+            contrainte.translationAtRest = embout.localPosition;
+            contrainte.rotationAtRest = embout.localEulerAngles;
+            contrainte.weight = 1f;
+            contrainte.locked = true;
+            contrainte.constraintActive = false;
+            var activer = (UnityAction<bool>)Delegate.CreateDelegate(typeof(UnityAction<bool>), contrainte, "set_constraintActive");
+            UnityEventTools.AddBoolPersistentListener(socket.selectEntered, activer, true);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(socket);
+        }
+
+        static void SetConnexion(TutorielBranchement tuto, string champ, RopeEndSnap piece, Transform port, Transform contact)
+        {
+            var so = new SerializedObject(tuto);
+            SerializedProperty p = so.FindProperty(champ);
+            p.FindPropertyRelative("piece").objectReferenceValue = piece;
+            p.FindPropertyRelative("port").objectReferenceValue = port;
+            p.FindPropertyRelative("contact").objectReferenceValue = contact;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void AjouterAuBuildEnPremier()
+        {
+            var scenes = EditorBuildSettings.scenes.ToList();
+            if (scenes.Any(s => s.path == CheminScene)) return;
+            // Index 0 = scene lancee au demarrage du jeu. Les index des autres scenes sont decales de 1.
+            scenes.Insert(0, new EditorBuildSettingsScene(CheminScene, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        // ================================================================== utilitaires
+
+        static Transform Trouver(Transform racine, string chemin)
+        {
+            Transform t = racine.Find(chemin);
+            if (t == null) throw new Exception($"[Tutoriel] Enfant « {chemin} » introuvable sous {racine.name}. Ne renomme pas les enfants fonctionnels des prefabs PH_.");
+            return t;
+        }
+
+        static Bounds BornesRendu(GameObject go)
+        {
+            var rendus = go.GetComponentsInChildren<Renderer>();
+            Bounds b = rendus[0].bounds;
+            foreach (Renderer r in rendus) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        static void CreerDossiers()
+        {
+            if (!AssetDatabase.IsValidFolder(Dossier)) AssetDatabase.CreateFolder("Assets", "Tutorial");
+            if (!AssetDatabase.IsValidFolder(DossierPlaceholders)) AssetDatabase.CreateFolder(Dossier, "Placeholders");
+            if (!AssetDatabase.IsValidFolder(DossierMateriaux)) AssetDatabase.CreateFolder(DossierPlaceholders, "Materiaux");
+        }
+
+        static void CreerMateriaux()
+        {
+            materiaux.Clear();
+            Mat("PH_M_TelephoneCorps", new Color(0.18f, 0.19f, 0.22f));
+            Mat("PH_M_TelephoneEcran", new Color(0.02f, 0.02f, 0.03f));   // ecran eteint : aucune icone de charge
+            Mat("PH_M_PortTelephone", new Color(0.2f, 0.75f, 0.35f), new Color(0.1f, 0.5f, 0.2f));
+            Mat("PH_M_ChargeurCorps", new Color(0.92f, 0.92f, 0.9f));
+            Mat("PH_M_PortChargeur", new Color(1f, 0.55f, 0.1f), new Color(0.6f, 0.3f, 0.05f));
+            Mat("PH_M_Broche", new Color(0.7f, 0.7f, 0.72f));
+            Mat("PH_M_PrisePlaque", new Color(0.95f, 0.94f, 0.9f));
+            Mat("PH_M_PriseTrou", new Color(0.05f, 0.05f, 0.05f));
+            Mat("PH_M_Etagere", new Color(0.55f, 0.4f, 0.26f));
+        }
+
+        static void Mat(string nom, Color couleur, Color? emission = null)
+        {
+            string chemin = $"{DossierMateriaux}/{nom}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(chemin);
+            if (m == null)
+            {
+                Shader shader = GraphicsSettings.currentRenderPipeline != null
+                    ? GraphicsSettings.currentRenderPipeline.defaultShader
+                    : Shader.Find("Universal Render Pipeline/Lit");
+                m = new Material(shader);
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", couleur);
+                m.color = couleur;
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.3f);
+                if (emission.HasValue)
+                {
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", emission.Value);
+                }
+                AssetDatabase.CreateAsset(m, chemin);
+            }
+            materiaux[nom] = m;
+        }
+
+        static GameObject Prim(PrimitiveType type, string nom, Transform parent, Vector3 posLocale, Vector3 echelle, string materiau, bool collider = false)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = nom;
+            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = posLocale;
+            go.transform.localScale = echelle;
+            go.GetComponent<Renderer>().sharedMaterial = materiaux[materiau];
+            return go;
+        }
+
+        static Transform Prim(PrimitiveType type, string nom, GameObject parent, Vector3 posLocale, Vector3 echelle, string materiau) =>
+            Prim(type, nom, parent.transform, posLocale, echelle, materiau).transform;
+
+        static GameObject Vide(string nom, Transform parent, Vector3 posLocale)
+        {
+            var go = new GameObject(nom);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = posLocale;
+            return go;
+        }
+
+        static BoxCollider Boite(string nom, Transform parent, Vector3 centre, Vector3 taille)
+        {
+            var go = Vide(nom, parent, Vector3.zero);
+            var b = go.AddComponent<BoxCollider>();
+            b.center = centre;
+            b.size = taille;
+            return b;
+        }
+
+        static void Set(Object cible, string champ, object valeur)
+        {
+            var so = new SerializedObject(cible);
+            SerializedProperty p = so.FindProperty(champ);
+            if (p == null) throw new Exception($"[Tutoriel] Champ introuvable : {cible.GetType().Name}.{champ}");
+            switch (valeur)
+            {
+                case null: p.objectReferenceValue = null; break;
+                case Object o: p.objectReferenceValue = o; break;
+                case float f: p.floatValue = f; break;
+                case string s: p.stringValue = s; break;
+                default: throw new Exception("Type non gere : " + valeur.GetType());
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetListe(Object cible, string champ, List<Object> valeurs)
+        {
+            var so = new SerializedObject(cible);
+            SerializedProperty p = so.FindProperty(champ);
+            p.arraySize = valeurs.Count;
+            for (int i = 0; i < valeurs.Count; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = valeurs[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
+#endif
