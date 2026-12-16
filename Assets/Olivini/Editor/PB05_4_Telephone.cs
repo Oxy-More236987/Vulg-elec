@@ -9,8 +9,11 @@
 //
 // Le telephone (Blender, projet ptut.blend, collection Telephone_Portable) :
 //   1 unite = 1 m, taille reelle 71,5 x 146,7 x 7,65 mm (10 mm avec le bloc photo), origine au centre du boitier.
-//   Pose a plat, ecran vers le haut. Un seul maillage (544 triangles), 5 materiaux :
-//   M_Tel_Coque (dos), M_Tel_Cadre (tranche + boutons), M_Tel_Ecran (ecran eteint), M_Tel_Objectif, M_Tel_Logo.
+//   Pose a plat, ecran vers le haut. Un seul maillage (616 triangles), 6 materiaux :
+//   M_Tel_Coque (dos), M_Tel_Cadre (tranche + boutons), M_Tel_Ecran (ecran eteint), M_Tel_Objectif, M_Tel_Logo,
+//   M_Tel_Port (interieur du port de charge, creuse sur 5,5 mm au milieu de la tranche du bas).
+//   L'objet vide Ancre_Charge est a l'entree du port : son axe Z (forward) sort du port. C'est la que viendra
+//   s'emboiter la fiche du chargeur (XRSocketInteractor plus tard).
 //   Le logo est un plan colle au dos, texture T_Tel_Logo.png detouree (fond transparent, alpha clip).
 //
 // Placement : si la greybox de la chambre (PB05.3) est dans la scene, le telephone remplace le bloc "P_Telephone"
@@ -50,6 +53,7 @@ namespace Olivini.EditorTools
             { "M_Tel_Ecran",    new Reglage(0.004f, 0.004f, 0.005f, 0.95f, 0f) },   // ecran eteint : noir brillant
             { "M_Tel_Objectif", new Reglage(0.010f, 0.010f, 0.012f, 0.95f, 0f) },
             { "M_Tel_Logo",     new Reglage(1f, 1f, 1f, 0.6f, 0f) },
+            { "M_Tel_Port",     new Reglage(0.003f, 0.003f, 0.003f, 0.1f, 0f) },  // fond du port de charge, noir mat
         };
 
         // ------------------------------------------------------------------ prefab
@@ -136,6 +140,15 @@ namespace Olivini.EditorTools
                         b.Encapsulate(inst.transform.InverseTransformPoint(coin));
                     }
                 }
+                // Ancre de charge : forward = sortie du port (du centre du telephone vers l'ancre)
+                Transform ancre = Trouver(inst.transform, "Ancre_Charge");
+                if (ancre != null)
+                {
+                    Vector3 sortie = ancre.position - inst.transform.TransformPoint(b.center);
+                    if (sortie.sqrMagnitude > 1e-8f) ancre.rotation = Quaternion.LookRotation(sortie.normalized, inst.transform.up);
+                }
+                else Debug.LogWarning("[PB05.4] Ancre_Charge introuvable dans le FBX (reexporte avec les objets vides).");
+
                 BoxCollider col = inst.AddComponent<BoxCollider>();
                 col.center = b.center;
                 col.size = b.size;

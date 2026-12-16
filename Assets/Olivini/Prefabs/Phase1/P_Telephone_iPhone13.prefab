@@ -56,6 +56,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: P_Telephone_iPhone13
       objectReference: {fileID: 0}
+    - target: {fileID: 1265576210483557513, guid: fc4fa7c703ff4b149b236b18cb70e15b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265576210483557513, guid: fc4fa7c703ff4b149b236b18cb70e15b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265576210483557513, guid: fc4fa7c703ff4b149b236b18cb70e15b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.99996656
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265576210483557513, guid: fc4fa7c703ff4b149b236b18cb70e15b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.008179141
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

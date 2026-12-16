@@ -29,6 +29,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Tel_Objectif
     second: {fileID: 2100000, guid: d2659ef36b67a7041b43ce22e2bb137e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tel_Port
+    second: {fileID: 2100000, guid: 38df440f4ff41c247a0707e964329eeb, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
