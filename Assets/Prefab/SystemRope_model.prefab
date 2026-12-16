@@ -309,6 +309,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9d07be94faa5c44a984de539acf9fd5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GogoGaga.OptimizedRopesAndCables.RopeDistanceLimiter
+  mode: 0
+  maxLength: 2
+  slack: 0.1
   rope: {fileID: 1615849635372833945}
   startGrab: {fileID: 6821598524236110709}
   endGrab: {fileID: 7703671330511232215}
