@@ -1,19 +1,20 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 namespace VulgElec.Phase1
 {
     /// <summary>
-    /// Petit panneau d'informations sur une source de production (puissance, pilotable, depend de, CO2).
+    /// Carte d'une source de production (titre, icone, notes puissance / pilotable / CO2 : voir CarteSourceStyle).
     /// Il apparait quand le pointeur d'une manette (ou une main) survole la source, ou quand on tient la source
     /// et qu'on la regarde directement. Un seul panneau, place au-dessus de la source et tourne vers le joueur.
-    /// Le texte vient de SourceFiche (chiffres des reglages d'equilibrage).
+    /// Contenu et style : asset CarteSourceStyle ; mise en page : prefab de la carte (CarteSourceUI).
     /// </summary>
     public class SourceInfoPanel : MonoBehaviour
     {
         [SerializeField] Transform panneau;
-        [SerializeField] TMP_Text texte;
+        [SerializeField] CarteSourceUI carte;
+        [Tooltip("Contenu des cartes (titres, couleurs, icones, notes, police).")]
+        [SerializeField] CarteSourceStyle style;
         [Tooltip("Angle maximal (degres) entre le regard et la source tenue pour afficher ses informations.")]
         [SerializeField, Range(5f, 60f)] float angleRegard = 22f;
         [SerializeField, Min(0.1f)] float distanceRegardMax = 1.2f;
@@ -29,7 +30,7 @@ namespace VulgElec.Phase1
         float derniereVue;
 
         public SourceToken SourceAffichee => affichee;
-        public string Texte => texte != null ? texte.text : "";
+        public CarteSourceUI Carte => carte;
 
         void Awake()
         {
@@ -80,7 +81,7 @@ namespace VulgElec.Phase1
             {
                 affichee = s;
                 panneau.gameObject.SetActive(s != null);
-                if (s != null && texte != null) texte.text = SourceFiche.Texte(s.Source, reglages);
+                if (s != null && carte != null) carte.Afficher(s.Source, style);
             }
             if (s == null) return;
 

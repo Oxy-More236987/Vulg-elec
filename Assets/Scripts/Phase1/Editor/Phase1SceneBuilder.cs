@@ -451,14 +451,16 @@ namespace VulgElec.Phase1.EditorTools
         static SourceInfoPanel CreerPanneauInfos(Transform parent)
         {
             var go = Vide("PH_InfoSource", parent, Vector3.zero);
-            var panneau = Vide("Panneau", go.transform, Vector3.zero).transform;
-            // Le panneau est oriente comme le regard (+Z vers l'avant) : le fond est juste derriere le texte.
-            var fond = Prim(PrimitiveType.Quad, "Fond", panneau, new Vector3(0f, 0.06f, 0.002f), new Vector3(0.36f, 0.135f, 1f), "PH_M_Panneau");
-            fond.transform.localRotation = Quaternion.identity;
-            var texte = Texte("Texte", panneau, new Vector3(0f, 0.06f, 0f), "", 0.13f, new Vector2(0.34f, 0.125f), Color.white, TextAlignmentOptions.Left);
+            // Carte de source (prefab PH_CarteSource + asset Phase1_CartesSources : crees une fois, jamais ecrases).
+            // Le panneau est oriente comme le regard (+Z vers l'avant), pivot en bas : la carte se pose au-dessus de la source.
+            var prefabCarte = CarteSourceBuilder.ChargerOuCreerPrefab();
+            var carte = (GameObject)PrefabUtility.InstantiatePrefab(prefabCarte, go.transform);
+            carte.name = "Panneau";
+            var panneau = carte.transform;
             var info = go.AddComponent<SourceInfoPanel>();
             Set(info, "panneau", panneau);
-            Set(info, "texte", texte);
+            Set(info, "carte", carte.GetComponent<CarteSourceUI>());
+            Set(info, "style", CarteSourceBuilder.ChargerOuCreerStyle());
             panneau.gameObject.SetActive(false);
             return info;
         }

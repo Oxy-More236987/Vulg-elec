@@ -152,8 +152,9 @@ namespace VulgElec.Phase1.EditorTools
                     foreach (SourceToken src in dir.Sources)
                     {
                         dir.InfosSources.Montrer(src);
-                        Verifier(dir.InfosSources.Texte.Contains("Puissance") && dir.InfosSources.Texte.Contains("Pilotable"),
-                            $"fiche de {src.Source} : {dir.InfosSources.Texte.Split('\n')[1].Replace("<color=#9FD3FF>", "").Replace("</color>", "")}");
+                        string titreCarte = dir.InfosSources.Carte != null ? dir.InfosSources.Carte.TitreAffiche : "";
+                        Verifier(dir.InfosSources.SourceAffichee == src && !string.IsNullOrEmpty(titreCarte),
+                            $"carte de {src.Source} : « {titreCarte} »");
                     }
                     dir.InfosSources.Montrer(null);
                 }
