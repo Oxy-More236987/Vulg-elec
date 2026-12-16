@@ -3,23 +3,14 @@ using UnityEngine;
 
 /// <summary>
 /// A mettre sur la corde (objet qui porte Rope + RopeMesh).
-/// Applique l'épaisseur et la couleur du type choisi dans le CableSelector,
-/// en direct : changer de type fait grossir ou maigrir le câble qui pend.
+/// Applique l'épaisseur du type choisi dans le CableSelector, en direct :
+/// changer de type fait grossir ou maigrir le câble qui pend.
+/// Pas de couleur : les câbles se distinguent uniquement par leur épaisseur.
 /// </summary>
 public class CableAppearance : MonoBehaviour
 {
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-
     [SerializeField] private CableSelector selector;
     [SerializeField] private RopeMesh ropeMesh;
-    [SerializeField] private Renderer ropeRenderer;
-
-    private MaterialPropertyBlock block;
-
-    private void Awake()
-    {
-        block = new MaterialPropertyBlock();
-    }
 
     private void OnEnable()
     {
@@ -41,17 +32,7 @@ public class CableAppearance : MonoBehaviour
 
     private void Apply(CableType type)
     {
-        if (type == null)
-            return;
-
-        if (ropeMesh != null)
+        if (type != null && ropeMesh != null)
             ropeMesh.ropeWidth = type.radius;
-
-        if (ropeRenderer != null)
-        {
-            ropeRenderer.GetPropertyBlock(block);
-            block.SetColor(BaseColorId, type.color);
-            ropeRenderer.SetPropertyBlock(block);
-        }
     }
 }

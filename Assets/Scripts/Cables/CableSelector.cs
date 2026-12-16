@@ -9,6 +9,7 @@ using UnityEngine;
 /// </summary>
 public class CableSelector : MonoBehaviour
 {
+    [Tooltip("Vide = aucun câble choisi au départ (l'élève doit choisir)")]
     [SerializeField] private CableType defaultType;
     [SerializeField] private TMP_Text selectionLabel;
 

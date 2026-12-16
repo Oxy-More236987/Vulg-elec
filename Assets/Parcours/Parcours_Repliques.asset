@@ -1,0 +1,645 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 944c0709f6f04064da32cb8c27efbe0a, type: 3}
+  m_Name: Parcours_Repliques
+  m_EditorClassIdentifier: Assembly-CSharp::ParcoursRepliques
+  lignes:
+  - id: intro_0
+    replique:
+      texte: "Pr\xEAt \xE0 relever un d\xE9fi ?"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: intro_1
+    replique:
+      texte: "Aujourd'hui, tu vas d\xE9couvrir le chemin que parcourt l'\xE9lectricit\xE9,
+        de la centrale jusqu'\xE0 ta maison !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: intro_2
+    replique:
+      texte: "Pour y arriver, tu devras choisir les bons c\xE2bles, observer les
+        \xE9quipements et d\xE9couvrir les professionnels qui construisent et font
+        fonctionner le r\xE9seau \xE9lectrique."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: intro_3
+    replique:
+      texte: "Ouvre bien les yeux : certains \xE9quipements te donneront des informations
+        lorsque tu les observeras."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: intro_4
+    replique:
+      texte: "\xC0 toi de jouer !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_intro_0
+    replique:
+      texte: "Ta premi\xE8re mission consiste \xE0 raccorder ce transformateur aux
+        lignes haute tension."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_intro_1
+    replique:
+      texte: "Pour cela, tu dois choisir le c\xE2ble adapt\xE9 parmi les trois propositions
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_securite_0
+    replique:
+      texte: "Attention, la ligne a \xE9t\xE9 mise hors tension avant ton intervention."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_securite_1
+    replique:
+      texte: "On ne travaille jamais sur une ligne \xE9lectrique sous tension sans
+        formation et habilitation adapt\xE9es."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_reussite1_0
+    replique:
+      texte: "Impressionnant ! Tu as trouv\xE9 le bon c\xE2ble d\xE8s le premier
+        essai !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_reussite1_1
+    replique:
+      texte: "Tu as compris qu'une grande quantit\xE9 d'\xE9lectricit\xE9 n\xE9cessite
+        une section suffisamment importante pour limiter l'\xE9chauffement du c\xE2ble.
+        Bravo !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_reussite2_0
+    replique:
+      texte: "Bravo ! Tu as pers\xE9v\xE9r\xE9 et fini par trouver le bon c\xE2ble
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_reussite2_1
+    replique:
+      texte: "Tes essais t'ont permis de comprendre pourquoi une section trop petite
+        n'est pas adapt\xE9e \xE0 ce raccordement. Tu as appris de tes erreurs !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_erreur_HTA_0
+    replique:
+      texte: "Tu y es presque ! Ce c\xE2ble est un peu trop fin pour transporter
+        toute l'\xE9lectricit\xE9 n\xE9cessaire sur cette partie du r\xE9seau. Il
+        risque de trop chauffer."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_erreur_HTA_1
+    replique:
+      texte: "Continue tes essais, tu vas trouver le bon c\xE2ble !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_erreur_BT_0
+    replique:
+      texte: "Bien essay\xE9 ! Ce c\xE2ble est encore trop fin pour ce raccordement."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_erreur_BT_1
+    replique:
+      texte: "Pour transporter une grande quantit\xE9 d'\xE9lectricit\xE9, il faut
+        une section suffisamment importante afin d'\xE9viter un \xE9chauffement excessif."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_erreur_BT_2
+    replique:
+      texte: "Ne te d\xE9courage pas, essaie le c\xE2ble plus \xE9pais !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_explication_0
+    replique:
+      texte: "Tu vois, un c\xE2ble trop fin risque de chauffer et d'entra\xEEner
+        des pertes d'\xE9nergie."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_explication_1
+    replique:
+      texte: "Mais choisir un c\xE2ble trop gros augmente inutilement le co\xFBt
+        de l'installation."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_explication_2
+    replique:
+      texte: Il faut donc trouver la bonne section pour chaque raccordement !
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_conclusion_0
+    replique:
+      texte: "Excellent ! Tu viens de raccorder le transformateur \xE9l\xE9vateur
+        aux lignes haute tension."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_conclusion_1
+    replique:
+      texte: "Gr\xE2ce \xE0 cette \xE9tape, l'\xE9lectricit\xE9 peut \xEAtre transport\xE9e
+        sur de longues distances avec moins de pertes d'\xE9nergie."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_conclusion_2
+    replique:
+      texte: "Une premi\xE8re partie du r\xE9seau est construite !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_conclusion_3
+    replique:
+      texte: 'Ferme les yeux : direction la suite de ton parcours !'
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_intro_0
+    replique:
+      texte: "Le courant continue son chemin dans le r\xE9seau \xE9lectrique !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_intro_1
+    replique:
+      texte: "Ta nouvelle mission consiste \xE0 raccorder le transformateur abaisseur
+        aux lignes moyenne tension."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_intro_2
+    replique:
+      texte: "Choisis le c\xE2ble adapt\xE9 pour effectuer ce raccordement !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_securite_0
+    replique:
+      texte: "Comme pr\xE9c\xE9demment, la ligne a \xE9t\xE9 mise hors tension avant
+        ton intervention."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_securite_1
+    replique:
+      texte: "Tu peux maintenant r\xE9aliser le raccordement dans les conditions
+        de s\xE9curit\xE9 pr\xE9vues."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_reussite1_0
+    replique:
+      texte: Excellent ! Tu as directement choisi la bonne section !
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_reussite1_1
+    replique:
+      texte: "Tu as compris qu'il ne faut pas syst\xE9matiquement prendre le plus
+        gros c\xE2ble, mais choisir celui qui correspond aux besoins du raccordement.
+        Tu progresses !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_reussite2_0
+    replique:
+      texte: "F\xE9licitations ! Tu as su corriger ton choix et trouver la bonne
+        section !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_reussite2_1
+    replique:
+      texte: "Tu as compris qu'un c\xE2ble trop gros peut entra\xEEner des d\xE9penses
+        inutiles, tandis qu'un c\xE2ble trop fin risque de chauffer. Tu progresses
+        \xE0 chaque raccordement !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_erreur_BT_0
+    replique:
+      texte: "Bien tent\xE9 ! Ce c\xE2ble est trop fin pour transporter le courant
+        n\xE9cessaire \xE0 ce raccordement. Il risque de trop chauffer."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_erreur_BT_1
+    replique:
+      texte: Il te faut une section un peu plus importante. Continue, tu es sur la
+        bonne voie !
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_erreur_THT_0
+    replique:
+      texte: "Bon essai ! Ce c\xE2ble pourrait transporter le courant, mais sa section
+        est plus importante que n\xE9cessaire."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_erreur_THT_1
+    replique:
+      texte: "Cela entra\xEEnerait un co\xFBt suppl\xE9mentaire sans r\xE9el avantage.
+        Essaie de trouver un c\xE2ble un peu plus petit !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_explication_0
+    replique:
+      texte: "Le choix d'un c\xE2ble d\xE9pend notamment de la quantit\xE9 de courant
+        \xE0 transporter et des conditions d'installation."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_explication_1
+    replique:
+      texte: "Il faut trouver le bon \xE9quilibre : un c\xE2ble suffisamment gros
+        pour fonctionner correctement, mais pas surdimensionn\xE9 inutilement !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_conclusion_0
+    replique:
+      texte: "Bravo ! Une nouvelle partie du r\xE9seau est maintenant raccord\xE9e
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_conclusion_1
+    replique:
+      texte: "L'\xE9lectricit\xE9 peut d\xE9sormais poursuivre son chemin sur les
+        lignes basse tension pour se rapprocher des habitations."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_conclusion_2
+    replique:
+      texte: "Mais le parcours n'est pas termin\xE9 !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_conclusion_3
+    replique:
+      texte: "Pr\xEAt pour la derni\xE8re \xE9tape ? Ferme les yeux, on y va !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_intro_0
+    replique:
+      texte: "Le r\xE9seau \xE9lectrique arrive maintenant pr\xE8s de ta maison !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_intro_1
+    replique:
+      texte: "Il ne reste plus qu'\xE0 r\xE9aliser le dernier raccordement entre
+        le r\xE9seau et ton habitation."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_intro_2
+    replique:
+      texte: "Choisis le bon c\xE2ble parmi les trois propositions pour alimenter
+        ta maison !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_securite_0
+    replique:
+      texte: "Attention, le raccordement a \xE9t\xE9 pr\xE9par\xE9 et mis hors tension
+        avant ton intervention."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_securite_1
+    replique:
+      texte: "On ne r\xE9alise jamais ce type de travaux sans les comp\xE9tences,
+        les habilitations et les conditions de s\xE9curit\xE9 n\xE9cessaires."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_reussite1_0
+    replique:
+      texte: "Incroyable ! Tu as trouv\xE9 le bon c\xE2ble d\xE8s le premier essai
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_reussite1_1
+    replique:
+      texte: "Tu as compris que le branchement d'une seule maison ne n\xE9cessite
+        pas un c\xE2ble aussi gros que les grandes lignes du r\xE9seau."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_reussite1_2
+    replique:
+      texte: "Tu as parfaitement adapt\xE9 ton choix aux besoins de l'habitation.
+        Bravo !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_reussite2_0
+    replique:
+      texte: "F\xE9licitations ! Tu es all\xE9 jusqu'au bout et tu as trouv\xE9 le
+        bon c\xE2ble !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_reussite2_1
+    replique:
+      texte: "Tu as compris que tous les raccordements n'ont pas les m\xEAmes besoins
+        et qu'il ne sert \xE0 rien de choisir une section trop importante."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_reussite2_2
+    replique:
+      texte: "Gr\xE2ce \xE0 ta pers\xE9v\xE9rance, ta maison est maintenant raccord\xE9e
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_erreur_HTA_0
+    replique:
+      texte: "Bien essay\xE9 ! Ce c\xE2ble pourrait alimenter ta maison, mais sa
+        section est plus importante que n\xE9cessaire."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_erreur_HTA_1
+    replique:
+      texte: "Il vaut mieux choisir un c\xE2ble plus petit pour \xE9viter des d\xE9penses
+        inutiles. Essaie encore, tu vas trouver !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_erreur_THT_0
+    replique:
+      texte: "Tu as choisi un c\xE2ble tr\xE8s r\xE9sistant !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_erreur_THT_1
+    replique:
+      texte: "Mais pour alimenter une seule maison, il n'est pas n\xE9cessaire d'utiliser
+        une section aussi importante. Un c\xE2ble plus petit sera mieux adapt\xE9
+        et co\xFBtera moins cher."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_erreur_THT_2
+    replique:
+      texte: "Continue tes essais, tu es tout pr\xE8s du but !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_explication_0
+    replique:
+      texte: "Tu l'as compris : tous les raccordements n'ont pas besoin de c\xE2bles
+        de la m\xEAme taille !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_explication_1
+    replique:
+      texte: "La section d\xE9pend notamment de la quantit\xE9 de courant \xE0 transporter,
+        de la longueur du c\xE2ble et des conditions d'installation."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_explication_2
+    replique:
+      texte: "Pour alimenter une seule maison, un c\xE2ble de section plus faible
+        peut suffire. Il faut toujours choisir un c\xE2ble adapt\xE9 aux besoins
+        de l'installation !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_0
+    replique:
+      texte: "\xC7a y est ! Tu as r\xE9ussi \xE0 raccorder les trois parties manquantes
+        du r\xE9seau \xE9lectrique !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_1
+    replique:
+      texte: "De la centrale jusqu'\xE0 ta maison, tu as d\xE9couvert comment l'\xE9lectricit\xE9
+        est transport\xE9e, transform\xE9e et distribu\xE9e."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_2
+    replique:
+      texte: "Tu as \xE9galement rencontr\xE9 15 professionnels qui contribuent chaque
+        jour \xE0 construire, entretenir et faire fonctionner le r\xE9seau \xE9lectrique."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_3
+    replique:
+      texte: "Tu l'as compris : derri\xE8re un simple geste comme allumer une lumi\xE8re,
+        il y a tout un r\xE9seau et de nombreux m\xE9tiers qui travaillent ensemble
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_4
+    replique:
+      texte: "Le savais-tu ? L'\xE9lectricit\xE9 se stocke difficilement \xE0 grande
+        \xE9chelle."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_5
+    replique:
+      texte: "Il faut donc veiller en permanence \xE0 ce que la quantit\xE9 produite
+        corresponde \xE0 celle qui est consomm\xE9e."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_6
+    replique:
+      texte: "De nombreux professionnels surveillent le r\xE9seau pour maintenir
+        cet \xE9quilibre !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_7
+    replique:
+      texte: Bravo pour ta mission !
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_8
+    replique:
+      texte: "Tu peux maintenant rentrer chez toi gr\xE2ce au t\xE9l\xE9porteur\u2026
+        et v\xE9rifier si ton t\xE9l\xE9phone charge enfin !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_14
+    replique:
+      texte: "Qui imagine et con\xE7oit toutes ces installations \xE9lectriques ?
+        C'est notamment le r\xF4le de l'ing\xE9nieur en g\xE9nie \xE9lectrique !
+        Il con\xE7oit les syst\xE8mes et les \xE9quipements qui permettent de produire,
+        transporter et distribuer l'\xE9lectricit\xE9 jusqu'\xE0 ta maison."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_2
+    replique:
+      texte: "Avant de commencer les travaux, il faut savoir o\xF9 installer les
+        lignes et comment les raccorder ! C'est le r\xF4le du technicien bureau d'\xE9tudes.
+        Il pr\xE9pare les plans et d\xE9finit les solutions techniques n\xE9cessaires
+        \xE0 la construction du r\xE9seau."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_3
+    replique:
+      texte: "Construire un r\xE9seau \xE9lectrique repr\xE9sente un investissement
+        important ! Le technicien \xE9tudes de prix estime le co\xFBt des travaux,
+        \xE9value les quantit\xE9s de mat\xE9riel n\xE9cessaires et pr\xE9pare le
+        budget du chantier."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_13
+    replique:
+      texte: "Les \xE9quipements du r\xE9seau n\xE9cessitent aussi des pi\xE8ces
+        m\xE9caniques tr\xE8s pr\xE9cises ! L'op\xE9rateur r\xE9gleur usineur fabrique
+        et ajuste ces pi\xE8ces \xE0 l'aide de machines-outils pour qu'elles correspondent
+        parfaitement aux besoins des installations."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_1
+    replique:
+      texte: "Voici le m\xE9tier de monteur de r\xE9seaux \xE9lectriques ! Son travail
+        consiste \xE0 installer les lignes, poser les c\xE2bles et r\xE9aliser les
+        raccordements pour acheminer l'\xE9lectricit\xE9 jusqu'aux habitations."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_15
+    replique:
+      texte: "Construire tout ce r\xE9seau demande beaucoup d'organisation ! Le chef
+        de projet coordonne les diff\xE9rents intervenants, suit l'avancement du
+        projet et veille \xE0 ce que l'ensemble des travaux respecte les objectifs,
+        les d\xE9lais et le budget pr\xE9vus."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_8
+    replique:
+      texte: "Avant de construire cette partie du r\xE9seau, il faut pr\xE9parer
+        et suivre le projet ! Le charg\xE9 de projets \xE9lectriques coordonne les
+        diff\xE9rentes \xE9tapes et veille \xE0 ce que les installations soient r\xE9alis\xE9es
+        conform\xE9ment aux besoins et aux contraintes techniques."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_7
+    replique:
+      texte: "Le conducteur de travaux supervise l'ensemble des travaux. Il organise
+        les moyens humains et mat\xE9riels, suit l'avancement du chantier et veille
+        au respect des d\xE9lais et du budget."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_10
+    replique:
+      texte: "Pour r\xE9aliser tous ces travaux, il faut aussi assurer leur suivi
+        technique et administratif ! C'est le r\xF4le du technicien d'affaires. Il
+        pr\xE9pare les dossiers, suit les affaires et accompagne les \xE9quipes tout
+        au long des chantiers."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_6
+    replique:
+      texte: "Sur un chantier, chacun a un r\xF4le \xE0 jouer ! Le chef de chantier
+        organise le travail des \xE9quipes, r\xE9partit les t\xE2ches et veille \xE0
+        ce que chacun r\xE9alise correctement sa mission."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_11
+    replique:
+      texte: "Chaque raccordement doit r\xE9pondre aux besoins du client ! C'est
+        le r\xF4le du charg\xE9 d'affaires. Il accompagne les clients, \xE9tudie
+        leurs demandes et veille \xE0 ce que les travaux correspondent \xE0 leurs
+        besoins."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_12
+    replique:
+      texte: "L'ing\xE9nieur technico-commercial propose des solutions adapt\xE9es
+        aux clients. Il tient compte de leurs besoins et des contraintes techniques
+        de l'installation."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_9
+    replique:
+      texte: "Maintenant que le r\xE9seau est construit, il faut surveiller son fonctionnement
+        ! C'est le travail du technicien d'exploitation r\xE9seaux. Il contr\xF4le
+        les installations, surveille le r\xE9seau et intervient en cas de probl\xE8me
+        pour maintenir l'alimentation \xE9lectrique."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_4
+    replique:
+      texte: "Une fois les installations en service, il faut veiller \xE0 leur bon
+        fonctionnement ! C'est le r\xF4le du technicien de maintenance \xE9lectrique
+        et industrielle. Il contr\xF4le les \xE9quipements, r\xE9alise leur entretien
+        et intervient en cas de panne."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_5
+    replique:
+      texte: "Comment savoir si les \xE9quipements fonctionnent correctement ? Le
+        technicien en m\xE9trologie r\xE9alise des mesures pr\xE9cises pour contr\xF4ler
+        les installations et v\xE9rifier leurs performances."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: consigne_choisir
+    replique:
+      texte: "Choisis d'abord un c\xE2ble sur le panneau, puis branche-le !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
