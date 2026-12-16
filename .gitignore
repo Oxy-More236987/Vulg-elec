@@ -107,3 +107,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Script Node de la voix d'Alex : dependances et cle d'API locales, jamais commitees
+/Tools/VoixAlex/node_modules/
+/Tools/VoixAlex/.env*
+/Tools/VoixAlex/essai.mp3

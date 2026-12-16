@@ -1,0 +1,369 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d71501dcd5f249c47b826c175cdc2ba7, type: 3}
+  m_Name: Phase1_Repliques
+  m_EditorClassIdentifier: VulgElec.Phase1.Core::VulgElec.Phase1.Phase1Dialogue
+  accueil:
+  - texte: "Voici notre ville. Elle a besoin d'\xE9lectricit\xE9, le jour comme la
+      nuit."
+    voix: {fileID: 8300000, guid: ee567ec92128377449664bcb6774c588, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: Ces quatre sources peuvent l'alimenter. Testons-les une par une.
+    voix: {fileID: 8300000, guid: a7c2714a2bf4ba343a56f5a64611a62c, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: "\xC0 chaque essai, tu ajoutes une source aux pr\xE9c\xE9dentes."
+    voix: {fileID: 8300000, guid: be8d9470ba82a034faaf7e5720631d33, type: 3}
+    duree: 0
+    textePrononce: 
+  consignePoserPremiere:
+    texte: Prends une source et pose-la sur un socle.
+    voix: {fileID: 8300000, guid: bd3e37f998e0cd14480976a9d4cdbe3b, type: 3}
+    duree: 0
+    textePrononce: 
+  consigneTourner:
+    texte: "Elle est branch\xE9e ! Appuie sur le bouton rouge pour tester."
+    voix: {fileID: 8300000, guid: 60d3314d72c52c64f9985e852eb47da5, type: 3}
+    duree: 0
+    textePrononce: 
+  consigneTournerSuivant:
+    texte: "Nouveau mix branch\xE9 ! Appuie sur le bouton pour le tester."
+    voix: {fileID: 8300000, guid: 807bc9829b360a34e8ba36f95ce80231, type: 3}
+    duree: 0
+    textePrononce: 
+  consigneNouvelleSource:
+    texte: On recommence. Ajoute une nouvelle source sur un socle libre.
+    voix: {fileID: 8300000, guid: 57789179ed54bf643822dc3a835ee901, type: 3}
+    duree: 0
+    textePrononce: 
+  constatCoupure:
+    texte: Coupure ! La ville consomme plus que ce que tes sources produisent.
+    voix: {fileID: 8300000, guid: e2a9530e24360ec47b330cd4c7bd6903, type: 3}
+    duree: 0
+    textePrononce: 
+  leconEquilibre:
+    texte: "Production et consommation doivent \xEAtre \xE9gales \xE0 chaque instant,
+      sinon c'est la coupure."
+    voix: {fileID: 8300000, guid: 064dd40fb570f8c4daddf0137aa531ab, type: 3}
+    duree: 0
+    textePrononce: 
+  explications:
+  - nom: Lac vide
+    causesRequises: 64
+    evenement: Le lac du barrage est vide
+    replique:
+      texte: "Le lac s'est vid\xE9 : le barrage ne peut plus compl\xE9ter la production."
+      voix: {fileID: 8300000, guid: 704124e470fd7a040829c7f61c3e431e, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: "Midi, barrage \xE0 fond"
+    causesRequises: 33
+    evenement: "Demande trop forte d\xE8s midi"
+    replique:
+      texte: "M\xEAme avec le barrage \xE0 plein d\xE9bit, \xE7a ne suffit pas d\xE8s
+        midi."
+      voix: {fileID: 8300000, guid: 3cada81e5e4bce249951d59eda8e5227, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Midi, puissance max
+    causesRequises: 1
+    evenement: "Demande trop forte d\xE8s midi"
+    replique:
+      texte: "M\xEAme \xE0 pleine puissance, ce mix ne couvre pas la demande de midi."
+      voix: {fileID: 8300000, guid: 41af61bc68da00441a5a2624c19e4866, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: "Nuit, vent faible, barrage \xE0 fond"
+    causesRequises: 52
+    evenement: Nuit sans vent
+    replique:
+      texte: La nuit, sans soleil et presque sans vent, le barrage ne suffit plus.
+      voix: {fileID: 8300000, guid: f1f4026f92c9aa946832577036730435, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Nuit et vent faible
+    causesRequises: 20
+    evenement: Nuit sans vent
+    replique:
+      texte: "La nuit, pas de soleil, et le vent est presque tomb\xE9."
+      voix: {fileID: 8300000, guid: 06497316710c4a34d9a17ebad8ed8239, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: "Vent faible, barrage \xE0 fond"
+    causesRequises: 36
+    evenement: "Le vent est tomb\xE9"
+    replique:
+      texte: "Le vent est tomb\xE9, et le barrage d\xE9j\xE0 au maximum ne compense
+        pas."
+      voix: {fileID: 8300000, guid: 99cb9097ca88cd142be9e8d2cf77d3dc, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Soleil et vent faibles, demande en hausse
+    causesRequises: 14
+    evenement: Peu de soleil, peu de vent
+    replique:
+      texte: Le soleil baisse, le vent est faible, et la demande monte.
+      voix: {fileID: 8300000, guid: ee473c47d339e4c43bc4015263e0049d, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Soleil et vent faibles
+    causesRequises: 12
+    evenement: Peu de soleil, peu de vent
+    replique:
+      texte: 'Le soleil baisse et le vent est faible : la production ne suit plus.'
+      voix: {fileID: 8300000, guid: c09d4ca76c89b034fab143567620b46a, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: "Soleil en baisse, barrage \xE0 fond"
+    causesRequises: 40
+    evenement: Le soleil baisse
+    replique:
+      texte: "Le soleil baisse et le barrage est d\xE9j\xE0 au maximum de son d\xE9bit."
+      voix: {fileID: 8300000, guid: e4ffd20949f3a5f4ba5ec12a16ef312c, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Soleil en baisse, demande en hausse
+    causesRequises: 10
+    evenement: Le soleil baisse
+    replique:
+      texte: Le soleil baisse juste quand la ville consomme de plus en plus.
+      voix: {fileID: 8300000, guid: 2c7d6bf935a64064a874c8fe4759b214, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Soleil en baisse
+    causesRequises: 8
+    evenement: Le soleil baisse
+    replique:
+      texte: Le soleil baisse et ne produit plus assez pour la ville.
+      voix: {fileID: 8300000, guid: de4fc69306ec82243abb94a5172e1360, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Vent faible, demande en hausse
+    causesRequises: 6
+    evenement: Vent faible
+    replique:
+      texte: 'Le vent est faible et la demande monte : la production ne suit plus.'
+      voix: {fileID: 8300000, guid: 27bbc3bb92764c04ebeb74f3cdde3ffc, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Vent faible
+    causesRequises: 4
+    evenement: "Le vent est tomb\xE9"
+    replique:
+      texte: "Le vent est presque tomb\xE9 : les \xE9oliennes ne produisent plus
+        assez."
+      voix: {fileID: 8300000, guid: c63e703abfac3024d984cffcfc101ef3, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Nuit
+    causesRequises: 16
+    evenement: La nuit tombe
+    replique:
+      texte: La nuit, les panneaux solaires ne produisent plus rien.
+      voix: {fileID: 8300000, guid: df8aab8477d90474d90c7adb247129cc, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: "Barrage \xE0 fond"
+    causesRequises: 32
+    evenement: Barrage au maximum
+    replique:
+      texte: "Le barrage est \xE0 son d\xE9bit maximal et ne peut pas compenser plus."
+      voix: {fileID: 8300000, guid: 1a879e829203e88449652d370ac13c9a, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: Demande en hausse
+    causesRequises: 2
+    evenement: La demande augmente
+    replique:
+      texte: La demande monte plus vite que ce que ce mix peut produire.
+      voix: {fileID: 8300000, guid: 12b67ba36dc690b4fbe1a94c61c09c12, type: 3}
+      duree: 0
+      textePrononce: 
+  - nom: "G\xE9n\xE9rique"
+    causesRequises: 0
+    evenement: Production insuffisante
+    replique:
+      texte: "\xC0 ce moment-l\xE0, ce mix ne produisait pas assez pour la ville."
+      voix: {fileID: 8300000, guid: d9f209be84f175441ab3dc44c7cd1d12, type: 3}
+      duree: 0
+      textePrononce: 
+  essaiTenu:
+    texte: Bravo, la ville a tenu jusqu'au bout, sans aucune coupure !
+    voix: {fileID: 8300000, guid: 5d205a01b10ec46479c7975e8ee12ae0, type: 3}
+    duree: 0
+    textePrononce: 
+  reussiteAvecBarrage:
+    texte: "Le barrage a combl\xE9 chaque manque, et il reste de l'eau dans le lac."
+    voix: {fileID: 8300000, guid: f1b34cd8d670bf74e95a7f4722027224, type: 3}
+    duree: 0
+    textePrononce: 
+  reussiteSansBarrage:
+    texte: "Ce mix a suivi la demande de la ville \xE0 chaque instant."
+    voix: {fileID: 8300000, guid: c3ede169ec4b6e1468e4289797d26e67, type: 3}
+    duree: 0
+    textePrononce: 
+  sourcesRestantes:
+  - texte: 'Il reste une source : pose-la pour voir ce qu''elle change.'
+    voix: {fileID: 8300000, guid: 8de4734bdfac22a4aa9fb440f80ad6ec, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: 'Il reste deux sources : pose-les une par une pour voir ce qu''elles changent.'
+    voix: {fileID: 8300000, guid: 810843a2b720a314caab0c03cc1e85b7, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: 'Il reste trois sources : essaie-les aussi, une par une.'
+    voix: {fileID: 8300000, guid: acfaaf6e2af10ba438e23e1596d43765, type: 3}
+    duree: 0
+    textePrononce: 
+  conclusionTient:
+  - texte: "Avec les quatre sources, la ville a tenu : elles se compl\xE8tent."
+    voix: {fileID: 8300000, guid: c020cb463347bab469f70292d00e758f, type: 3}
+    duree: 0
+    textePrononce: 
+  conclusionCoupure:
+  - texte: "M\xEAme avec les quatre sources, il y a eu une coupure cette fois."
+    voix: {fileID: 8300000, guid: a348a33b4ed22f445a9535676debbabe, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: "Un mix vari\xE9 aide, mais il faut assez de puissance au bon moment."
+    voix: {fileID: 8300000, guid: b0208ee8f852f4340bb285eea15b0001, type: 3}
+    duree: 0
+    textePrononce: 
+  rolesDesSources:
+  - texte: "Le nucl\xE9aire produit en continu, le barrage comble les creux \xE0
+      la demande."
+    voix: {fileID: 8300000, guid: 720f6b27177f0a44389ed5288ced0991, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: "Le soleil et le vent produisent beaucoup, mais seulement quand la m\xE9t\xE9o
+      le permet."
+    voix: {fileID: 8300000, guid: 6f5a26ed95cde6945ae6ec31d75fc5f7, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: "M\xE9langer les sources, c'est plus s\xFBr que de compter sur une seule."
+    voix: {fileID: 8300000, guid: f835734bb54b63948bc07b4420a0edc3, type: 3}
+    duree: 0
+    textePrononce: 
+  epilogueIntro:
+    texte: "Dans la r\xE9alit\xE9, le r\xE9seau ne s'arr\xEAte pas aux limites de
+      la ville."
+    voix: {fileID: 8300000, guid: 10b5f8818dc38af4f928b09dbf408508, type: 3}
+    duree: 5
+    textePrononce: 
+  epilogueInterconnexion:
+    texte: "Les lignes d'interconnexion \xE9changent de l'\xE9lectricit\xE9 avec
+      les voisins, dans les deux sens."
+    voix: {fileID: 8300000, guid: 3bebc0cce0c166a418542887d91e0d92, type: 3}
+    duree: 5.5
+    textePrononce: 
+  epilogueToitsSolaires:
+    texte: "Des panneaux sur les toits peuvent aussi renvoyer leur surplus sur le
+      r\xE9seau."
+    voix: {fileID: 8300000, guid: 1abcc9e2f8fc6f145967ed7a16443016, type: 3}
+    duree: 5
+    textePrononce: 
+  epilogueGaz:
+    texte: "Une centrale au gaz d\xE9marre vite en appoint, mais elle \xE9met du
+      CO<sub>2</sub>."
+    voix: {fileID: 8300000, guid: cdcc7022d71e2be46baad50319239f40, type: 3}
+    duree: 5.5
+    textePrononce: 
+  epilogueSortie:
+    texte: "Prochaine \xE9tape : acheminer cette \xE9lectricit\xE9 jusqu'aux maisons
+      !"
+    voix: {fileID: 8300000, guid: dc3016c87a415434f9c6836ed906220b, type: 3}
+    duree: 4
+    textePrononce: 
+  aideSourceVerrouillee:
+    texte: "Une source \xE0 la fois ! Teste d'abord celle que tu viens de poser."
+    voix: {fileID: 8300000, guid: 7da19ee3cfab3a24ebabcb2501128e55, type: 3}
+    duree: 0
+    textePrononce: 
+  aideSourceFixee:
+    texte: "Cette source reste branch\xE9e : on garde les sources d\xE9j\xE0 pos\xE9es."
+    voix: {fileID: 8300000, guid: 4928c93dd72677b4caa715fa46fe3726, type: 3}
+    duree: 0
+    textePrononce: 
+  aideMoletteIndisponible:
+    texte: Attends la fin de l'explication avant d'appuyer sur le bouton.
+    voix: {fileID: 8300000, guid: a26288041fa45eb4e99094c39c0c2fff, type: 3}
+    duree: 0
+    textePrononce: 
+  guidePrendre:
+  - texte: "Approche ta main d'une source et serre la g\xE2chette lat\xE9rale."
+    voix: {fileID: 8300000, guid: c9d670410597c1047bdcd84426d46d88, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: "Les sources sont sur la table, \xE0 c\xF4t\xE9 de la maquette."
+    voix: {fileID: 8300000, guid: 2aacf2e466cd2304a9d84222a97f3028, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: 'Choisis n''importe quelle source : il n''y a pas de mauvais ordre.'
+    voix: {fileID: 8300000, guid: 56883f77438952c4fbefb19ac0122b34, type: 3}
+    duree: 0
+    textePrononce: 
+  guidePoser:
+  - texte: "Approche la source d'un socle lumineux, puis l\xE2che-la."
+    voix: {fileID: 8300000, guid: ae83eed1f0d5cbb4195813320a72f267, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: "L\xE2che la source tout pr\xE8s d'un socle : elle s'y fixe toute seule."
+    voix: {fileID: 8300000, guid: 19b694c7327c3c045a18ddbae3f1a9ab, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: Les socles libres brillent sur la maquette.
+    voix: {fileID: 8300000, guid: b68d87e53227dd244822aecc2c2dde80, type: 3}
+    duree: 0
+    textePrononce: 
+  guideTourner:
+  - texte: "Appuie sur le bouton rouge lumineux pour lancer la journ\xE9e."
+    voix: {fileID: 8300000, guid: 1f9473a6a812b1948bb029419b2475dc, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: 'Le bouton est juste devant toi : enfonce-le avec ton doigt.'
+    voix: {fileID: 8300000, guid: 20a8078ce28d17b448457149854ff30b, type: 3}
+    duree: 0
+    textePrononce: 
+  - texte: "Tu peux aussi le viser et appuyer sur la g\xE2chette."
+    voix: {fileID: 8300000, guid: 877bd9ec2f06a3b47b9c0409fa2546c9, type: 3}
+    duree: 0
+    textePrononce: 
+  cartes:
+  - source: 0
+    titre: "Centrale nucl\xE9aire"
+    texte: "Elle produit beaucoup et en continu, de jour comme de nuit, quelle que
+      soit la m\xE9t\xE9o.\nSa puissance ne peut pas grimper d'un coup pour suivre
+      un pic de demande."
+    texteStockage: 
+    illustration: {fileID: 0}
+  - source: 1
+    titre: Barrage hydraulique
+    texte: "L'eau du lac fait tourner des turbines.\nOn peut le d\xE9marrer tr\xE8s
+      vite pour combler un manque."
+    texteStockage: "Le lac est une r\xE9serve : une fois vid\xE9, il faut attendre
+      qu'il se remplisse."
+    illustration: {fileID: 0}
+  - source: 2
+    titre: Parc solaire
+    texte: 'Les panneaux produisent le jour seulement, surtout vers midi.
+
+      Sous
+      un ciel couvert, ils produisent beaucoup moins.'
+    texteStockage: 
+    illustration: {fileID: 0}
+  - source: 3
+    titre: "Parc \xE9olien"
+    texte: "Les \xE9oliennes produisent quand le vent souffle, de jour comme de nuit.\nSans
+      vent, plus de production."
+    texteStockage: 
+    illustration: {fileID: 0}
