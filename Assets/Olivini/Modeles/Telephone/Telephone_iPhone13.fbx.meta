@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Tel_Languette
+    second: {fileID: 2100000, guid: a0b85400ddf42b645ab2b5c867cd7670, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Tel_Logo
     second: {fileID: 2100000, guid: 3c591fe5b118a9c459bec6e49e850a74, type: 2}
   - first:

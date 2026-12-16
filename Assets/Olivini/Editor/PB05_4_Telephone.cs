@@ -11,9 +11,10 @@
 //   1 unite = 1 m, taille reelle 71,5 x 146,7 x 7,65 mm (10 mm avec le bloc photo), origine au centre du boitier.
 //   Pose a plat, ecran vers le haut. Un seul maillage (616 triangles), 6 materiaux :
 //   M_Tel_Coque (dos), M_Tel_Cadre (tranche + boutons), M_Tel_Ecran (ecran eteint), M_Tel_Objectif, M_Tel_Logo,
-//   M_Tel_Port (interieur du port de charge, creuse sur 5,5 mm au milieu de la tranche du bas).
-//   L'objet vide Ancre_Charge est a l'entree du port : son axe Z (forward) sort du port. C'est la que viendra
-//   s'emboiter la fiche du chargeur (XRSocketInteractor plus tard).
+//   M_Tel_Port (interieur du port de charge USB-C, 8,4 x 2,6 mm, creuse sur 5,5 mm au milieu de la tranche du bas),
+//   M_Tel_Languette (languette centrale du port USB-C, 6,6 x 0,7 mm).
+//   L'objet vide Ancre_Charge est a l'entree du port : son axe Z (forward) sort du port. Il porte le
+//   XRSocketInteractor "Socket_USBC" ou s'emboite l'embout USB-C du chargeur (PB05.5).
 //   Le logo est un plan colle au dos, texture T_Tel_Logo.png detouree (fond transparent, alpha clip).
 //
 // Placement : si la greybox de la chambre (PB05.3) est dans la scene, le telephone remplace le bloc "P_Telephone"
@@ -25,6 +26,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace Olivini.EditorTools
 {
@@ -38,6 +40,7 @@ namespace Olivini.EditorTools
         const string CheminPrefab = DossierPrefab + "/P_Telephone_iPhone13.prefab";
         const string NomInstance = "P_Telephone_iPhone13";
         const float Masse = 0.173f; // iPhone 13 : 173 g
+        public const string NomSocket = "Socket_USBC";
 
         const string NomGreyboxTel = "P_Telephone";
         const string NomMaquetteRacine = "Maquette_Root";
@@ -54,6 +57,7 @@ namespace Olivini.EditorTools
             { "M_Tel_Objectif", new Reglage(0.010f, 0.010f, 0.012f, 0.95f, 0f) },
             { "M_Tel_Logo",     new Reglage(1f, 1f, 1f, 0.6f, 0f) },
             { "M_Tel_Port",     new Reglage(0.003f, 0.003f, 0.003f, 0.1f, 0f) },  // fond du port de charge, noir mat
+            { "M_Tel_Languette", new Reglage(0.020f, 0.020f, 0.022f, 0.5f, 0f) }, // languette centrale du port USB-C
         };
 
         // ------------------------------------------------------------------ prefab
@@ -161,6 +165,22 @@ namespace Olivini.EditorTools
                 grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
                 grab.throwOnDetach = true;
                 grab.useDynamicAttach = true;
+                grab.colliders.Add(col); // seulement le boitier : pas le trigger du port de charge
+
+                // Port USB-C : socket ou s'emboite l'embout du chargeur (PB05.5). Le filtre (SocketObjectFilter,
+                // meme systeme que la scene Test Wire With Decor) est relie a l'embout au placement du chargeur.
+                if (ancre != null)
+                {
+                    GameObject port = new GameObject(NomSocket);
+                    port.transform.SetParent(ancre, false);
+                    SphereCollider zone = port.AddComponent<SphereCollider>();
+                    zone.isTrigger = true;
+                    zone.radius = 0.02f;
+                    XRSocketInteractor socket = port.AddComponent<XRSocketInteractor>();
+                    socket.hoverSocketSnapping = true;
+                    socket.socketSnappingRadius = 0.05f;
+                    port.AddComponent<SocketObjectFilter>();
+                }
 
                 PrefabUtility.SaveAsPrefabAsset(inst, CheminPrefab, out bool ok);
                 if (!ok)
