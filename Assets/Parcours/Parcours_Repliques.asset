@@ -16,40 +16,40 @@ MonoBehaviour:
   - id: intro_0
     replique:
       texte: "Pr\xEAt \xE0 relever un d\xE9fi ?"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: b7d5ad83df4e473489ae580fac05c767, type: 3}
       duree: 0
       textePrononce: 
   - id: intro_1
     replique:
       texte: "Aujourd'hui, tu vas d\xE9couvrir le chemin que parcourt l'\xE9lectricit\xE9,
         de la centrale jusqu'\xE0 ta maison !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c32495a30d2bcc44bb29c3ba68f510f0, type: 3}
       duree: 0
       textePrononce: 
   - id: intro_2
     replique:
       texte: "Au fil de ton parcours, reste attentif : certains \xE9quipements ont
         des choses \xE0 te faire d\xE9couvrir !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: eac7325e37bb6b848b49ec1f7d6c08ee, type: 3}
       duree: 0
       textePrononce: 
   - id: consigne_pnj
     replique:
       texte: "T\xE9l\xE9porte-toi devant chacun d'eux pour l'\xE9couter !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 59b9975375b47744fb550ec8e6d5715c, type: 3}
       duree: 0
       textePrononce: 
   - id: consigne_choisir
     replique:
       texte: "Choisis d'abord une bobine sur le stand, puis branche le c\xE2ble !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 651cbe844a18df145a685b5a5d4bf267, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_accueil
     replique:
       texte: "Partons \xE0 la rencontre des 3 premiers professionnels du r\xE9seau
         \xE9lectrique pour commencer."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 6893e55ebedc5784bae85bb96865a850, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_14
@@ -57,7 +57,7 @@ MonoBehaviour:
       texte: "Pour transporter l'\xE9lectricit\xE9 jusqu'\xE0 ta maison, il faut
         concevoir les bonnes installations ! C'est le r\xF4le de l'ing\xE9nieur en
         g\xE9nie \xE9lectrique."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 3f945f917b6351846b576e30a94efe57, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_2
@@ -65,7 +65,7 @@ MonoBehaviour:
       texte: "Avant de raccorder ces lignes, il faut pr\xE9parer les plans et choisir
         les solutions techniques adapt\xE9es ! C'est le travail du technicien bureau
         d'\xE9tudes."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 3515558db02ab5741b0da0095b8a7e96, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_3
@@ -73,47 +73,47 @@ MonoBehaviour:
       texte: "Pour construire ces lignes, il faut pr\xE9voir le co\xFBt des travaux
         et le mat\xE9riel n\xE9cessaire ! C'est le r\xF4le du technicien \xE9tudes
         de prix."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 0839b9b70160230458351e0797b61733, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_approche
     replique:
       texte: "Maintenant, avance vers le transformateur \xE9l\xE9vateur pour commencer
         ta premi\xE8re mission."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c63ce98c5c82c744ab8fc0f366b21640, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_intro_0
     replique:
       texte: "Elle consiste \xE0 raccorder ce transformateur aux lignes haute tension."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ca172d016809a8540bafe55e423649fc, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_intro_1
     replique:
       texte: "Pour cela, tu dois choisir le c\xE2ble adapt\xE9 parmi les trois propositions
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: dc231dff5d067a649800cd102a21760d, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_securite_0
     replique:
       texte: "Attention, la ligne a \xE9t\xE9 mise hors tension avant ton intervention."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ebfbfb7e58f2612408b51bd5d5320387, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_securite_1
     replique:
       texte: "On ne travaille jamais sur une ligne \xE9lectrique sous tension sans
         formation et habilitation adapt\xE9es."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 4899db7367838194799a298d2ea8d91a, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_reussite1_0
     replique:
       texte: "Impressionnant ! Tu as trouv\xE9 le bon c\xE2ble d\xE8s le premier
         essai !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: bf5fadf54de7cbf4d8c1f0c24ae9b71f, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_reussite1_1
@@ -121,21 +121,21 @@ MonoBehaviour:
       texte: "Tu as compris qu'une grande quantit\xE9 d'\xE9lectricit\xE9 n\xE9cessite
         une section suffisamment importante pour limiter l'\xE9chauffement du c\xE2ble.
         Bravo !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 0a9dc95951aea574183c5becdb068520, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_reussite2_0
     replique:
       texte: "Bravo ! Tu as pers\xE9v\xE9r\xE9 et fini par trouver le bon c\xE2ble
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: e825fef4043c41a4b89a78e8ac778be3, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_reussite2_1
     replique:
       texte: "Tes essais t'ont permis de comprendre pourquoi une section trop petite
         n'est pas adapt\xE9e \xE0 ce raccordement. Tu as appris de tes erreurs !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: edd35b5dd3fdf754bb95c42c9fef56f5, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_erreur_HTA_0
@@ -143,78 +143,78 @@ MonoBehaviour:
       texte: "Tu y es presque ! Ce c\xE2ble est un peu trop fin pour transporter
         toute l'\xE9lectricit\xE9 n\xE9cessaire sur cette partie du r\xE9seau. Il
         risque de trop chauffer."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 42d5d01235010e44990f605567bf0bfe, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_erreur_HTA_1
     replique:
       texte: "Continue tes essais, tu vas trouver le bon c\xE2ble !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 3612c4e1b4d5c3d458aadc914741f86c, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_erreur_BT_0
     replique:
       texte: "Bien essay\xE9 ! Ce c\xE2ble est encore trop fin pour ce raccordement."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 3584bf2843aaf0c4ba1263c3c6a29b03, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_erreur_BT_1
     replique:
       texte: "Pour transporter une grande quantit\xE9 d'\xE9lectricit\xE9, il faut
         une section suffisamment importante afin d'\xE9viter un \xE9chauffement excessif."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 4130118a909a3d546a61c57cb8a7ca67, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_erreur_BT_2
     replique:
       texte: "Ne te d\xE9courage pas, essaie le c\xE2ble plus \xE9pais !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 2a5465a2117a2c74f8418e7a5457f72c, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_explication_0
     replique:
       texte: "Tu vois, un c\xE2ble trop fin risque de chauffer et d'entra\xEEner
         des pertes d'\xE9nergie."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c2320375d88865b40b6d26fe16f9d990, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_explication_1
     replique:
       texte: "Mais choisir un c\xE2ble trop gros augmente inutilement le co\xFBt
         de l'installation."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: aeadcb5bfff37c34196ae53dd5fa80bc, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_explication_2
     replique:
       texte: Il faut donc trouver la bonne section pour chaque raccordement !
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c12d90443f392614fa1abe0abd17460d, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_validation_0
     replique:
       texte: "Excellent ! Tu viens de raccorder le transformateur \xE9l\xE9vateur
         aux lignes haute tension."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 0ef9b8e504a11c9439f28c4ab1013911, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_validation_1
     replique:
       texte: "Gr\xE2ce \xE0 cette \xE9tape, l'\xE9lectricit\xE9 peut \xEAtre transport\xE9e
         sur de longues distances avec moins de pertes d'\xE9nergie."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ba7379de8e23ab74e8c205ac46d09f88, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_validation_2
     replique:
       texte: "Une premi\xE8re partie du r\xE9seau est construite !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 4fe58ce540c1aa041b00bf1a237a734d, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_validation_3
     replique:
       texte: "Tu as d\xE9bloqu\xE9 2 nouveaux m\xE9tiers. Va les voir !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 5d1ecf91c6cda2b4d89db7f3429443ef, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_13
@@ -222,7 +222,7 @@ MonoBehaviour:
       texte: "Pour fabriquer les \xE9quipements du r\xE9seau, il faut des pi\xE8ces
         m\xE9caniques pr\xE9cises ! C'est le travail de l'op\xE9rateur r\xE9gleur
         usineur."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 79e98cecb9e1a8c4eb98f2556ddab12d, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_1
@@ -230,32 +230,32 @@ MonoBehaviour:
       texte: "Pour raccorder ce transformateur aux lignes haute tension, il faut
         installer les c\xE2bles et r\xE9aliser les branchements ! C'est le m\xE9tier
         du monteur de r\xE9seaux \xE9lectriques."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 6cdcbe048dc1ce247a56aa764f8771dd, type: 3}
       duree: 0
       textePrononce: 
   - id: p1_conclusion
     replique:
       texte: Direction la suite de ton parcours !
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 9e507acc0b9b75343ba2ae8638babfac, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_accueil_0
     replique:
       texte: "Le courant continue son chemin dans le r\xE9seau \xE9lectrique !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 2f8a90829d7f7344a8fde558be06ccf1, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_accueil_1
     replique:
       texte: "Allons d\xE9couvrir 4 nouveaux m\xE9tiers !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ee7f2fbe78e637d4db89403768485aa7, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_15
     replique:
       texte: "Pour construire tout ce r\xE9seau, il faut coordonner les diff\xE9rents
         professionnels et suivre le projet ! C'est le r\xF4le du chef de projet."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 4807e22d2acca1240a285a144f68f37d, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_8
@@ -263,7 +263,7 @@ MonoBehaviour:
       texte: "Avant de raccorder les lignes moyenne tension, il faut pr\xE9parer
         et organiser les diff\xE9rentes \xE9tapes ! C'est le travail du charg\xE9
         de projets \xE9lectriques."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 95ec547ced3e24e4a991a5a24a5e6ae4, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_7
@@ -271,39 +271,39 @@ MonoBehaviour:
       texte: "Pour installer les \xE9quipements et les c\xE2bles, il faut organiser
         les \xE9quipes et suivre le chantier ! C'est le r\xF4le du conducteur de
         travaux."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 6f9489bdf64499846a02a482466fc56c, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_10
     replique:
       texte: "Pour que les travaux avancent correctement, il faut aussi assurer leur
         suivi technique et administratif ! C'est le m\xE9tier du technicien d'affaires."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 85a751daa3d16ab459db5919a7b53a85, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_approche
     replique:
       texte: Approche-toi du transformateur abaisseur pour la suite de ta mission.
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: d5a0d93f92a612c4e9704e460a85c9e2, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_intro_0
     replique:
       texte: "Cette nouvelle mission consiste \xE0 raccorder le transformateur abaisseur
         aux lignes moyenne tension."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c4096d54786016d4f9848bbf56491ec8, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_intro_1
     replique:
       texte: "Choisis le c\xE2ble adapt\xE9 pour effectuer ce raccordement !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: fbbc4f389891b204bb1f7260b630df8d, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_reussite1_0
     replique:
       texte: Excellent ! Tu as directement choisi la bonne section !
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 2aad9891ba3e7584691ead88f79b029e, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_reussite1_1
@@ -311,14 +311,14 @@ MonoBehaviour:
       texte: "Tu as compris qu'il ne faut pas syst\xE9matiquement prendre le plus
         gros c\xE2ble, mais choisir celui qui correspond aux besoins du raccordement.
         Tu progresses !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 649c67af15478b544a5783f738da563c, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_reussite2_0
     replique:
       texte: "F\xE9licitations ! Tu as su corriger ton choix et trouver la bonne
         section !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: bb4d736820b902f408d25d76cdec48dc, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_reussite2_1
@@ -326,76 +326,76 @@ MonoBehaviour:
       texte: "Tu as compris qu'un c\xE2ble trop gros peut entra\xEEner des d\xE9penses
         inutiles, tandis qu'un c\xE2ble trop fin risque de chauffer. Tu progresses
         \xE0 chaque raccordement !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 4fd22ae8913b9ef468d1225e1b9ca4e6, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_erreur_BT_0
     replique:
       texte: "Bien tent\xE9 ! Ce c\xE2ble est trop fin pour transporter le courant
         n\xE9cessaire \xE0 ce raccordement. Il risque de trop chauffer."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ff4ae307ad3afa240b2e9e1ac99a6f22, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_erreur_BT_1
     replique:
       texte: Il te faut une section un peu plus importante. Continue, tu es sur la
         bonne voie !
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 288675ee55f16d7448c57cb5553df876, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_erreur_THT_0
     replique:
       texte: "Bon essai ! Ce c\xE2ble pourrait transporter le courant, mais sa section
         est plus importante que n\xE9cessaire."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 80d83b213afd55a4895487a3838a0c79, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_erreur_THT_1
     replique:
       texte: "Cela entra\xEEnerait un co\xFBt suppl\xE9mentaire sans r\xE9el avantage.
         Essaie de trouver un c\xE2ble un peu plus petit !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: a8d8220f11b1df54697cf84edaca1f78, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_explication_0
     replique:
       texte: "Le choix d'un c\xE2ble d\xE9pend notamment de la quantit\xE9 de courant
         \xE0 transporter et des conditions d'installation."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: bf00f5a7bc6e3a34cbfc50493c38fe31, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_explication_1
     replique:
       texte: "Il faut trouver le bon \xE9quilibre : un c\xE2ble suffisamment gros
         pour fonctionner correctement, mais pas surdimensionn\xE9 inutilement !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 12c2743c4918c8c40840304dd152915e, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_validation_0
     replique:
       texte: "Bravo ! Une nouvelle partie du r\xE9seau est maintenant raccord\xE9e
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: de3e90c59d4ca0b47af8e1aea58fcbe5, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_validation_1
     replique:
       texte: "L'\xE9lectricit\xE9 peut d\xE9sormais poursuivre son chemin sur les
         lignes moyenne tension pour se rapprocher des habitations."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 6227cb30b375d8943b4cabf9f351cba0, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_validation_2
     replique:
       texte: "Mais le parcours n'est pas encore termin\xE9 !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c039835fffadf1342b524c921ddaef3e, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_validation_3
     replique:
       texte: "Tu as d\xE9bloqu\xE9 un nouveau m\xE9tier. Allons voir ce que c'est
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 3d4639ba51abbbc47a188aba68e011e1, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_6
@@ -403,33 +403,33 @@ MonoBehaviour:
       texte: "Sur le terrain, il faut r\xE9partir les t\xE2ches et organiser le travail
         des \xE9quipes qui construisent le r\xE9seau ! C'est le r\xF4le du chef de
         chantier."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 6668c66917ad66249ab2bdf81c6cbf24, type: 3}
       duree: 0
       textePrononce: 
   - id: p2_conclusion
     replique:
       texte: "Pr\xEAt pour la derni\xE8re \xE9tape ? C'est parti !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 446f673e235b9e047ae38531875afbd2, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_accueil_0
     replique:
       texte: "Le r\xE9seau \xE9lectrique arrive maintenant pr\xE8s de ta maison !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 7436db0ba4d9c684c818041f2eda828d, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_accueil_1
     replique:
       texte: "Mais avant, il y a 2 nouveaux m\xE9tiers \xE0 aller voir. Allons-y
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 563f2fa26fa40124ca74c8e13a1aafc0, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_11
     replique:
       texte: "Pour raccorder une maison, il faut d'abord comprendre les besoins de
         son propri\xE9taire ! C'est le r\xF4le du charg\xE9 d'affaires."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 18af5908b256ac2448f4b17abb3c3f94, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_12
@@ -437,90 +437,90 @@ MonoBehaviour:
       texte: "Pour alimenter cette maison, il faut proposer une solution adapt\xE9e
         aux besoins \xE9lectriques du client ! C'est le travail de l'ing\xE9nieur
         technico-commercial."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: a3d1203ededabe9468ca026e7e80c1cc, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_approche
     replique:
       texte: "Rapproche-toi du poteau \xE9lectrique pr\xE8s de ta maison pour lancer
         la derni\xE8re mission !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 809a63b991023594c9ae65a35d1946e1, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_intro_0
     replique:
       texte: "Il ne reste plus qu'\xE0 r\xE9aliser le dernier raccordement entre
         le r\xE9seau et ton habitation."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c6b636c40225e9c468c4a955bdc1d05c, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_intro_1
     replique:
       texte: "Choisis le bon c\xE2ble parmi les trois propositions pour alimenter
         ta maison !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 772c14cf960e1b947934a5a8182a5b89, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_reussite1_0
     replique:
       texte: "Incroyable ! Tu as trouv\xE9 le bon c\xE2ble d\xE8s le premier essai
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ad279b491545cb3438f7f7fb04b0026c, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_reussite1_1
     replique:
       texte: "Tu as compris que le branchement d'une seule maison ne n\xE9cessite
         pas un c\xE2ble aussi gros que les grandes lignes du r\xE9seau."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 77ef942ed03e2d94b9481febb1e7aa5f, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_reussite1_2
     replique:
       texte: "Tu as parfaitement adapt\xE9 ton choix aux besoins de l'habitation.
         Bravo !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 5116a66ab83972947942394c2b423cfe, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_reussite2_0
     replique:
       texte: "F\xE9licitations ! Tu es all\xE9 jusqu'au bout et tu as trouv\xE9 le
         bon c\xE2ble !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c420b8354dce19349a07ad1ad8c9c1ed, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_reussite2_1
     replique:
       texte: "Tu as compris que tous les raccordements n'ont pas les m\xEAmes besoins
         et qu'il ne sert \xE0 rien de choisir une section trop importante."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 754797537d844554a97e2e5e3cf03f73, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_reussite2_2
     replique:
       texte: "Gr\xE2ce \xE0 ta pers\xE9v\xE9rance, ta maison est maintenant raccord\xE9e
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: c6fe663be65c5a54b805f133f73c85e6, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_erreur_HTA_0
     replique:
       texte: "Bien essay\xE9 ! Ce c\xE2ble pourrait alimenter ta maison, mais sa
         section est plus importante que n\xE9cessaire."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 822ae0a9b9be90d479735b249748f0d6, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_erreur_HTA_1
     replique:
       texte: "Il vaut mieux choisir un c\xE2ble plus petit pour \xE9viter des d\xE9penses
         inutiles. Essaie encore, tu vas trouver !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: fbb97387dcc414345b41bad65004243b, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_erreur_THT_0
     replique:
       texte: "Tu as choisi un c\xE2ble tr\xE8s r\xE9sistant !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 8539c389cba5c2d47acef2b8d3bb4810, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_erreur_THT_1
@@ -528,27 +528,27 @@ MonoBehaviour:
       texte: "Mais pour alimenter une seule maison, il n'est pas n\xE9cessaire d'utiliser
         une section aussi importante. Un c\xE2ble plus petit sera mieux adapt\xE9
         et co\xFBtera moins cher."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 227e952da13314846a84ff333baa1f88, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_erreur_THT_2
     replique:
       texte: "Continue tes essais, tu es tout pr\xE8s du but !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 8aea700aa550f444780fc54b3847eb58, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_explication_0
     replique:
       texte: "Tu l'as compris : tous les raccordements n'ont pas besoin de c\xE2bles
         de la m\xEAme taille !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 9cd9e45ba658a604b9a949726d714de9, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_explication_1
     replique:
       texte: "La section d\xE9pend notamment de la quantit\xE9 de courant \xE0 transporter,
         de la longueur du c\xE2ble et des conditions d'installation."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 8de12179eff74c642afe3f610ec276f9, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_explication_2
@@ -556,48 +556,48 @@ MonoBehaviour:
       texte: "Pour alimenter une seule maison, un c\xE2ble de section plus faible
         peut suffire. Il faut toujours choisir un c\xE2ble adapt\xE9 aux besoins
         de l'installation !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ed1cc5d365a4fa14da4f5f80073442b7, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_validation_0
     replique:
       texte: "Bravo ! Tu viens de r\xE9aliser le dernier raccordement du r\xE9seau
         \xE9lectrique !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 04578dca5e1dbbb4499fd7e00a172ac1, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_validation_1
     replique:
       texte: "L'\xE9lectricit\xE9 peut maintenant arriver jusqu'\xE0 ta maison et
         alimenter tes \xE9quipements \xE9lectriques."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: b07154a4091fc4f4aa8edcbef9c189e5, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_validation_2
     replique:
       texte: "Le r\xE9seau est d\xE9sormais enti\xE8rement raccord\xE9 !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 4b16a37e5f65d1043a4a534ec4e77685, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_validation_3
     replique:
       texte: "Tu as d\xE9couvert les diff\xE9rentes \xE9tapes qui permettent \xE0
         l'\xE9lectricit\xE9 d'arriver jusqu'\xE0 ton habitation."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: d312a0f0b5b6e0a44b73ee8498f58807, type: 3}
       duree: 0
       textePrononce: 
   - id: p3_validation_4
     replique:
       texte: "Tu as d\xE9bloqu\xE9 les 3 derniers m\xE9tiers essentiels du r\xE9seau
         \xE9lectrique. Allons les d\xE9couvrir !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: cda260e4ade1fa44f8f22547c522dcdb, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_9
     replique:
       texte: "Une fois les lignes raccord\xE9es, il faut surveiller que l'\xE9lectricit\xE9
         circule correctement ! C'est le r\xF4le du technicien d'exploitation r\xE9seaux."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: ed867d1ab0fb6944884af67c759ab1dc, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_4
@@ -605,7 +605,7 @@ MonoBehaviour:
       texte: "Pour \xE9viter les pannes sur les transformateurs et les \xE9quipements
         du r\xE9seau, il faut les entretenir et les r\xE9parer ! C'est le m\xE9tier
         du technicien de maintenance."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: dcc558deff45a084e8a3380ec86878d2, type: 3}
       duree: 0
       textePrononce: 
   - id: metier_5
@@ -613,14 +613,14 @@ MonoBehaviour:
       texte: "Pour v\xE9rifier que les \xE9quipements \xE9lectriques fonctionnent
         correctement, il faut effectuer des mesures pr\xE9cises ! C'est le r\xF4le
         du technicien en m\xE9trologie."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 74bc353f965409049ba8305b98d2a2db, type: 3}
       duree: 0
       textePrononce: 
   - id: bilan_0
     replique:
       texte: "Bravo ! Tu as r\xE9ussi \xE0 reconnecter les trois parties du r\xE9seau
         \xE9lectrique !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 9e427ae890c01584b860814e5d069a8e, type: 3}
       duree: 0
       textePrononce: 
   - id: bilan_1
@@ -628,7 +628,7 @@ MonoBehaviour:
       texte: "De la centrale \xE0 ta maison, tu as d\xE9couvert comment l'\xE9lectricit\xE9
         est transport\xE9e et distribu\xE9e, ainsi que les 15 m\xE9tiers qui font
         fonctionner le r\xE9seau au quotidien."
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: e6f3eb35cf151fd47b57f60350c08cc8, type: 3}
       duree: 0
       textePrononce: 
   - id: bilan_2
@@ -636,7 +636,7 @@ MonoBehaviour:
       texte: "Le savais-tu ? L'\xE9lectricit\xE9 se stocke difficilement \xE0 grande
         \xE9chelle. Il faut donc produire autant d'\xE9lectricit\xE9 que l'on en
         consomme, en permanence !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 4e007566373983b44ab5d2801567fcfb, type: 3}
       duree: 0
       textePrononce: 
   - id: bilan_3
@@ -644,6 +644,6 @@ MonoBehaviour:
       texte: "Mission accomplie ! Tu peux maintenant rentrer chez toi gr\xE2ce au
         t\xE9l\xE9porteur\u2026 et v\xE9rifier si ton t\xE9l\xE9phone charge enfin
         !"
-      voix: {fileID: 0}
+      voix: {fileID: 8300000, guid: 697b8083894fc154ba4ed0c1ca00fcf7, type: 3}
       duree: 0
       textePrononce: 
