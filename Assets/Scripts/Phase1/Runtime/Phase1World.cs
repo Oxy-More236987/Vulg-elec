@@ -88,6 +88,14 @@ namespace VulgElec.Phase1
         public bool ExportAffiche => export;
         public float NiveauLac { get; private set; } = 1f;
 
+        /// <summary>
+        /// Meteo du scenario a l'heure affichee (lue dans les reglages, jamais recalculee ailleurs).
+        /// Le booleen vaut true a la reinitialisation : l'affichage doit alors passer a l'etat sans transition.
+        /// </summary>
+        public event System.Action<EtatMeteo, bool> MeteoChangee;
+        public EtatMeteo MeteoCourante { get; private set; }
+        public bool MeteoConnue { get; private set; }
+
         void Awake() => Preparer();
 
         /// <summary>
@@ -174,9 +182,29 @@ namespace VulgElec.Phase1
         public void Reinitialiser()
         {
             if (reglages == null) return;
-            AppliquerHeure(reglages.heureDebut);
+            AppliquerHeure(reglages.heureDebut, true);
             AppliquerLac(1f);
             AfficherExport(false);
+        }
+
+        /// <summary>Etat meteo du scenario a une heure donnee : ciel du jour, pluie aux heures prevues, vent relatif au maximum de l'essai.</summary>
+        public EtatMeteo EtatMeteoA(float heure)
+        {
+            if (reglages == null) return default;
+            DayWeather m = reglages.Meteo(heure);
+            float ventMax = Mathf.Max(0.01f, reglages.EolienMaxSurEssai());
+            return new EtatMeteo(m.ciel == Ciel.Nuageux ? 1f : 0f,
+                                 m.Pleut(Phase1BalanceSettings.HeureDuJour(heure)) ? 1f : 0f,
+                                 reglages.Eolien(heure) / ventMax);
+        }
+
+        void SignalerMeteo(float heure, bool reinitialisation)
+        {
+            EtatMeteo e = EtatMeteoA(heure);
+            if (!reinitialisation && MeteoConnue && e.Proche(MeteoCourante)) return;
+            MeteoCourante = e;
+            MeteoConnue = true;
+            MeteoChangee?.Invoke(e, reinitialisation);
         }
 
         /// <summary>Sources posees : les panneaux ne suivent le soleil que si le solaire est pose (sinon la source reste assombrie).</summary>
@@ -192,8 +220,9 @@ namespace VulgElec.Phase1
             if (barragePose && reglages.hydroReserveInitiale > 0f) AppliquerLac(s.reserveLac / reglages.hydroReserveInitiale);
         }
 
-        void AppliquerHeure(float heure)
+        void AppliquerHeure(float heure, bool reinitialisation = false)
         {
+            SignalerMeteo(heure, reinitialisation);
             float h = Phase1BalanceSettings.HeureDuJour(heure);
             float jour = reglages.SolaireNormalise(h);                 // 0 la nuit, 1 au pic
             bool nuit = reglages.EstNuit(heure);

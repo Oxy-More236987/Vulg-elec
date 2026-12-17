@@ -120,145 +120,51 @@ namespace VulgElec.Phase1
             return null;
         }
 
-        /// <summary>Remplit l'asset avec les textes de reference.</summary>
-        [ContextMenu("Restaurer les textes de reference")]
-        public void AppliquerTextesReference()
+        /// <summary>
+        /// Structure d'un asset neuf : regles d'explication (ordre et causes), cartes par source, durees de l'epilogue.
+        /// Aucun texte ici : ils viennent de Assets/Contenu/TEXTES_DU_JEU.txt (outil TextesDuJeu), pour ne pas les dupliquer.
+        /// </summary>
+        public void AppliquerStructureReference()
         {
-            accueil = new List<Replique>
-            {
-                new Replique("Voici notre ville. Elle a besoin d'électricité, le jour comme la nuit."),
-                new Replique("Ces quatre sources peuvent l'alimenter. Testons-les une par une."),
-                new Replique("À chaque essai, tu ajoutes une source aux précédentes."),
-            };
-            consignePoserPremiere = new Replique("Prends une source et pose-la sur un socle.");
-            consigneTourner = new Replique("Elle est branchée ! Appuie sur le bouton rouge pour tester.");
-            consigneTournerSuivant = new Replique("Nouveau mix branché ! Appuie sur le bouton pour le tester.");
-            consigneNouvelleSource = new Replique("On recommence. Ajoute une nouvelle source sur un socle libre.");
-
-            constatCoupure = new Replique("Coupure ! La ville consomme plus que ce que tes sources produisent.");
-            leconEquilibre = new Replique("Production et consommation doivent être égales à chaque instant, sinon c'est la coupure.");
-
             explications = new List<RegleExplication>
             {
-                Regle("Lac vide", DeficitCause.LacEpuise, "Le lac du barrage est vide",
-                    "Le lac s'est vidé : le barrage ne peut plus compléter la production."),
-                Regle("Midi, barrage à fond", DeficitCause.DesLeLancement | DeficitCause.DebitMaxAtteint, "Demande trop forte dès midi",
-                    "Même avec le barrage à plein débit, ça ne suffit pas dès midi."),
-                Regle("Midi, puissance max", DeficitCause.DesLeLancement, "Demande trop forte dès midi",
-                    "Même à pleine puissance, ce mix ne couvre pas la demande de midi."),
-                Regle("Nuit, vent faible, barrage à fond", DeficitCause.Nuit | DeficitCause.VentFaible | DeficitCause.DebitMaxAtteint, "Nuit sans vent",
-                    "La nuit, sans soleil et presque sans vent, le barrage ne suffit plus."),
-                Regle("Nuit et vent faible", DeficitCause.Nuit | DeficitCause.VentFaible, "Nuit sans vent",
-                    "La nuit, pas de soleil, et le vent est presque tombé."),
-                Regle("Vent faible, barrage à fond", DeficitCause.VentFaible | DeficitCause.DebitMaxAtteint, "Le vent est tombé",
-                    "Le vent est tombé, et le barrage déjà au maximum ne compense pas."),
-                Regle("Soleil et vent faibles, demande en hausse", DeficitCause.SoleilEnBaisse | DeficitCause.VentFaible | DeficitCause.DemandeEnHausse, "Peu de soleil, peu de vent",
-                    "Le soleil baisse, le vent est faible, et la demande monte."),
-                Regle("Soleil et vent faibles", DeficitCause.SoleilEnBaisse | DeficitCause.VentFaible, "Peu de soleil, peu de vent",
-                    "Le soleil baisse et le vent est faible : la production ne suit plus."),
-                Regle("Soleil en baisse, barrage à fond", DeficitCause.SoleilEnBaisse | DeficitCause.DebitMaxAtteint, "Le soleil baisse",
-                    "Le soleil baisse et le barrage est déjà au maximum de son débit."),
-                Regle("Soleil en baisse, demande en hausse", DeficitCause.SoleilEnBaisse | DeficitCause.DemandeEnHausse, "Le soleil baisse",
-                    "Le soleil baisse juste quand la ville consomme de plus en plus."),
-                Regle("Soleil en baisse", DeficitCause.SoleilEnBaisse, "Le soleil baisse",
-                    "Le soleil baisse et ne produit plus assez pour la ville."),
-                Regle("Vent faible, demande en hausse", DeficitCause.VentFaible | DeficitCause.DemandeEnHausse, "Vent faible",
-                    "Le vent est faible et la demande monte : la production ne suit plus."),
-                Regle("Vent faible", DeficitCause.VentFaible, "Le vent est tombé",
-                    "Le vent est presque tombé : les éoliennes ne produisent plus assez."),
-                Regle("Nuit", DeficitCause.Nuit, "La nuit tombe",
-                    "La nuit, les panneaux solaires ne produisent plus rien."),
-                Regle("Barrage à fond", DeficitCause.DebitMaxAtteint, "Barrage au maximum",
-                    "Le barrage est à son débit maximal et ne peut pas compenser plus."),
-                Regle("Demande en hausse", DeficitCause.DemandeEnHausse, "La demande augmente",
-                    "La demande monte plus vite que ce que ce mix peut produire."),
-                Regle("Générique", DeficitCause.Aucune, "Production insuffisante",
-                    "À ce moment-là, ce mix ne produisait pas assez pour la ville."),
+                Regle("Lac vide", DeficitCause.LacEpuise),
+                Regle("Midi, barrage à fond", DeficitCause.DesLeLancement | DeficitCause.DebitMaxAtteint),
+                Regle("Midi, puissance max", DeficitCause.DesLeLancement),
+                Regle("Nuit, vent faible, barrage à fond", DeficitCause.Nuit | DeficitCause.VentFaible | DeficitCause.DebitMaxAtteint),
+                Regle("Nuit et vent faible", DeficitCause.Nuit | DeficitCause.VentFaible),
+                Regle("Vent faible, barrage à fond", DeficitCause.VentFaible | DeficitCause.DebitMaxAtteint),
+                Regle("Soleil et vent faibles, demande en hausse", DeficitCause.SoleilEnBaisse | DeficitCause.VentFaible | DeficitCause.DemandeEnHausse),
+                Regle("Soleil et vent faibles", DeficitCause.SoleilEnBaisse | DeficitCause.VentFaible),
+                Regle("Soleil en baisse, barrage à fond", DeficitCause.SoleilEnBaisse | DeficitCause.DebitMaxAtteint),
+                Regle("Soleil en baisse, demande en hausse", DeficitCause.SoleilEnBaisse | DeficitCause.DemandeEnHausse),
+                Regle("Soleil en baisse", DeficitCause.SoleilEnBaisse),
+                Regle("Vent faible, demande en hausse", DeficitCause.VentFaible | DeficitCause.DemandeEnHausse),
+                Regle("Vent faible", DeficitCause.VentFaible),
+                Regle("Nuit", DeficitCause.Nuit),
+                Regle("Barrage à fond", DeficitCause.DebitMaxAtteint),
+                Regle("Demande en hausse", DeficitCause.DemandeEnHausse),
+                Regle("Générique", DeficitCause.Aucune),
             };
-
-            essaiTenu = new Replique("Bravo, la ville a tenu jusqu'au bout, sans aucune coupure !");
-            reussiteAvecBarrage = new Replique("Le barrage a comblé chaque manque, et il reste de l'eau dans le lac.");
-            reussiteSansBarrage = new Replique("Ce mix a suivi la demande de la ville à chaque instant.");
-            sourcesRestantes = new List<Replique>
-            {
-                new Replique("Il reste une source : pose-la pour voir ce qu'elle change."),
-                new Replique("Il reste deux sources : pose-les une par une pour voir ce qu'elles changent."),
-                new Replique("Il reste trois sources : essaie-les aussi, une par une."),
-            };
-
-            conclusionTient = new List<Replique>
-            {
-                new Replique("Avec les quatre sources, la ville a tenu : elles se complètent."),
-            };
-            conclusionCoupure = new List<Replique>
-            {
-                new Replique("Même avec les quatre sources, il y a eu une coupure cette fois."),
-                new Replique("Un mix varié aide, mais il faut assez de puissance au bon moment."),
-            };
-            rolesDesSources = new List<Replique>
-            {
-                new Replique("Le nucléaire produit en continu, le barrage comble les creux à la demande."),
-                new Replique("Le soleil et le vent produisent beaucoup, mais seulement quand la météo le permet."),
-                new Replique("Mélanger les sources, c'est plus sûr que de compter sur une seule."),
-            };
-
-            epilogueIntro = new Replique("Dans la réalité, le réseau ne s'arrête pas aux limites de la ville.", 5f);
-            epilogueInterconnexion = new Replique("Les lignes d'interconnexion échangent de l'électricité avec les voisins, dans les deux sens.", 5.5f);
-            epilogueToitsSolaires = new Replique("Des panneaux sur les toits peuvent aussi renvoyer leur surplus sur le réseau.", 5f);
-            epilogueGaz = new Replique("Une centrale au gaz démarre vite en appoint, mais elle émet du CO<sub>2</sub>.", 5.5f);
-            epilogueSortie = new Replique("Prochaine étape : acheminer cette électricité jusqu'aux maisons !", 4f);
-
-            aideSourceVerrouillee = new Replique("Une source à la fois ! Teste d'abord celle que tu viens de poser.");
-            aideSourceFixee = new Replique("Cette source reste branchée : on garde les sources déjà posées.");
-            aideMoletteIndisponible = new Replique("Attends la fin de l'explication avant d'appuyer sur le bouton.");
-            guidePrendre = new List<Replique>
-            {
-                new Replique("Approche ta main d'une source et serre la gâchette latérale."),
-                new Replique("Les sources sont sur la table, à côté de la maquette."),
-                new Replique("Choisis n'importe quelle source : il n'y a pas de mauvais ordre."),
-            };
-            guidePoser = new List<Replique>
-            {
-                new Replique("Approche la source d'un socle lumineux, puis lâche-la."),
-                new Replique("Lâche la source tout près d'un socle : elle s'y fixe toute seule."),
-                new Replique("Les socles libres brillent sur la maquette."),
-            };
-            guideTourner = new List<Replique>
-            {
-                new Replique("Appuie sur le bouton rouge lumineux pour lancer la journée."),
-                new Replique("Le bouton est juste devant toi : enfonce-le avec ton doigt."),
-                new Replique("Tu peux aussi le viser et appuyer sur la gâchette."),
-            };
-
+            sourcesRestantes = new List<Replique> { new Replique(), new Replique(), new Replique() };
+            guidePrendre = new List<Replique> { new Replique(), new Replique(), new Replique() };
+            guidePoser = new List<Replique> { new Replique(), new Replique(), new Replique() };
+            guideTourner = new List<Replique> { new Replique(), new Replique(), new Replique() };
+            epilogueIntro = new Replique("", 5f);
+            epilogueInterconnexion = new Replique("", 5.5f);
+            epilogueToitsSolaires = new Replique("", 5f);
+            epilogueGaz = new Replique("", 5.5f);
+            epilogueSortie = new Replique("", 4f);
             cartes = new List<CarteSource>
             {
-                new CarteSource
-                {
-                    source = EnergySource.Nucleaire, titre = "Centrale nucléaire",
-                    texte = "Elle produit beaucoup et en continu, de jour comme de nuit, quelle que soit la météo.\nSa puissance ne peut pas grimper d'un coup pour suivre un pic de demande.",
-                },
-                new CarteSource
-                {
-                    source = EnergySource.Hydraulique, titre = "Barrage hydraulique",
-                    texte = "L'eau du lac fait tourner des turbines.\nOn peut le démarrer très vite pour combler un manque.",
-                    texteStockage = "Le lac est une réserve : une fois vidé, il faut attendre qu'il se remplisse.",
-                },
-                new CarteSource
-                {
-                    source = EnergySource.Solaire, titre = "Parc solaire",
-                    texte = "Les panneaux produisent le jour seulement, surtout vers midi.\nSous un ciel couvert, ils produisent beaucoup moins.",
-                },
-                new CarteSource
-                {
-                    source = EnergySource.Eolien, titre = "Parc éolien",
-                    texte = "Les éoliennes produisent quand le vent souffle, de jour comme de nuit.\nSans vent, plus de production.",
-                },
+                new CarteSource { source = EnergySource.Nucleaire },
+                new CarteSource { source = EnergySource.Hydraulique },
+                new CarteSource { source = EnergySource.Solaire },
+                new CarteSource { source = EnergySource.Eolien },
             };
         }
 
-        static RegleExplication Regle(string nom, DeficitCause causes, string evenement, string texte)
-        {
-            return new RegleExplication { nom = nom, causesRequises = causes, evenement = evenement, replique = new Replique(texte) };
-        }
+        static RegleExplication Regle(string nom, DeficitCause causes) =>
+            new RegleExplication { nom = nom, causesRequises = causes, replique = new Replique() };
     }
 }

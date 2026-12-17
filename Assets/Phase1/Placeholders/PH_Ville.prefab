@@ -6696,6 +6696,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 806a3c220d212174d8fc19f495359e83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Phase1.CityLights
+  villeMaquette: {fileID: 0}
+  quartiersCoupes: 00000000010000000200000003000000
+  halosQuartiers: []
   groupes:
   - nom: Quartier ouest (s'eteint)
     sEteintEnCoupure: 1
@@ -6804,6 +6807,9 @@ MonoBehaviour:
     - {fileID: 5281787435977170055}
     lumieres: []
   materiauEteint: {fileID: 2100000, guid: 5c4eba370be68be408bb1db0f7d01364, type: 2}
+  origineOnde: {fileID: 0}
+  delaiOnde: 0.45
+  delaiRallumage: 0.15
 --- !u!1 &5683675152752067439
 GameObject:
   m_ObjectHideFlags: 0
@@ -9385,6 +9391,7 @@ GameObject:
   - component: {fileID: 2950961553077392791}
   - component: {fileID: 5813651449882491230}
   - component: {fileID: 4158326304213373681}
+  - component: {fileID: 235823050132812565}
   m_Layer: 0
   m_Name: Nom
   m_TagString: Untagged
@@ -9436,7 +9443,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  - {fileID: -3118344676198607750, guid: f157a28d83466614fa43fb478d1cb23f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9482,8 +9489,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Ville
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f157a28d83466614fa43fb478d1cb23f, type: 2}
+  m_sharedMaterial: {fileID: -3118344676198607750, guid: f157a28d83466614fa43fb478d1cb23f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -9513,11 +9520,11 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 16
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: 4
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -9555,6 +9562,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 5813651449882491230}
   m_maskType: 0
+--- !u!114 &235823050132812565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7673845448764788794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f27f0f9b1144fa74fa047b92d43a1236, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Phase1.PoliceTMP
+  charte: {fileID: 11400000, guid: b6691963ecf221c44bde8eb9ad69d93d, type: 2}
+  role: 0
+  majusculesAppliquees: 1
 --- !u!1 &7707732246873483436
 GameObject:
   m_ObjectHideFlags: 0

@@ -80,7 +80,8 @@ namespace VulgElec.Phase1.EditorTools
             Scene scene = SceneManager.GetActiveScene();
             CreerDossiers();
             Phase1BalanceSettings reglages = ChargerOuCreer<Phase1BalanceSettings>(CheminReglages, r => r.AppliquerProfilReference());
-            Phase1Dialogue dialogue = ChargerOuCreer<Phase1Dialogue>(CheminRepliques, d => d.AppliquerTextesReference());
+            Phase1Dialogue dialogue = ChargerOuCreer<Phase1Dialogue>(CheminRepliques, d => d.AppliquerStructureReference());
+            TextesDuJeu.CompleterDepuisFichier(); // textes manquants (asset neuf) : pris dans TEXTES_DU_JEU.txt
             CreerMateriaux();
 
             // Reconstruction propre des placeholders.
@@ -117,6 +118,7 @@ namespace VulgElec.Phase1.EditorTools
             Phase1Ambiance ambiance = CreerAmbiance(racine.transform);
             Set(monde, "ambiance", ambiance);
             Set(monde, "cielSkybox", materiaux["PH_M_CielSkybox"]);
+            MeteoMaquetteBuilder.Construire(racine.transform, monde); // nuages, pluie et vent au-dessus de la maquette
             SourceInfoPanel infos = CreerPanneauInfos(racine.transform);
             AlexSpeaker alex = CreerAlex(racine.transform);
             SourceCardPanel cartes = CreerCarte(racine.transform);
@@ -226,7 +228,7 @@ namespace VulgElec.Phase1.EditorTools
         }
 
         /// <summary>File de rendu du voile de nuit / coupure (premier objet transparent, juste apres le decor).</summary>
-        const int FileVoile = 2501;
+        public const int FileVoile = 2501;
         /// <summary>File des objets dessines par-dessus le voile (restent lumineux ou lisibles).</summary>
         const int FileApresVoile = 2502;
 
@@ -414,6 +416,7 @@ namespace VulgElec.Phase1.EditorTools
             t.textWrappingMode = TextWrappingModes.Normal;
             t.rectTransform.sizeDelta = cadre;
             t.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            ChartePolicesBuilder.Attacher(t); // police selon le role (charte Phase1_ChartePolices)
             return t;
         }
 
@@ -791,7 +794,7 @@ namespace VulgElec.Phase1.EditorTools
 
         static Transform CreerHalo(Transform parent, SourceToken s)
         {
-            Bounds b = s.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, c) => { a.Encapsulate(c); return a; });
+            Bounds b = s.GetComponentsInChildren<Renderer>().Where(r => !(r is ParticleSystemRenderer)).Select(r => r.bounds).Aggregate((a, c) => { a.Encapsulate(c); return a; });
             float d = Mathf.Max(b.size.x, b.size.z) + 0.03f;
             var halo = Prim(PrimitiveType.Cylinder, "PH_Halo_" + s.Source, parent, Vector3.zero, new Vector3(d, 0.0008f, d), "PH_M_Halo");
             halo.transform.position = new Vector3(b.center.x, b.min.y - 0.0004f, b.center.z);
@@ -950,28 +953,7 @@ namespace VulgElec.Phase1.EditorTools
                     new Vector3(0.32f, 0.12f, 0.05f), "PH_M_Nuage");
             nuages.SetActive(false);
 
-            // Pluie au-dessus de la maquette (visible seulement quand la meteo du jour l'indique).
-            var pluieGo = Vide("PH_Pluie", parent, Vector3.zero);
-            pluieGo.transform.position = new Vector3(0.64f, 1.75f, 8.76f);
-            var ps = pluieGo.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main;
-            main.playOnAwake = false;
-            main.startLifetime = 0.45f;
-            main.startSpeed = 1.6f;
-            main.startSize = 0.006f;
-            main.maxParticles = 600;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var emission = ps.emission;
-            emission.rateOverTime = 260f;
-            var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(1.25f, 2.0f, 0.02f);
-            shape.rotation = new Vector3(90f, 0f, 0f);
-            var pr = pluieGo.GetComponent<ParticleSystemRenderer>();
-            pr.renderMode = ParticleSystemRenderMode.Stretch;
-            pr.lengthScale = 6f;
-            pr.sharedMaterial = materiaux["PH_M_Pluie"];
+            // La pluie, les nuages et le vent au-dessus de la maquette sont crees par MeteoMaquetteBuilder (voir Construire).
 
             // Interconnexion : de la ville vers le bord de la maquette (« pays voisins »).
             var interco = Vide("PH_Interconnexion", parent, Vector3.zero).transform;
@@ -994,7 +976,6 @@ namespace VulgElec.Phase1.EditorTools
             Set(monde, "soleil", soleil.GetComponent<Renderer>());
             Set(monde, "lune", lune);
             Set(monde, "nuages", nuages);
-            Set(monde, "pluie", ps);
             var lumiere = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID).FirstOrDefault(l => l.type == LightType.Directional);
             Set(monde, "lumiereSoleil", lumiere);
 

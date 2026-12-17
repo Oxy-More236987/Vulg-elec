@@ -382,13 +382,19 @@ namespace VulgElec.Phase1.EditorTools
                 if (clip == null) continue; // pas encore importe : on repassera a la fin de l'import
                 presentes++;
                 SerializedProperty voix = so.FindProperty(l.chemin).FindPropertyRelative(nameof(Replique.voix));
-                if (voix.objectReferenceValue != clip) { voix.objectReferenceValue = clip; reliees++; }
                 var imp = AssetImporter.GetAtPath(chemin);
                 if (etat.TryGetValue(l.id, out string empreinte) && imp.userData != empreinte)
                 {
                     imp.userData = empreinte;
                     imp.SaveAndReimport();
                 }
+                // Une voix enregistree pour un autre texte n'est pas reliee : Alex ne doit pas dire autre chose que le sous-titre.
+                if (imp.userData != Empreinte(l.texte, Phase1VoixReglages.instance))
+                {
+                    if (voix.objectReferenceValue == clip) voix.objectReferenceValue = null;
+                    continue;
+                }
+                if (voix.objectReferenceValue != clip) { voix.objectReferenceValue = clip; reliees++; }
             }
             if (so.ApplyModifiedPropertiesWithoutUndo())
             {

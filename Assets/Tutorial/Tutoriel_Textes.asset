@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a467d6f1b71b9f141aed8f6fb9e810ce, type: 3}
+  m_Name: Tutoriel_Textes
+  m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Tutoriel.TutorielTextes
+  titreMission: "Mission : recharger le t\xE9l\xE9phone"
+  etapeTelephone: "Embout vert dans le t\xE9l\xE9phone"
+  etapeChargeur: Embout orange dans le chargeur
+  etapePrise: Chargeur dans la prise du mur
+  consigneApproche:
+    texte: Approche-toi de la table.
+    voix: {fileID: 8300000, guid: cd1bf4119f80b494aa965a91448917eb, type: 3}
+    duree: 0
+    textePrononce: 
+  consigneBranchement:
+    texte: "Relie le t\xE9l\xE9phone au chargeur, puis branche le chargeur \xE0 la
+      prise."
+    voix: {fileID: 8300000, guid: 9694c6b3ae2fc8c4c8a2feddc8997317, type: 3}
+    duree: 0
+    textePrononce: 
+  consigneSaisie:
+    texte: "Vise le c\xE2ble et saisis-le \xE0 distance."
+    voix: {fileID: 8300000, guid: 761eae3aea2c48945ad0b64d5f74a514, type: 3}
+    duree: 0
+    textePrononce: 
+  consignePrendreVert:
+    texte: "Attrape l'embout vert du c\xE2ble."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  consignePoserVert:
+    texte: "Am\xE8ne l'embout vert sur le port vert du t\xE9l\xE9phone, puis rel\xE2che
+      le bouton."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  consignePrendreOrange:
+    texte: "Attrape maintenant l'embout orange du c\xE2ble."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  consignePoserOrange:
+    texte: "Am\xE8ne l'embout orange sur le port orange du chargeur, puis rel\xE2che
+      le bouton."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  consignePrendreChargeur:
+    texte: "Attrape le chargeur blanc pos\xE9 sur la table."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  consignePoserChargeur:
+    texte: "Enfonce le chargeur dans la prise du mur, puis rel\xE2che le bouton."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  conclusionBranche:
+    texte: "Tout est bien branch\xE9\u2026 mais il n'y a pas de courant."
+    voix: {fileID: 8300000, guid: 52ed20f92cede974dab4020a986cb76c, type: 3}
+    duree: 0
+    textePrononce: 
+  conclusionCourant:
+    texte: "Il faut r\xE9tablir le courant dans la ville et la maison."
+    voix: {fileID: 8300000, guid: 95c93a13e0edbf946ac6760b0d457404, type: 3}
+    duree: 8
+    textePrononce: 
+  aideReussite:
+    texte: "Bien branch\xE9 !"
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  aideGachette:
+    texte: "\xC7a, c'est la g\xE2chette. Pour attraper, serre le bouton sur le C\xD4T\xC9
+      de la manette, sous ton majeur."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  aideLache:
+    texte: "Tu as l\xE2ch\xE9 trop t\xF4t : la pi\xE8ce est revenue \xE0 sa place.
+      Garde le bouton serr\xE9 jusqu'au port."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 

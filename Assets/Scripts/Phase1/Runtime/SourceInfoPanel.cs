@@ -32,9 +32,14 @@ namespace VulgElec.Phase1
         public SourceToken SourceAffichee => affichee;
         public CarteSourceUI Carte => carte;
 
+        ApparitionUI apparition;
+
         void Awake()
         {
-            if (panneau != null) panneau.gameObject.SetActive(false);
+            if (panneau == null) return;
+            // Animation optionnelle (composant ApparitionUI sur la carte) ; sans elle, affichage instantane.
+            apparition = panneau.GetComponent<ApparitionUI>();
+            panneau.gameObject.SetActive(false);
         }
 
         public void Initialiser(Phase1BalanceSettings r, IEnumerable<SourceToken> liste)
@@ -79,9 +84,15 @@ namespace VulgElec.Phase1
         {
             if (s != affichee)
             {
+                bool changement = affichee != null && s != null;
                 affichee = s;
-                panneau.gameObject.SetActive(s != null);
                 if (s != null && carte != null) carte.Afficher(s.Source, style);
+                if (apparition != null)
+                {
+                    if (s != null) apparition.Montrer(changement);
+                    else apparition.Cacher(); // la carte reste a sa place le temps de disparaitre
+                }
+                else panneau.gameObject.SetActive(s != null);
             }
             if (s == null) return;
 

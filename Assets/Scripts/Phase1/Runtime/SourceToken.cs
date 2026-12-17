@@ -111,7 +111,10 @@ namespace VulgElec.Phase1
             corps = GetComponent<Rigidbody>();
             positionInitiale = transform.position;
             rotationInitiale = transform.rotation;
-            if (renderersAssombris.Count == 0) renderersAssombris.AddRange(GetComponentsInChildren<Renderer>());
+            // Les particules (fumee de la centrale...) ne sont ni assombries ni comptees dans les bornes de la source.
+            if (renderersAssombris.Count == 0)
+                foreach (Renderer r in GetComponentsInChildren<Renderer>())
+                    if (!(r is ParticleSystemRenderer)) renderersAssombris.Add(r);
             couleursOrigine = new Color[renderersAssombris.Count];
             for (int i = 0; i < renderersAssombris.Count; i++) couleursOrigine[i] = Phase1Visuals.CouleurDeBase(renderersAssombris[i]);
 

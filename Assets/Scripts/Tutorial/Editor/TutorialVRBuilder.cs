@@ -257,8 +257,9 @@ namespace VulgElec.Tutoriel.EditorTools
             Set(tuto, "zoneApproche", boite);
             Set(tuto, "sousTitres", sousTitres);
             Set(tuto, "transition", transition);
-            foreach (string champ in ChampsVoix)
-                RelierVoixTutoriel(tuto, champ);
+            // Textes dans un asset (modifiables via Assets/Contenu/TEXTES_DU_JEU.txt). Les voix Tuto_*.mp3 ne sont reliees
+            // qu'a la creation de l'asset : ensuite, une replique modifiee garde sa voix retiree (sinon Alex dirait l'ancien texte).
+            Set(tuto, "textes", ChargerOuCreerTextes());
 
             // --- Guidage : fleche sur l'objet utile, nom des boutons sur les manettes, tableau de mission
             Set(tuto, "repere", CreerRepere(poste, tete));
@@ -520,6 +521,7 @@ namespace VulgElec.Tutoriel.EditorTools
             t.textWrappingMode = TMPro.TextWrappingModes.Normal;
             t.rectTransform.sizeDelta = cadre;
             t.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            VulgElec.Phase1.EditorTools.ChartePolicesBuilder.Attacher(t); // police selon le role (charte Phase1_ChartePolices)
             return t;
         }
 
@@ -534,7 +536,23 @@ namespace VulgElec.Tutoriel.EditorTools
         }
 
         /// <summary>Relie Tuto_{champ}.mp3 a la replique du meme nom, avec les reglages d'import des voix d'Alex (mono, Vorbis, 22 kHz).</summary>
-        static void RelierVoixTutoriel(TutorielBranchement tuto, string champ)
+        public const string CheminTextes = Dossier + "/Tutoriel_Textes.asset";
+
+        /// <summary>Asset des textes du tutoriel ; a sa creation, il reprend les voix Tuto_*.mp3 existantes.</summary>
+        public static TutorielTextes ChargerOuCreerTextes()
+        {
+            var textes = AssetDatabase.LoadAssetAtPath<TutorielTextes>(CheminTextes);
+            if (textes != null) return textes;
+            textes = ScriptableObject.CreateInstance<TutorielTextes>();
+            AssetDatabase.CreateAsset(textes, CheminTextes);
+            TextesDuJeu.CompleterDepuisFichier(); // les textes viennent de TEXTES_DU_JEU.txt (aucune copie dans le code)
+            foreach (string champ in ChampsVoix) RelierVoixTutoriel(textes, champ); // apres les textes : une voix suit son texte
+            EditorUtility.SetDirty(textes);
+            AssetDatabase.SaveAssets();
+            return textes;
+        }
+
+        static void RelierVoixTutoriel(Object tuto, string champ)
         {
             string chemin = $"{DossierVoix}/Tuto_{champ}.mp3";
             if (!System.IO.File.Exists(chemin)) return; // pas de voix : sous-titre seul

@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace VulgElec.Phase1.EditorTools
     /// (contenu et style). Les deux ne sont crees que s'ils n'existent pas : une fois modifies a la main, ils ne sont jamais ecrases.
     /// Pour repartir des valeurs d'origine, supprimer le fichier puis relancer Vulg'elec > Phase 1 > Construire.
     /// Mise en page inspiree de la maquette fournie (cadre sombre, coins de couleur, medaillon, titre souligne, 3 lignes de 5 icones).
+    /// Les icones des notes (eclair, onde, feuille) sont dessinees par le code (IconeVectorielle), sans image.
     /// </summary>
     public static class CarteSourceBuilder
     {
@@ -32,24 +34,241 @@ namespace VulgElec.Phase1.EditorTools
             style = ScriptableObject.CreateInstance<CarteSourceStyle>();
             style.criteres = new[]
             {
-                new CarteSourceStyle.Critere { nom = "Puissance", couleur = new Color32(0xF5, 0xC5, 0x42, 0xFF) },
-                new CarteSourceStyle.Critere { nom = "Pilotable", couleur = new Color32(0x3F, 0xB6, 0xF2, 0xFF) },
-                new CarteSourceStyle.Critere { nom = "CO2 faible", couleur = new Color32(0x6C, 0xD4, 0x7E, 0xFF) },
+                new CarteSourceStyle.Critere { nom = "Puissance", forme = FormeIcone.Eclair, couleur = new Color32(0xF5, 0xC5, 0x42, 0xFF) },
+                new CarteSourceStyle.Critere { nom = "Pilotable", forme = FormeIcone.Onde, couleur = new Color32(0x3F, 0xB6, 0xF2, 0xFF) },
+                new CarteSourceStyle.Critere { nom = "CO2 faible", forme = FormeIcone.Feuille, couleur = new Color32(0x6C, 0xD4, 0x7E, 0xFF) },
             };
             style.sources = new[]
             {
-                SourceVide(EnergySource.Nucleaire, new Color32(0x4F, 0xE3, 0xB5, 0xFF), style.criteres.Length),
-                SourceVide(EnergySource.Hydraulique, new Color32(0x3A, 0x8D, 0xF0, 0xFF), style.criteres.Length),
-                SourceVide(EnergySource.Solaire, new Color32(0xF2, 0xC4, 0x40, 0xFF), style.criteres.Length),
-                SourceVide(EnergySource.Eolien, new Color32(0x8E, 0xC9, 0xF2, 0xFF), style.criteres.Length),
+                SourceVide(EnergySource.Nucleaire, new Color32(0x4F, 0xE3, 0xB5, 0xFF), NotesMaquette(EnergySource.Nucleaire)),
+                SourceVide(EnergySource.Hydraulique, new Color32(0x3A, 0x8D, 0xF0, 0xFF), NotesMaquette(EnergySource.Hydraulique)),
+                SourceVide(EnergySource.Solaire, new Color32(0xF2, 0xC4, 0x40, 0xFF), NotesMaquette(EnergySource.Solaire)),
+                SourceVide(EnergySource.Eolien, new Color32(0x8E, 0xC9, 0xF2, 0xFF), NotesMaquette(EnergySource.Eolien)),
             };
             AssetDatabase.CreateAsset(style, CheminStyle);
             AssetDatabase.SaveAssets();
             return style;
         }
 
-        static CarteSourceStyle.Source SourceVide(EnergySource s, Color couleur, int criteres) =>
-            new CarteSourceStyle.Source { source = s, couleur = couleur, notes = new int[criteres] };
+        static CarteSourceStyle.Source SourceVide(EnergySource s, Color couleur, int[] notes) =>
+            new CarteSourceStyle.Source { source = s, couleur = couleur, forme = SymboleSource(s), notes = notes };
+
+        /// <summary>Symbole du medaillon de chaque source (maquette).</summary>
+        static FormeIcone SymboleSource(EnergySource s)
+        {
+            switch (s)
+            {
+                case EnergySource.Nucleaire: return FormeIcone.Atome;
+                case EnergySource.Hydraulique: return FormeIcone.Goutte;
+                case EnergySource.Solaire: return FormeIcone.PanneauSolaire;
+                default: return FormeIcone.Helice; // eolien
+            }
+        }
+
+        /// <summary>Notes de la maquette graphique (puissance, pilotable, CO2 faible), sur 5. A valider par l'equipe.</summary>
+        static int[] NotesMaquette(EnergySource s)
+        {
+            switch (s)
+            {
+                case EnergySource.Nucleaire: return new[] { 5, 5, 4 };
+                case EnergySource.Hydraulique: return new[] { 3, 4, 5 };
+                case EnergySource.Solaire: return new[] { 2, 2, 5 };
+                default: return new[] { 2, 1, 5 }; // eolien
+            }
+        }
+
+        static readonly FormeIcone[] FormesParCritere = { FormeIcone.Eclair, FormeIcone.Onde, FormeIcone.Feuille };
+
+        /// <summary>
+        /// Met a jour la carte existante sans la reconstruire (mise en page, couleurs et notes deja saisies conservees) :
+        /// - asset de style : symbole de chaque critere et de chaque source s'il manque, notes de la maquette si toutes a 0 ;
+        /// - prefab PH_CarteSource : voir <see cref="Moderniser"/>.
+        /// Peut etre relance sans risque : ce qui est deja a jour n'est pas modifie.
+        /// </summary>
+        [MenuItem("Vulg'elec/Phase 1/Mettre a jour les cartes de source")]
+        public static void MettreAJourCartes()
+        {
+            CarteSourceStyle style = ChargerOuCreerStyle();
+            for (int i = 0; i < style.criteres.Length && i < FormesParCritere.Length; i++)
+                if (style.criteres[i].forme == FormeIcone.Aucune) style.criteres[i].forme = FormesParCritere[i];
+            foreach (CarteSourceStyle.Source s in style.sources)
+            {
+                if (s.forme == FormeIcone.Aucune && s.icone == null) s.forme = SymboleSource(s.source);
+                if (s.notes == null || s.notes.All(n => n == 0)) s.notes = NotesMaquette(s.source);
+            }
+            EditorUtility.SetDirty(style);
+
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(CheminPrefab) == null) ChargerOuCreerPrefab();
+            GameObject racine = PrefabUtility.LoadPrefabContents(CheminPrefab);
+            try
+            {
+                Moderniser(racine);
+                PrefabUtility.SaveAsPrefabAsset(racine, CheminPrefab);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(racine);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Cartes] Carte et style a jour ({CheminPrefab}, {CheminStyle}).");
+        }
+
+        /// <summary>
+        /// Passe une carte aux elements dessines par le code (idempotent) :
+        /// fond Image + Outline -> CadreBiseaute (surface) ; cadre -> CadreBiseaute (contour) ;
+        /// medaillon : disque sans Outline, anneau plein et anneau en pointilles (IconeVectorielle), symbole IconeVectorielle ;
+        /// icones Image des lignes de notes -> IconeVectorielle. Branche le tout sur CarteSourceUI.
+        /// </summary>
+        static void Moderniser(GameObject racine)
+        {
+            var ui = racine.GetComponent<CarteSourceUI>();
+            var so = new SerializedObject(ui);
+            Transform r = racine.transform;
+
+            // Fond : surface noire semi-transparente a coins coupes (couleur reglee dans l'asset de style).
+            Transform fond = r.Find("Fond");
+            if (fond != null)
+            {
+                RetirerOutline(fond);
+                if (fond.TryGetComponent(out Image image)) Object.DestroyImmediate(image);
+                if (!fond.TryGetComponent(out CadreBiseaute surface))
+                {
+                    surface = fond.gameObject.AddComponent<CadreBiseaute>();
+                    surface.raycastTarget = false;
+                    surface.ModeDessin = CadreBiseaute.Mode.Surface;
+                    surface.color = new Color(0f, 0f, 0f, 0.6f);
+                }
+                so.FindProperty("fond").objectReferenceValue = surface;
+            }
+
+            // Cadre : contour de la meme forme, juste au-dessus du fond.
+            Transform cadre = r.Find("Cadre");
+            if (cadre == null)
+            {
+                cadre = Vide("Cadre", r);
+                Etirer((RectTransform)cadre);
+                cadre.SetSiblingIndex(fond != null ? fond.GetSiblingIndex() + 1 : 0);
+            }
+            if (!cadre.TryGetComponent(out CadreBiseaute contour))
+            {
+                contour = cadre.gameObject.AddComponent<CadreBiseaute>();
+                contour.raycastTarget = false;
+                contour.ModeDessin = CadreBiseaute.Mode.Contour;
+            }
+            so.FindProperty("cadre").objectReferenceValue = contour;
+
+            // Medaillon : halo, disque, anneau plein, anneau en pointilles, symbole (dans cet ordre d'affichage).
+            Transform medaillon = r.Find("Medaillon");
+            if (medaillon != null)
+            {
+                Transform halo = medaillon.Find("Halo");
+                if (halo != null) so.FindProperty("halo").objectReferenceValue = halo.GetComponent<Graphic>();
+                Transform disque = medaillon.Find("Cercle");
+                if (disque != null)
+                {
+                    RetirerOutline(disque);
+                    so.FindProperty("fondMedaillon").objectReferenceValue = disque.GetComponent<Graphic>();
+                }
+                // Tailles : le dessin occupe 85 % de son carre ; anneau au bord du disque (104 px), pointilles un peu au-dela.
+                so.FindProperty("anneau").objectReferenceValue = Anneau(medaillon, "Anneau", FormeIcone.Cercle, 122f, disque);
+                so.FindProperty("pointilles").objectReferenceValue = Anneau(medaillon, "Pointilles", FormeIcone.CerclePointille, 137f, medaillon.Find("Anneau"));
+
+                Transform symbole = medaillon.Find("Icone");
+                if (symbole != null)
+                {
+                    if (symbole.TryGetComponent(out Image image)) Object.DestroyImmediate(image);
+                    if (!symbole.TryGetComponent(out IconeVectorielle vecto)) vecto = Icone(symbole.gameObject);
+                    symbole.SetAsLastSibling();
+                    so.FindProperty("icone").objectReferenceValue = vecto;
+                }
+            }
+
+            // Icones des notes.
+            SerializedProperty lignes = so.FindProperty("lignes");
+            for (int i = 0; i < lignes.arraySize; i++)
+            {
+                var ligne = lignes.GetArrayElementAtIndex(i).objectReferenceValue as Transform;
+                if (ligne == null) continue;
+                foreach (Transform icone in ligne)
+                {
+                    if (!icone.TryGetComponent(out Image image)) continue;
+                    Object.DestroyImmediate(image);
+                    Icone(icone.gameObject).Forme = i < FormesParCritere.Length ? FormesParCritere[i] : FormeIcone.Eclair;
+                }
+            }
+
+            SansVides(so.FindProperty("contours"));
+            SansVides(so.FindProperty("teintes"));
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Animation d'apparition : fondu + leger agrandissement de la carte, puis cascade des icones
+            // (symbole du medaillon, puis les notes ligne par ligne, dans l'ordre de lecture).
+            if (!racine.TryGetComponent(out CanvasGroup groupe)) groupe = racine.AddComponent<CanvasGroup>();
+            groupe.blocksRaycasts = false;
+            groupe.interactable = false;
+            if (!racine.TryGetComponent(out ApparitionUI apparition)) apparition = racine.AddComponent<ApparitionUI>();
+            var soA = new SerializedObject(apparition);
+            if (soA.FindProperty("reglages").objectReferenceValue == null)
+                soA.FindProperty("reglages").objectReferenceValue = ChargerOuCreerReglagesApparition();
+            soA.FindProperty("groupe").objectReferenceValue = groupe;
+            var elements = new System.Collections.Generic.List<Transform>();
+            Transform symboleMedaillon = r.Find("Medaillon/Icone");
+            if (symboleMedaillon != null) elements.Add(symboleMedaillon);
+            for (int i = 0; i < lignes.arraySize; i++)
+                if (lignes.GetArrayElementAtIndex(i).objectReferenceValue is Transform ligne)
+                    foreach (Transform icone in ligne) elements.Add(icone);
+            Remplir(soA.FindProperty("cascade"), elements);
+            soA.ApplyModifiedPropertiesWithoutUndo();
+
+            // Charte typographique (titre en Chakra Petch, le reste en Lexend), modifiable dans Phase1_ChartePolices.
+            foreach (TMP_Text t in racine.GetComponentsInChildren<TMP_Text>(true)) ChartePolicesBuilder.Attacher(t);
+        }
+
+        public const string CheminReglagesApparition = Phase1SceneBuilder.DossierReglages + "/Phase1_ApparitionCarte.asset";
+
+        /// <summary>Reglages de l'animation de la carte (cree une fois avec les valeurs par defaut, jamais ecrase).</summary>
+        public static ReglagesApparition ChargerOuCreerReglagesApparition()
+        {
+            var r = AssetDatabase.LoadAssetAtPath<ReglagesApparition>(CheminReglagesApparition);
+            if (r != null) return r;
+            r = ScriptableObject.CreateInstance<ReglagesApparition>();
+            AssetDatabase.CreateAsset(r, CheminReglagesApparition);
+            AssetDatabase.SaveAssets();
+            return r;
+        }
+
+        static IconeVectorielle Anneau(Transform medaillon, string nom, FormeIcone forme, float taille, Transform apres)
+        {
+            Transform t = medaillon.Find(nom);
+            if (t == null)
+            {
+                t = Vide(nom, medaillon);
+                Placer((RectTransform)t, Centre, Vector2.zero, new Vector2(taille, taille));
+                if (apres != null) t.SetSiblingIndex(apres.GetSiblingIndex() + 1);
+            }
+            if (!t.TryGetComponent(out IconeVectorielle vecto)) vecto = Icone(t.gameObject);
+            vecto.Forme = forme;
+            return vecto;
+        }
+
+        static void RetirerOutline(Transform t)
+        {
+            foreach (Outline o in t.GetComponents<Outline>()) Object.DestroyImmediate(o);
+        }
+
+        /// <summary>Retire d'une liste de references les elements supprimes.</summary>
+        static void SansVides(SerializedProperty liste)
+        {
+            for (int i = liste.arraySize - 1; i >= 0; i--)
+                if (liste.GetArrayElementAtIndex(i).objectReferenceValue == null) liste.DeleteArrayElementAtIndex(i);
+        }
+
+        static IconeVectorielle Icone(GameObject go)
+        {
+            var icone = go.AddComponent<IconeVectorielle>();
+            icone.raycastTarget = false; // la carte ne doit pas intercepter les rayons des manettes
+            return icone;
+        }
 
         public static GameObject ChargerOuCreerPrefab()
         {
@@ -130,7 +349,11 @@ namespace VulgElec.Phase1.EditorTools
                 rangee.childControlWidth = rangee.childControlHeight = false;
                 rangee.childForceExpandWidth = rangee.childForceExpandHeight = false;
                 for (int j = 0; j < IconesParLigne; j++)
-                    Img($"Icone_{j + 1}", ligne, Vector2.zero, new Vector2(44f, 44f), Color.white, Centre).preserveAspect = true;
+                {
+                    var symbole = Icone(Vide($"Icone_{j + 1}", ligne).gameObject);
+                    Placer(symbole.rectTransform, Centre, Vector2.zero, new Vector2(44f, 44f));
+                    symbole.Forme = FormesParCritere[i];
+                }
                 lignes[i] = ligne;
             }
 
@@ -142,6 +365,7 @@ namespace VulgElec.Phase1.EditorTools
             Remplir(so.FindProperty("contours"), contours);
             Remplir(so.FindProperty("lignes"), lignes);
             so.ApplyModifiedPropertiesWithoutUndo();
+            Moderniser(racine); // fond, cadre, anneaux et symbole dessines par le code
             return racine;
         }
 

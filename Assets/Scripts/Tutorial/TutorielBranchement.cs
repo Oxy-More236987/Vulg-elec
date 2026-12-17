@@ -28,8 +28,6 @@ namespace VulgElec.Tutoriel
             public Transform port;
             [Tooltip("Point de la piece qui doit coincider avec le port (ex. Attache_Prise du chargeur). Vide = la piece elle-meme.")]
             public Transform contact;
-            [Tooltip("Ligne du tableau de mission.")]
-            public string libelle;
 
             public XRBaseInteractable Saisie { get; set; }
 
@@ -68,9 +66,9 @@ namespace VulgElec.Tutoriel
         enum Etape { Approche, Objectif, Saisie, Prendre, Poser }
 
         [Header("Montage (etat reel lu a chaque image)")]
-        [SerializeField] Connexion cableCoteTelephone = new Connexion { libelle = "Embout vert dans le téléphone" };
-        [SerializeField] Connexion cableCoteChargeur = new Connexion { libelle = "Embout orange dans le chargeur" };
-        [SerializeField] Connexion chargeurDansPrise = new Connexion { libelle = "Chargeur dans la prise du mur" };
+        [SerializeField] Connexion cableCoteTelephone = new Connexion();
+        [SerializeField] Connexion cableCoteChargeur = new Connexion();
+        [SerializeField] Connexion chargeurDansPrise = new Connexion();
         [Tooltip("Ecart maximal (m) entre la piece et son port pour compter la connexion.")]
         [SerializeField, Min(0.001f)] float tolerance = 0.05f;
 
@@ -91,24 +89,29 @@ namespace VulgElec.Tutoriel
 
         [Header("Sous-titres")]
         [SerializeField] AlexSpeaker sousTitres;
-        [SerializeField] Replique consigneApproche = new Replique("Approche-toi de la table.");
-        [SerializeField] Replique consigneBranchement = new Replique("Relie le téléphone au chargeur, puis branche le chargeur à la prise.");
-        [SerializeField] Replique consigneSaisie = new Replique("Vise le câble et saisis-le à distance.");
-        [SerializeField] Replique consignePrendreVert = new Replique("Attrape l'embout vert du câble.");
-        [SerializeField] Replique consignePoserVert = new Replique("Amène l'embout vert sur le port vert du téléphone, puis relâche le bouton.");
-        [SerializeField] Replique consignePrendreOrange = new Replique("Attrape maintenant l'embout orange du câble.");
-        [SerializeField] Replique consignePoserOrange = new Replique("Amène l'embout orange sur le port orange du chargeur, puis relâche le bouton.");
-        [SerializeField] Replique consignePrendreChargeur = new Replique("Attrape le chargeur blanc posé sur la table.");
-        [SerializeField] Replique consignePoserChargeur = new Replique("Enfonce le chargeur dans la prise du mur, puis relâche le bouton.");
-        [SerializeField] Replique conclusionBranche = new Replique("Tout est bien branché… mais il n'y a pas de courant.");
-        [SerializeField] Replique conclusionCourant = new Replique("Il faut rétablir le courant dans la ville et la maison.", 8f);
+        [Tooltip("Textes du tutoriel (modifiables dans Assets/Contenu/TEXTES_DU_JEU.txt). " +
+                 "Seule source des textes du tutoriel.")]
+        [SerializeField] TutorielTextes textes;
+        static readonly Replique Vide = new Replique();
+        Replique Lire(System.Func<TutorielTextes, Replique> champ) => textes != null ? champ(textes) : Vide;
+        Replique consigneApproche => Lire(x => x.consigneApproche);
+        Replique consigneBranchement => Lire(x => x.consigneBranchement);
+        Replique consigneSaisie => Lire(x => x.consigneSaisie);
+        Replique consignePrendreVert => Lire(x => x.consignePrendreVert);
+        Replique consignePoserVert => Lire(x => x.consignePoserVert);
+        Replique consignePrendreOrange => Lire(x => x.consignePrendreOrange);
+        Replique consignePoserOrange => Lire(x => x.consignePoserOrange);
+        Replique consignePrendreChargeur => Lire(x => x.consignePrendreChargeur);
+        Replique consignePoserChargeur => Lire(x => x.consignePoserChargeur);
+        Replique conclusionBranche => Lire(x => x.conclusionBranche);
+        Replique conclusionCourant => Lire(x => x.conclusionCourant);
         [Tooltip("Rappel de la consigne en cours si rien ne change (s). 0 = pas de rappel.")]
         [SerializeField, Min(0f)] float delaiRappel = 15f;
 
-        [Header("Retours immediats (zone d'aide, sans couper la consigne)")]
-        [SerializeField] Replique aideReussite = new Replique("Bien branché !");
-        [SerializeField] Replique aideGachette = new Replique("Ça, c'est la gâchette. Pour attraper, serre le bouton sur le CÔTÉ de la manette, sous ton majeur.");
-        [SerializeField] Replique aideLache = new Replique("Tu as lâché trop tôt : la pièce est revenue à sa place. Garde le bouton serré jusqu'au port.");
+        // Retours immediats (zone d'aide, sans couper la consigne).
+        Replique aideReussite => Lire(x => x.aideReussite);
+        Replique aideGachette => Lire(x => x.aideGachette);
+        Replique aideLache => Lire(x => x.aideLache);
 
         [Header("Fin")]
         [Tooltip("Temps (s) pendant lequel le montage doit rester complet avant la conclusion : le joueur voit que le telephone ne charge pas.")]
@@ -328,11 +331,11 @@ namespace VulgElec.Tutoriel
         void MettreAJourTableau()
         {
             if (tableauMission == null) return;
-            var b = new System.Text.StringBuilder("<b>Mission : recharger le téléphone</b>\n");
+            var b = new System.Text.StringBuilder("<b>").Append(textes != null ? textes.titreMission : "").Append("</b>\n");
             bool prochaineMarquee = false;
             for (int i = 0; i < connexions.Length; i++)
             {
-                string ligne = $"{i + 1}. {connexions[i].libelle}";
+                string ligne = $"{i + 1}. {(textes != null ? textes.Etape(i) : "")}";
                 if (connexions[i].Branchee(tolerance)) b.Append("\n<color=#5BD16E><s>").Append(ligne).Append("</s>  OK</color>");
                 else if (!prochaineMarquee) { prochaineMarquee = true; b.Append("\n<color=#FFD54A><b>").Append(ligne).Append("</b></color>"); }
                 else b.Append("\n<color=#C8C8C8>").Append(ligne).Append("</color>");
