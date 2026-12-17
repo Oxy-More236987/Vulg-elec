@@ -41,6 +41,7 @@ namespace Olivini.EditorTools
         const string NomChambre = "Chambre_Greybox";
         const string NomJardin = "Exterieur_Jardin";
         const string NomLampe = "StandingLamp_01";
+        const string CheminLampe = "Interior/Misc/StandingLamp_01";
         const string NomAbatJour = "Cover_01";
         const string NomRacine = "Ambiance_PB06";
 
@@ -152,7 +153,9 @@ namespace Olivini.EditorTools
         // ------------------------------------------------------------------ 1. lampe
         static string AjouterLumiereLampe(GameObject chambre, Transform racine, PaletteOlivini palette, Bounds piece)
         {
-            Transform lampe = Chercher(chambre.transform, NomLampe);
+            // La lampe voulue : Chambre_Greybox > Interior > Misc > StandingLamp_01 (sinon, la premiere trouvee)
+            Transform lampe = chambre.transform.Find(CheminLampe);
+            if (lampe == null) lampe = Chercher(chambre.transform, NomLampe);
             Renderer abatJour = null;
             if (lampe != null)
             {
@@ -166,7 +169,7 @@ namespace Olivini.EditorTools
             {
                 Bounds b = abatJour.bounds;
                 pos = b.center - new Vector3(0f, b.extents.y * 0.3f, 0f);
-                info = "dans l'abat-jour de " + NomLampe;
+                info = "dans l'abat-jour de " + NomChambre + "/" + CheminLampe;
                 AbatJourLumineux(abatJour, palette);
             }
             else if (lampe != null)
