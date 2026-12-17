@@ -33,6 +33,24 @@ namespace GogoGaga.OptimizedRopesAndCables
         private Vector3 originLocalPosition;
         private Quaternion originLocalRotation;
         private bool snapped;
+        bool verrouillage;
+        InteractorHandedness main;
+        float derniereSortie = -100;
+        RopeEndSnap fiche;
+        UnityEngine.Animations.ParentConstraint suivi;
+        [Header("Insertion après acceptation par la prise XRI")]
+        [SerializeField, Min(.01f)] float dureeInsertion = .14f;
+        [SerializeField, Min(.01f)] float distanceDouce = .08f;
+        [SerializeField, Range(1,180)] float angleDoux = 75;
+        [SerializeField] AnimationCurve attraction = AnimationCurve.EaseInOut(0,0,1,1);
+        [Header("Retour après le délai de capture")]
+        [SerializeField, Min(.01f)] float dureeRetour = .48f;
+        [SerializeField, Min(0)] float hauteurArc = .035f;
+        [SerializeField] AnimationCurve retour = AnimationCurve.EaseInOut(0,0,1,1);
+        [SerializeField] RetourInteraction retourSensoriel = new RetourInteraction();
+
+        public bool Verrouillage => verrouillage;
+        public void Refuser() => retourSensoriel.Jouer(this, default, 2);
         private InteractionLayerMask originLayers;
         private bool originKinematic;
         private bool porteurBranche;   // le socketPorteur a pris une piece (elle peut ensuite se verrouiller et liberer le socket)
@@ -41,6 +59,9 @@ namespace GogoGaga.OptimizedRopesAndCables
         {
             grab = GetComponent<XRGrabInteractable>();
             rb = GetComponent<Rigidbody>();
+            suivi = GetComponent<UnityEngine.Animations.ParentConstraint>();
+            if (socketPorteur && socketPorteur.TryGetComponent<SocketObjectFilter>(out var filtre))
+                fiche = filtre.Fiche;
             originLayers = grab.interactionLayers;
             if (rb) originKinematic = rb.isKinematic;
 
@@ -53,6 +74,7 @@ namespace GogoGaga.OptimizedRopesAndCables
 
         private void OnDestroy()
         {
+            retourSensoriel.Liberer();
             if (socketPorteur) socketPorteur.selectEntered.RemoveListener(QuandPorteurBranche);
         }
 
@@ -60,68 +82,105 @@ namespace GogoGaga.OptimizedRopesAndCables
 
         public void OnSelectEntered(SelectEnterEventArgs args)
         {
+            if (snapped || verrouillage) return;
             StopAllCoroutines();
-
-            if (args.interactorObject is XRSocketInteractor && !snapped)
+            if (args.interactorObject is XRSocketInteractor prise)
             {
-                snapped = true;
-                grab.interactionLayers = 0;       // plus personne ne peut le prendre
-                StartCoroutine(LockRoutine());
+                verrouillage = true;
+                var cible = prise.GetAttachTransform(grab);
+                if (suivi) suivi.constraintActive = false;
+                StartCoroutine(Inserer(cible));
             }
+            else main = args.interactorObject.handedness;
         }
 
         public void OnSelectExited(SelectExitEventArgs args)
         {
-            if (snapped) return;
-            StartCoroutine(ReturnIfNotSnappedRoutine());
+            if (snapped || verrouillage || args.interactorObject is XRSocketInteractor) return;
+            derniereSortie = Time.time;
+            StartCoroutine(Retourner());
         }
 
-        /// <summary>
-        /// Réinitialise l'extrémité : retour au point d'origine, et elle redevient attrapable
-        /// (même si elle avait été snappée). A appeler depuis un autre script ou un UnityEvent.
-        /// </summary>
         public void ResetEnd()
         {
-            StopAllCoroutines();
-
-            // Si une main ou un socket la tient encore, on la libère
+            verrouillage = true;
             if (grab.isSelected && grab.interactionManager)
-            {
                 grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)grab);
-            }
-
-            snapped = false;
-            porteurBranche = false;
+            StopAllCoroutines();
+            porteurBranche = snapped = verrouillage = false;
+            main = default;
+            if (suivi) suivi.constraintActive = false;
             grab.interactionLayers = originLayers;
             grab.enabled = true;
             if (rb) rb.isKinematic = originKinematic;
-
             MoveToOrigin();
         }
 
-        private IEnumerator LockRoutine()
+        void Immobiliser()
         {
-            yield return null;
-            grab.enabled = false;                 // définitivement plus grabbable
-            if (rb) rb.isKinematic = true;        // reste à la position donnée par le socket
+            grab.interactionLayers = 0;
+            grab.enabled = false;
+            if (rb) rb.isKinematic = true;
         }
 
-        private IEnumerator ReturnIfNotSnappedRoutine()
+        IEnumerator Inserer(Transform cible)
         {
-            yield return new WaitForSeconds(snapGraceTime);   // le socket a-t-il pris l'objet ?
-
-            if (grab.isSelected || snapped) yield break;
-
-            if (socketPorteur != null && (socketPorteur.hasSelection || porteurBranche))
+            var depart = transform.position;
+            var rotation = transform.rotation;
+            var point = grab.attachTransform ? grab.attachTransform : transform;
+            var decalage = Quaternion.Inverse(rotation) * (point.position - depart);
+            var relatif = Quaternion.Inverse(point.rotation) * rotation;
+            float ecart = cible ? Vector3.Distance(point.position, cible.position) : 0;
+            float angle = cible ? Quaternion.Angle(point.rotation, cible.rotation) : 0;
+            float duree = dureeInsertion * (1 + .5f * Mathf.Clamp01(Mathf.Max(ecart / distanceDouce, angle / angleDoux)));
+            yield return null; // laisser XRI terminer SelectEntered avant de désactiver la saisie
+            Immobiliser();
+            for (float t = 0; cible; t += Time.deltaTime)
             {
-                // Branché par sa propre prise : même verrouillage que s'il avait été pris par un socket.
-                snapped = true;
-                grab.interactionLayers = 0;
-                StartCoroutine(LockRoutine());
-                yield break;
+                var fin = cible.rotation * relatif;
+                float k = t >= duree ? 1 : attraction.Evaluate(t / duree);
+                transform.SetPositionAndRotation(Vector3.Lerp(depart, cible.position - fin * decalage, k),
+                                                 Quaternion.Slerp(rotation, fin, k));
+                if (t >= duree) break;
+                yield return null;
             }
+            if (!cible) { ResetEnd(); yield break; }
+            if (suivi) suivi.constraintActive = true;
+            snapped = true;
+            verrouillage = false;
+            var porteur = cible.GetComponentInParent<RopeEndSnap>();
+            if (porteur && porteur.socketPorteur && porteur.fiche == this)
+                porteur.retourSensoriel.Jouer(porteur, porteur.main);
+            else retourSensoriel.Jouer(this, Time.time - derniereSortie < 1 ? main : default);
+        }
 
+        bool Connecte => porteurBranche || (fiche && (fiche.IsSnapped || fiche.Verrouillage)) || (socketPorteur && socketPorteur.hasSelection);
+
+        IEnumerator Retourner()
+        {
+            yield return new WaitForSeconds(snapGraceTime);
+            var depart = transform.position;
+            var rotation = transform.rotation;
+            for (float t = 0; ; t += Time.deltaTime)
+            {
+                if (grab.isSelected || snapped || verrouillage) yield break;
+                if (Connecte)
+                {
+                    snapped = true;
+                    Immobiliser();
+                    yield break;
+                }
+                if (rb) rb.isKinematic = true;
+                if (t >= dureeRetour) break;
+                float k = Mathf.Clamp01(retour.Evaluate(t / dureeRetour));
+                var fin = originParent ? originParent.TransformPoint(originLocalPosition) : originLocalPosition;
+                var rot = originParent ? originParent.rotation * originLocalRotation : originLocalRotation;
+                transform.SetPositionAndRotation(Vector3.Lerp(depart, fin, k) + Vector3.up * (4 * hauteurArc * k * (1-k)),
+                                                 Quaternion.Slerp(rotation, rot, k));
+                yield return null;
+            }
             MoveToOrigin();
+            if (rb) rb.isKinematic = originKinematic;
         }
 
         private void MoveToOrigin()

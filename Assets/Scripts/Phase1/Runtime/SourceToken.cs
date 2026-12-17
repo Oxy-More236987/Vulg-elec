@@ -41,6 +41,11 @@ namespace VulgElec.Phase1
         Quaternion rotationInitiale;
         Color[] couleursOrigine;
         Coroutine retour;
+        [SerializeField] RetourInteraction retourSensoriel = new RetourInteraction();
+        [SerializeField, Min(0)] float attenteRetour = .16f;
+        [SerializeField] AnimationCurve glissement = AnimationCurve.EaseInOut(0,0,1,1);
+        InteractorHandedness main;
+        void OnDestroy() => retourSensoriel.Liberer();
         bool tentativeEnCours;
         bool posePossible;
         bool assombrie;
@@ -166,7 +171,7 @@ namespace VulgElec.Phase1
                 foreach (IXRHoverInteractor h in grab.interactorsHovering)
                     if (!(h is XRSocketInteractor) && h is IXRSelectInteractor s && s.isSelectActive) { tente = true; break; }
             }
-            if (tente && !tentativeEnCours) TentativeRefusee?.Invoke(this);
+            if (tente && !tentativeEnCours) { retourSensoriel.Jouer(this, default, 2); TentativeRefusee?.Invoke(this); }
             tentativeEnCours = tente;
         }
 
@@ -174,6 +179,7 @@ namespace VulgElec.Phase1
         {
             if (args.interactorObject is XRSocketInteractor) return;
             if (retour != null) { StopCoroutine(retour); retour = null; }
+            main = args.interactorObject.handedness;
             Saisie?.Invoke(this);
         }
 
@@ -231,6 +237,7 @@ namespace VulgElec.Phase1
 
         IEnumerator Glisser(Vector3 pos, Quaternion rot, float duree)
         {
+            yield return new WaitForSeconds(attenteRetour);
             yield return Deplacer(pos, rot, duree, false);
             retour = null;
         }
@@ -241,7 +248,7 @@ namespace VulgElec.Phase1
             Quaternion r0 = transform.rotation;
             for (float t = 0f; t < 1f; t += Time.deltaTime / duree)
             {
-                float k = accelerer ? t * t : Mathf.SmoothStep(0f, 1f, t);
+                float k = accelerer ? t * t : glissement.Evaluate(t);
                 transform.SetPositionAndRotation(Vector3.Lerp(p0, pos, k), Quaternion.Slerp(r0, rot, k));
                 yield return null;
             }
@@ -255,6 +262,7 @@ namespace VulgElec.Phase1
             yield return Deplacer(pos, rot, dureeChute, true);
 
             // Impact : ancre au pied de la source, qui reste collee au sol pendant l'ecrasement.
+            retourSensoriel.Jouer(this, main, 1);
             Bounds b = Bornes;
             Vector3 ancre = new Vector3(b.center.x, b.min.y, b.center.z);
             FantomeSource.JouerOnde(this, ancre + Vector3.up * 0.002f, Mathf.Max(b.extents.x, b.extents.z), couleurOnde);

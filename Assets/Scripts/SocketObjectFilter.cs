@@ -12,6 +12,8 @@ public class SocketObjectFilter : MonoBehaviour, IXRSelectFilter
     [SerializeField] private XRBaseInteractable expectedObject;
 
     private XRSocketInteractor socket;
+    public GogoGaga.OptimizedRopesAndCables.RopeEndSnap Fiche =>
+        expectedObject ? expectedObject.GetComponent<GogoGaga.OptimizedRopesAndCables.RopeEndSnap>() : null;
 
     public bool canProcess => isActiveAndEnabled;
 
