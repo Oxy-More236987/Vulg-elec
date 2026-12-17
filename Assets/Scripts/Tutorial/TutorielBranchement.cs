@@ -393,10 +393,17 @@ namespace VulgElec.Tutoriel
 
         // ================================================================== pieces
 
-        /// <summary>Filtre de selection : la main ne prend que la piece de l'etape en cours ; les sockets sont toujours acceptes.</summary>
+        /// <summary>Filtre de selection : la main ne prend que la piece de l'etape en cours ; les prises suivent les étapes.</summary>
         public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable)
         {
-            if (interactor is XRSocketInteractor) return true;
+            if (interactor is XRSocketInteractor)
+            {
+                Connexion attendue = etape == Etape.Bloc ? chargeurDansPrise :
+                    etape == Etape.Cable ? cableCoteChargeur :
+                    etape == Etape.Telephone ? cableCoteTelephone : null;
+                return attendue != null && ReferenceEquals(attendue.Saisie, interactable) &&
+                       attendue.port && attendue.port.IsChildOf(interactor.transform);
+            }
             return pieceAutorisee != null && ReferenceEquals(interactable, pieceAutorisee);
         }
 

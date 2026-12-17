@@ -21,6 +21,7 @@ namespace VulgElec.Tutoriel
         [SerializeField, Min(.05f)] float rayon = .28f;
         [SerializeField, Min(.001f)] float epaisseur = .009f;
         [SerializeField, Min(.05f)] float disparition = .55f;
+        Mesh cube;
         Renderer jauge;
         GameObject croix;
         LineRenderer cercle;
@@ -29,14 +30,13 @@ namespace VulgElec.Tutoriel
 
         Renderer Barre(float x, float z, float w, float h, float angle = 0)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Jauge_Batterie";
-            Destroy(go.GetComponent<Collider>());
+            var go = new GameObject("Jauge_Batterie");
+            go.AddComponent<MeshFilter>().sharedMesh = cube;
             go.transform.SetParent(ecran.parent, false);
             go.transform.localPosition = ecran.localPosition + new Vector3(x,.0009f,z);
             go.transform.localRotation = Quaternion.Euler(0,angle,0);
             go.transform.localScale = new Vector3(w,.00035f,h);
-            var r = go.GetComponent<Renderer>();
+            var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = indicateur;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Phase1Visuals.Teinter(r, cadre);
@@ -45,7 +45,8 @@ namespace VulgElec.Tutoriel
 
         void Start()
         {
-            if (!indicateur || !ecran) return;
+            if (!indicateur || !ecran || !ecran.TryGetComponent<MeshFilter>(out var filtre)) return;
+            cube = filtre.sharedMesh;
             foreach (float signe in new[]{-1f,1f})
             {
                 Barre(0, signe*.011f,.041f,.002f);

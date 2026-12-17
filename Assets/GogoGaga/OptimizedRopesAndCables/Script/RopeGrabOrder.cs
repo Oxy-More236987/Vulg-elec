@@ -55,8 +55,8 @@ public class RopeGrabOrder : MonoBehaviour
             allowB = firstEnd == RopeEnd.B;
         }
 
-        SetGrab(grabA, allowA);
-        SetGrab(grabB, allowB);
+        if (!snapA.Verrouillage) SetGrab(grabA, allowA);
+        if (!snapB.Verrouillage) SetGrab(grabB, allowB);
     }
 
     private void SetGrab(XRGrabInteractable grab, bool allowed)
