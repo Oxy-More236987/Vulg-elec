@@ -68,7 +68,7 @@ Bonjour, bienvenue dans ce tutoriel !
 # Quand : Étape 2 (AUDIO 02) : regarder ses manettes. Redite en rappel tant qu'il ne les regarde pas 3 s.
 [tuto.02.regarder_manettes]
 Regarde tes manettes : des indications t'expliquent à quoi servent les boutons.
-Pour saisir un objet, appuie sur le bouton situé sur le côté de la manette, sous ton majeur.
+Pour saisir un objet, serre le bouton latéral sous ton majeur.
 Garde le bouton enfoncé pour maintenir l'objet dans ta main.
 
 # Quand : Étape 3 (AUDIO 03) : brancher le bloc d'alimentation dans la prise du mur.
@@ -82,7 +82,7 @@ Super, tu as réussi ta première action en VR.
 
 # Quand : Étape 3 (AUDIO 05) : le bloc a été lâché avant d'être branché.
 [tuto.05.echec_bloc]
-Il faut garder la gâchette enfoncée pour ne pas faire tomber l'objet.
+Garde le bouton latéral enfoncé.
 Réessaie de saisir l'objet et de l'amener à la prise en un seul mouvement.
 
 # Quand : Étape 4 (AUDIO 06) : chercher le câble sur l'étagère.
@@ -95,17 +95,16 @@ Bien ! Maintenant, essaie de le saisir à distance.
 
 # Quand : Étape 5 (AUDIO 08) : le câble vient d'être saisi à distance.
 [tuto.08.deplacer_cable]
-Tu peux déplacer l'objet avec le joystick de ta manette en maintenant la gâchette pour saisir l'objet.
+Garde le bouton latéral enfoncé. Avec le joystick, rapproche ou éloigne le câble.
 Essaie maintenant de brancher le câble au bloc d'alimentation.
 
 # Quand : Étape 5 réussie (AUDIO 09) : câble branché au bloc.
 [tuto.09.reussite_cable]
-Génial, tu as réussi à déplacer un objet à distance.
+Bravo, le câble est en place !
 
 # Quand : Étape 5 (AUDIO 10) : le câble a été lâché avant d'être branché.
 [tuto.10.echec_cable]
-Il faut bien penser à maintenir la gâchette sous le majeur pour saisir l'objet et éviter qu'il tombe.
-Réessaie sans lâcher la gâchette.
+Réessaie en gardant le bouton latéral sous ton majeur enfoncé.
 
 # Quand : Étape 6 (AUDIO 11) : brancher le téléphone au câble.
 [tuto.11.brancher_telephone]
@@ -122,7 +121,7 @@ Il faut rétablir le courant dans la ville et la maison.
 # Quand : Étape 8 (AUDIO 13) : apprendre à se téléporter.
 [tuto.13.teleportation]
 Excellent, tu sais maintenant saisir et déplacer des objets en VR.
-Pour te téléporter, utilise la gâchette située sous ton index.
+Pour te téléporter, utilise la gâchette sous ton index.
 
 # Quand : Étape 8 (AUDIO 14) : chercher le téléporteur. Redite au plus tôt 20 s après sa fin, tant que le joueur ne s'est pas téléporté.
 [tuto.14.chercher_teleporteur]
@@ -139,7 +138,7 @@ Voici notre ville. Elle a besoin d'électricité, le jour comme la nuit.
 
 # Quand : Le joueur appuie sur la gâchette (index) en visant la pièce au lieu du bouton du côté.
 [tuto.retour.gachette]
-Ça, c'est la gâchette. Pour attraper, serre le bouton sur le CÔTÉ de la manette, sous ton majeur.
+Pour saisir, serre le bouton latéral sous ton majeur.
 
 
 
@@ -191,7 +190,7 @@ Coupure ! La ville consomme plus que ce que tes sources produisent.
 
 # Quand : Première coupure seulement : la leçon sur l'équilibre production / consommation.
 [coupure.lecon]
-Production et consommation doivent être égales à chaque instant, sinon c'est la coupure.
+Ici, si on ne produit pas assez, la ville s'éteint. En réalité, le réseau peut s'ajuster.
 
 # Quand : Coupure dont la cause est : Lac vide.
 [explication.lac_vide]
@@ -397,32 +396,20 @@ Mélanger les sources, c'est plus sûr que de compter sur une seule.
 === PHASE 1 · USINE À CHARBON (RECAP PÉDAGOGIQUE)
 =====================================================================================
 # Après le récapitulatif, le joueur pose lui-même l'usine à charbon sur le dernier socle libre.
-# Alex explique ensuite pourquoi on la garde : toutes les sources sont nécessaires.
+# Alex présente une option pilotable et ses émissions.
 # Liste modifiable : [charbon.explication.1], [charbon.explication.2]… (ajoutez ou enlevez des blocs).
 
 # Quand : Après le récapitulatif : Alex demande de poser l'usine à charbon sur le dernier socle.
 [charbon.consigne]
 Il reste une dernière centrale : pose toi-même l'usine à charbon sur le socle libre.
 
-# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 1 sur 5)
+# Quand : L'usine à charbon vient d'être posée : Alex explique son rôle et ses émissions (phrase 1 sur 2)
 [charbon.explication.1]
-L'usine à charbon se pilote : elle monte vite en puissance quand la demande grimpe.
+On peut ajuster la production d'une centrale à charbon à la demande.
 
-# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 2 sur 5)
+# Quand : Le coût environnemental du charbon (phrase 2 sur 2)
 [charbon.explication.2]
-Elle comble les gros pics de consommation, quand les autres sources ne suffisent plus.
-
-# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 3 sur 5)
-[charbon.explication.3]
-Mais elle pollue beaucoup : c'est la centrale qui émet le plus de CO<sub>2</sub>.
-
-# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 4 sur 5)
-[charbon.explication.4]
-Alors on l'allume le moins possible, mais on la garde prête en secours.
-
-# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 5 sur 5)
-[charbon.explication.5]
-Nucléaire, barrage, soleil, vent, charbon : chacun a son rôle, tous sont nécessaires.
+Mais elle émet beaucoup de CO<sub>2</sub>. Avec un bon mix, on peut s'en passer ici.
 
 
 =====================================================================================
@@ -478,7 +465,7 @@ Attends la fin de l'explication avant d'appuyer sur le bouton.
 
 # Quand : Aide pour prendre une source, après 15 s sans action.
 [guide.prendre.15s]
-Approche ta main d'une source et serre la gâchette latérale.
+Approche ta main d'une source et serre le bouton latéral sous ton majeur.
 
 # Quand : Aide pour prendre une source, après 30 s.
 [guide.prendre.30s]
@@ -510,7 +497,7 @@ Le bouton est juste devant toi : enfonce-le avec ton doigt.
 
 # Quand : Aide pour appuyer sur le bouton, après 45 s.
 [guide.bouton.45s]
-Tu peux aussi le viser et appuyer sur la gâchette.
+Tu peux aussi le viser et appuyer sur la gâchette sous ton index.
 
 
 =====================================================================================

@@ -23,9 +23,8 @@ MonoBehaviour:
     textePrononce: 
   regarderManettes:
     texte: "Regarde tes manettes : des indications t'expliquent \xE0 quoi servent
-      les boutons.\nPour saisir un objet, appuie sur le bouton situ\xE9 sur le c\xF4t\xE9
-      de la manette, sous ton majeur.\nGarde le bouton enfonc\xE9 pour maintenir
-      l'objet dans ta main."
+      les boutons.\nPour saisir un objet, serre le bouton lat\xE9ral sous ton majeur.\nGarde
+      le bouton enfonc\xE9 pour maintenir l'objet dans ta main."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
@@ -41,8 +40,8 @@ MonoBehaviour:
     duree: 0
     textePrononce: 
   echecBloc:
-    texte: "Il faut garder la g\xE2chette enfonc\xE9e pour ne pas faire tomber l'objet.\nR\xE9essaie
-      de saisir l'objet et de l'amener \xE0 la prise en un seul mouvement."
+    texte: "Garde le bouton lat\xE9ral enfonc\xE9.\nR\xE9essaie de saisir l'objet
+      et de l'amener \xE0 la prise en un seul mouvement."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
@@ -57,20 +56,19 @@ MonoBehaviour:
     duree: 0
     textePrononce: 
   deplacerCable:
-    texte: "Tu peux d\xE9placer l'objet avec le joystick de ta manette en maintenant
-      la g\xE2chette pour saisir l'objet.\nEssaie maintenant de brancher le c\xE2ble
-      au bloc d'alimentation."
+    texte: "Garde le bouton lat\xE9ral enfonc\xE9. Avec le joystick, rapproche ou
+      \xE9loigne le c\xE2ble.\nEssaie maintenant de brancher le c\xE2ble au bloc
+      d'alimentation."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
   reussiteCable:
-    texte: "G\xE9nial, tu as r\xE9ussi \xE0 d\xE9placer un objet \xE0 distance."
+    texte: "Bravo, le c\xE2ble est en place !"
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
   echecCable:
-    texte: "Il faut bien penser \xE0 maintenir la g\xE2chette sous le majeur pour
-      saisir l'objet et \xE9viter qu'il tombe.\nR\xE9essaie sans l\xE2cher la g\xE2chette."
+    texte: "R\xE9essaie en gardant le bouton lat\xE9ral sous ton majeur enfonc\xE9."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
@@ -91,7 +89,7 @@ MonoBehaviour:
     textePrononce: 
   teleportation:
     texte: "Excellent, tu sais maintenant saisir et d\xE9placer des objets en VR.\nPour
-      te t\xE9l\xE9porter, utilise la g\xE2chette situ\xE9e sous ton index."
+      te t\xE9l\xE9porter, utilise la g\xE2chette sous ton index."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
@@ -114,8 +112,7 @@ MonoBehaviour:
     duree: 0
     textePrononce: 
   aideGachette:
-    texte: "\xC7a, c'est la g\xE2chette. Pour attraper, serre le bouton sur le C\xD4T\xC9
-      de la manette, sous ton majeur."
+    texte: "Pour saisir, serre le bouton lat\xE9ral sous ton majeur."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 

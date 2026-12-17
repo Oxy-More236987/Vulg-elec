@@ -37,6 +37,6 @@ public class SocketObjectFilter : MonoBehaviour, IXRSelectFilter
     public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable)
     {
         return expectedObject != null &&
-               interactable == expectedObject;
+               ReferenceEquals(interactable, expectedObject);
     }
 }

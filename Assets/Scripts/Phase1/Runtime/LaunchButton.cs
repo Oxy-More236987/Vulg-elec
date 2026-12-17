@@ -62,7 +62,7 @@ namespace VulgElec.Phase1
 
         bool arme;
         Vector3 positionHaute;
-        Coroutine animation;
+        Coroutine animationBouton;
         float hauteurSurface = 0.03f; // dessus du capuchon, dans le repere du bouton
         float rayonFrappe = 0.06f;
         float dernierAppuiPhysique = -10f;
@@ -91,7 +91,7 @@ namespace VulgElec.Phase1
         {
             if (interactable != null) interactable.selectEntered.RemoveListener(OnSelection);
             if (capuchon != null) capuchon.localPosition = positionHaute;
-            animation = null;
+            animationBouton = null;
             positionsPrecedentes.Clear();
         }
 
@@ -121,14 +121,14 @@ namespace VulgElec.Phase1
             arme = false;
             Etat = EtatBouton.EnCours;
             AppliquerCouleur();
-            if (animation == null) Enfoncer();
+            if (animationBouton == null) Enfoncer();
         }
 
         /// <summary>Remet le bouton en position haute (relance).</summary>
         public void Reinitialiser()
         {
-            if (animation != null) StopCoroutine(animation);
-            animation = null;
+            if (animationBouton != null) StopCoroutine(animationBouton);
+            animationBouton = null;
             if (capuchon != null) capuchon.localPosition = positionHaute;
         }
 
@@ -236,8 +236,8 @@ namespace VulgElec.Phase1
         void Enfoncer()
         {
             if (capuchon == null || !isActiveAndEnabled) return;
-            if (animation != null) StopCoroutine(animation);
-            animation = StartCoroutine(Animer());
+            if (animationBouton != null) StopCoroutine(animationBouton);
+            animationBouton = StartCoroutine(Animer());
         }
 
         IEnumerator Animer()
@@ -257,7 +257,7 @@ namespace VulgElec.Phase1
                 yield return null;
             }
             capuchon.localPosition = positionHaute;
-            animation = null;
+            animationBouton = null;
         }
     }
 }
