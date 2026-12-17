@@ -28,7 +28,8 @@
 #   Ailleurs, n'ajoutez pas de nouvelles clés : le jeu ne saurait pas quand les dire.
 #
 #   VOIX D'ALEX
-#   Une phrase modifiée perd sa voix enregistrée : le sous-titre s'affiche seul,
+#   Une phrase modifiée perd sa voix enregistrée : elle n'est plus dite (seulement écrite si les
+#   sous-titres de debug sont cochés dans l'Inspector de l'AlexSpeaker),
 #   pour qu'Alex ne dise pas l'ancienne phrase. Pour la phase 1, régénérez la voix avec
 #   le menu Vulg'elec > Phase 1 > Voix d'Alex (les phrases sans voix y sont listées).
 #

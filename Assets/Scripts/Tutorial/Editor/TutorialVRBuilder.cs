@@ -233,10 +233,8 @@ namespace VulgElec.Tutoriel.EditorTools
             GameObject st = scene.GetRootGameObjects().First(g => g.name == "PH_SousTitres");
             st.transform.position = DepartJoueur + new Vector3(0f, 1.2f, 1f);
             var sousTitres = st.AddComponent<AlexSpeaker>();
-            Set(sousTitres, "sousTitre", Trouver(st.transform, "SousTitre").GetComponent<TMPro.TMP_Text>());
-            Set(sousTitres, "fondSousTitre", Trouver(st.transform, "Fond").gameObject);
-            Set(sousTitres, "texteAide", Trouver(st.transform, "Aide").GetComponent<TMPro.TMP_Text>());
-            Set(sousTitres, "fondAide", Trouver(st.transform, "FondAide").gameObject);
+            // Plus de bulles : sous-titres de debug (style des cartes), masques tant que « Afficher Sous Titres » est decoche.
+            SousTitresDebugBuilder.Relier(sousTitres, SousTitresDebugBuilder.Construire(st.transform));
             // Voix d'Alex (fichiers Assets/Tutorial/Voix/Tuto_<champ>.mp3) : source 2D, le panneau suit deja la tete.
             var voix = st.AddComponent<AudioSource>();
             voix.playOnAwake = false;

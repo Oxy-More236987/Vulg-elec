@@ -1042,17 +1042,12 @@ namespace VulgElec.Phase1.EditorTools
             if (cam != null) lazy.target = cam.transform;
             lazy.targetOffset = new Vector3(0f, -0.28f, 1.1f);
             lazy.rotationFollowMode = LazyFollow.RotationFollowMode.LookAtWithWorldUp;
-            var fond = Prim(PrimitiveType.Quad, "Fond", st.transform, new Vector3(0f, 0f, 0.005f), new Vector3(0.95f, 0.15f, 1f), "PH_M_Panneau");
-            var texte = Texte("SousTitre", st.transform, Vector3.zero, "", 0.3f, new Vector2(0.9f, 0.14f), Color.white);
-            var fondAide = Prim(PrimitiveType.Quad, "FondAide", st.transform, new Vector3(0f, 0.13f, 0.005f), new Vector3(0.95f, 0.09f, 1f), "PH_M_Jauge");
-            var aide = Texte("Aide", st.transform, new Vector3(0f, 0.13f, 0f), "", 0.24f, new Vector2(0.9f, 0.08f), new Color(1f, 0.85f, 0.3f));
+            // Plus de bulles de dialogue : sous-titres de debug au style des cartes, masques par defaut (case dans l'AlexSpeaker).
+            SousTitresDebugBuilder.Elements panneau = SousTitresDebugBuilder.Construire(st.transform);
 
             var speaker = alex.gameObject.AddComponent<AlexSpeaker>();
-            Set(speaker, "sousTitre", texte);
-            Set(speaker, "fondSousTitre", fond);
+            SousTitresDebugBuilder.Relier(speaker, panneau);
             Set(speaker, "voix", audio);
-            Set(speaker, "texteAide", aide);
-            Set(speaker, "fondAide", fondAide);
             Set(speaker, "visuel", tete.transform);
             return speaker;
         }
