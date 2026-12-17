@@ -98,6 +98,10 @@ namespace VulgElec.Phase1
         [Header("Aides courtes (une seule fois par type de geste)")]
         public Replique aideSourceVerrouillee;
         public Replique aideSourceFixee;
+        [Tooltip("Source relachee sur un socle reserve a une autre source (ex. le socle de la riviere, reserve au barrage).")]
+        public Replique aideEmplacementReserve;
+        [Tooltip("Source qui a son propre emplacement (ex. le barrage) relachee sur un autre socle.")]
+        public Replique aideSourceReservee;
         public Replique aideMoletteIndisponible;
         [Tooltip("Paliers du guide : index 0 = 15 s, 1 = 30 s, 2 = 45 s, pour l'action « prendre ».")]
         public List<Replique> guidePrendre = new List<Replique>();

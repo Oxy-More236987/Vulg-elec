@@ -406,6 +406,14 @@ Une source à la fois ! Teste d'abord celle que tu viens de poser.
 [aide.source_fixee]
 Cette source reste branchée : on garde les sources déjà posées.
 
+# Quand : Le joueur lâche une source sur un emplacement réservé à une autre (ex. une éolienne sur l'eau, réservée au barrage).
+[aide.emplacement_reserve]
+Cet emplacement sur l'eau est réservé au barrage. Choisis un autre socle.
+
+# Quand : Le joueur lâche une source qui a son propre emplacement ailleurs (ex. le barrage loin de l'eau).
+[aide.source_reservee]
+Le barrage a besoin d'eau : pose-le sur l'emplacement de la rivière.
+
 # Quand : Le joueur appuie sur le bouton pendant une explication.
 [aide.bouton_indisponible]
 Attends la fin de l'explication avant d'appuyer sur le bouton.

@@ -137,6 +137,7 @@ namespace VulgElec.Phase1.EditorTools
             Set(director, "dialogue", dialogue);
             SetListe(director, "sources", sources.Cast<Object>().ToList());
             SetListe(director, "socles", socles.Cast<Object>().ToList());
+            NiveauRiviereBuilder.Construire(monde); // riviere : niveau cote amont du barrage, selon la reserve du lac
             Set(director, "boutonLancement", bouton);
             SetListe(director, "halosSources", halos.Cast<Object>().ToList());
             Set(director, "haloBouton", haloBouton);
@@ -979,8 +980,8 @@ namespace VulgElec.Phase1.EditorTools
             var lumiere = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID).FirstOrDefault(l => l.type == LightType.Directional);
             Set(monde, "lumiereSoleil", lumiere);
 
-            GameObject eau = GameObject.Find("Maquette_Eau");
-            Set(monde, "surfaceLac", eau != null ? eau.transform : null);
+            // L'eau ne baisse plus d'un bloc : NiveauRiviere la baisse cote amont du barrage (NiveauRiviereBuilder).
+            Set(monde, "surfaceLac", null);
             Set(monde, "remplissageLac", remplissageLac);
             Set(monde, "texteLac", texteLac);
 

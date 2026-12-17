@@ -195,7 +195,7 @@ namespace VulgElec.Phase1.EditorTools
 
                     case 2: // pose sur un socle libre
                         var tok = Token(Ordre[essai]);
-                        socleCible = dir.Socles.First(s => s.EstLibre);
+                        socleCible = dir.Socles.First(s => s.EstLibre && dir.SourceAdmise(tok, s));
                         Placer(tok, socleCible);
                         Verifier(dir.SoclePourPose(tok) == socleCible, $"{tok.Source} tenue pres d'un socle libre : pose proposee (changement de couleur)");
                         Relacher(tok);
@@ -220,7 +220,7 @@ namespace VulgElec.Phase1.EditorTools
                             Verifier(!autre.Process(null, null), "autre source verrouillee jusqu'a la relance");
                             autreOrigine = autre.transform.position;
                             autreTest = autre;
-                            Placer(autre, dir.Socles.First(s => s.EstLibre));
+                            Placer(autre, dir.Socles.First(s => s.EstLibre && dir.SourceAdmise(autre, s)));
                             Verifier(dir.SoclePourPose(autre) == null, "source verrouillee pres d'un socle : aucune pose proposee");
                             Relacher(autre);
                         }

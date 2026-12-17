@@ -242,15 +242,47 @@ namespace VulgElec.Phase1
 
         bool PoseAutorisee(SourceToken source, SourceSocket socle)
         {
-            return Etat == Phase1Etat.AttentePose && !progres.SourcePoseePourEssaiCourant
-                   && source.SaisieAutorisee && !source.EnRetour && !progres.EstPosee(source.Source);
+            return PoseOuverte(source) && SourceAdmise(source, socle);
+        }
+
+        bool PoseOuverte(SourceToken source) =>
+            Etat == Phase1Etat.AttentePose && !progres.SourcePoseePourEssaiCourant
+            && source.SaisieAutorisee && !source.EnRetour && !progres.EstPosee(source.Source);
+
+        /// <summary>
+        /// Restrictions des socles (reglees dans l'Inspector de chaque SourceSocket) : le socle doit accepter la source,
+        /// et une source qui a un emplacement exclusif (ex. le barrage sur l'eau) ne peut aller que la.
+        /// </summary>
+        public bool SourceAdmise(SourceToken source, SourceSocket socle)
+        {
+            if (source == null || socle == null || !socle.AutoriseSource(source.Source)) return false;
+            if (socle.EstReservePour(source.Source)) return true;
+            foreach (SourceSocket autre in socles)
+                if (autre != null && autre != socle && autre.EstReservePour(source.Source)) return false;
+            return true;
         }
 
         void OnSourceSaisie(SourceToken s)
         {
             if (Etat != Phase1Etat.AttentePose) return;
             AfficherHalos(false, false);
-            guide?.Attendre(ActionAttendue.Poser, MarqueursSoclesLibres());
+            // Seuls les socles compatibles avec la source tenue restent mis en valeur.
+            foreach (SourceSocket socle in socles) if (socle != null) socle.MettreEnValeur(SourceAdmise(s, socle));
+            guide?.Attendre(ActionAttendue.Poser, MarqueursSoclesLibres(s));
+        }
+
+        /// <summary>Source relachee sur un socle libre qui la refuse (restriction) : Alex explique pourquoi.</summary>
+        void ExpliquerRefus(SourceToken s)
+        {
+            if (!PeutAider() || !PoseOuverte(s)) return;
+            foreach (SourceSocket socle in socles)
+            {
+                if (socle == null || !socle.EstLibre || socle.Distance(s) > socle.Seuil || SourceAdmise(s, socle)) continue;
+                // Socle reserve a d'autres sources, ou source qui a son propre emplacement ailleurs.
+                Replique r = socle.AutoriseSource(s.Source) ? dialogue.aideSourceReservee : dialogue.aideEmplacementReserve;
+                alex.Aider(r);
+                return;
+            }
         }
 
         /// <summary>Socle libre le plus proche qui accepterait la source si elle etait relachee maintenant (sinon null).</summary>
@@ -286,6 +318,7 @@ namespace VulgElec.Phase1
             // Pose decidee au relachement, par la distance (les socles n'ont plus de collider).
             SourceSocket socle = SoclePourPose(s);
             if (socle != null && socle.Poser(s)) return;
+            ExpliquerRefus(s);
             StartCoroutine(VerifierPose(s));
         }
 
@@ -296,6 +329,7 @@ namespace VulgElec.Phase1
             s.RevenirASaPlace();
             if (Etat == Phase1Etat.AttentePose && !progres.SourcePoseePourEssaiCourant)
             {
+                foreach (SourceSocket socle in socles) if (socle != null) socle.MettreEnValeur(true);
                 AfficherHalos(true, false);
                 guide?.Attendre(ActionAttendue.Prendre, HalosDisponibles());
             }
@@ -551,10 +585,10 @@ namespace VulgElec.Phase1
                 if (halosSources[i] != null && halosSources[i].gameObject.activeSelf) yield return halosSources[i];
         }
 
-        IEnumerable<Transform> MarqueursSoclesLibres()
+        IEnumerable<Transform> MarqueursSoclesLibres(SourceToken tenue = null)
         {
             foreach (SourceSocket s in socles)
-                if (s != null && s.EstLibre && s.transform.childCount > 0)
+                if (s != null && s.EstLibre && s.transform.childCount > 0 && (tenue == null || SourceAdmise(tenue, s)))
                     yield return s.transform.Find("SnapMarker") ?? s.transform.GetChild(0);
         }
 

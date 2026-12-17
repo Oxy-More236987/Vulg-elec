@@ -180,6 +180,10 @@ namespace VulgElec.Phase1.EditorTools
                 c.NouvelleSection("PHASE 1 · AIDES", "Petits messages d'aide. Les « guide » s'affichent si le joueur ne fait rien pendant 15, 30 puis 45 secondes.");
                 c.Replique(d, "aide.source_verrouillee", "aideSourceVerrouillee", "Le joueur veut prendre une autre source avant d'avoir testé la sienne.");
                 c.Replique(d, "aide.source_fixee", "aideSourceFixee", "Le joueur essaie de retirer une source déjà posée.");
+                c.Replique(d, "aide.emplacement_reserve", "aideEmplacementReserve",
+                    "Le joueur lâche une source sur un emplacement réservé à une autre (ex. une éolienne sur l'eau, réservée au barrage).");
+                c.Replique(d, "aide.source_reservee", "aideSourceReservee",
+                    "Le joueur lâche une source qui a son propre emplacement ailleurs (ex. le barrage loin de l'eau).");
                 c.Replique(d, "aide.bouton_indisponible", "aideMoletteIndisponible", "Le joueur appuie sur le bouton pendant une explication.");
                 string[] paliers = { "15s", "30s", "45s" };
                 string[] apres = { "après 15 s sans action", "après 30 s", "après 45 s" };

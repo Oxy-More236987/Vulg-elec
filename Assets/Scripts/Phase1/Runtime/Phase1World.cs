@@ -87,6 +87,11 @@ namespace VulgElec.Phase1
 
         public bool ExportAffiche => export;
         public float NiveauLac { get; private set; } = 1f;
+        /// <summary>
+        /// Reserve du lac du barrage (0 vide, 1 plein) a chaque changement ; immediat = remise a zero (pas de transition).
+        /// Les visuels (ex. NiveauRiviere) s'y abonnent : la simulation reste la seule source de verite.
+        /// </summary>
+        public event System.Action<float, bool> NiveauLacChange;
 
         /// <summary>
         /// Meteo du scenario a l'heure affichee (lue dans les reglages, jamais recalculee ailleurs).
@@ -183,7 +188,7 @@ namespace VulgElec.Phase1
         {
             if (reglages == null) return;
             AppliquerHeure(reglages.heureDebut, true);
-            AppliquerLac(1f);
+            AppliquerLac(1f, true);
             AfficherExport(false);
         }
 
@@ -302,9 +307,11 @@ namespace VulgElec.Phase1
             RenderSettings.fogColor = Color.Lerp(brouillard, ciel.GetColor(IdCouleurHorizonNuit), nuit);
         }
 
-        void AppliquerLac(float fraction)
+        void AppliquerLac(float fraction, bool immediat = false)
         {
+            float avant = NiveauLac;
             NiveauLac = Mathf.Clamp01(fraction);
+            if (immediat || !Mathf.Approximately(avant, NiveauLac)) NiveauLacChange?.Invoke(NiveauLac, immediat);
             if (surfaceLac != null) surfaceLac.position = positionLacPlein + Vector3.down * (baisseLacVide * (1f - NiveauLac));
             if (remplissageLac != null)
             {

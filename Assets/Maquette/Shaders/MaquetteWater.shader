@@ -24,6 +24,15 @@ Shader "Maquette/Water"
         _LakeDrift ("Lac : derive tres lente", Float) = 0.01
         _LakeSpecPower ("Lac : brillance (nettete)", Range(8, 512)) = 200
         _LakeSkyMix ("Lac : reflet du ciel", Range(0, 1)) = 0.6
+
+        // Niveau cote amont du barrage : pilote par le composant NiveauRiviere (0 = aucun effet).
+        [HideInInspector] _DrainAmount ("Vidange (0 plein, 1 vide)", Range(0, 1)) = 0
+        [HideInInspector] _DrainDepth ("Vidange : baisse a vide (m)", Float) = 0
+        [HideInInspector] _DrainFade ("Vidange : transparence a vide", Range(0, 1)) = 0
+        [HideInInspector] _DrainNarrow ("Vidange : retrecissement a vide", Range(0, 1)) = 0
+        [HideInInspector] _DrainSoftness ("Vidange : largeur de transition (m)", Float) = 0.03
+        [HideInInspector] _DrainOrigin ("Vidange : point du barrage (monde, xz)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _DrainDir ("Vidange : direction amont (monde, xz)", Vector) = (0, 0, 1, 0)
     }
 
     SubShader
@@ -69,6 +78,13 @@ Shader "Maquette/Water"
                 float _LakeDrift;
                 half _LakeSpecPower;
                 half _LakeSkyMix;
+                half _DrainAmount;
+                float _DrainDepth;
+                half _DrainFade;
+                half _DrainNarrow;
+                float _DrainSoftness;
+                float4 _DrainOrigin;
+                float4 _DrainDir;
             CBUFFER_END
 
             struct Attributes
@@ -87,6 +103,7 @@ Shader "Maquette/Water"
                 float2 posXZ : TEXCOORD2;
                 half lake : TEXCOORD3;
                 half fogF : TEXCOORD4;
+                half drain : TEXCOORD5;   // part de vidange appliquee a ce point (0 en aval, _DrainAmount en amont)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -98,12 +115,17 @@ Shader "Maquette/Water"
                 UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
                 VertexPositionInputs vp = GetVertexPositionInputs(IN.posOS.xyz);
-                OUT.posCS = vp.positionCS;
+                // Vidange : l'eau baisse du cote amont du barrage, avec une transition douce autour du barrage.
+                float cote = dot(vp.positionWS.xz - _DrainOrigin.xz, _DrainDir.xz);
+                half drain = _DrainAmount * smoothstep(-_DrainSoftness, _DrainSoftness, cote);
+                vp.positionWS.y -= _DrainDepth * drain;
+                OUT.drain = drain;
+                OUT.posCS = TransformWorldToHClip(vp.positionWS);
                 OUT.posWS = vp.positionWS;
                 OUT.uv = IN.uv;
                 OUT.posXZ = IN.posOS.xz;
                 OUT.lake = saturate(IN.col.r);
-                OUT.fogF = ComputeFogFactor(vp.positionCS.z);
+                OUT.fogF = ComputeFogFactor(OUT.posCS.z);
                 return OUT;
             }
 
@@ -157,7 +179,10 @@ Shader "Maquette/Water"
                 col = lerp(col, _SkyColor.rgb, fres * lerp(0.5h, _LakeSkyMix, lake));
 
                 col = MixFog(col, IN.fogF);
-                half a = _Opacity * (1.0h - smoothstep(0.75h, 1.0h, edge * (1.0h - lake)));
+                // Vidange : la riviere se resserre vers son centre (les berges se decouvrent).
+                half largeur = 1.0h - _DrainNarrow * IN.drain;
+                half a = _Opacity * (1.0h - smoothstep(0.75h * largeur, largeur, edge * (1.0h - lake)));
+                a *= 1.0h - _DrainFade * IN.drain;   // eau plus fine (le fond apparait) quand la reserve baisse
                 return half4(col, a);
             }
             ENDHLSL

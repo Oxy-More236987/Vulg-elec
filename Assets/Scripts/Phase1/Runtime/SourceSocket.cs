@@ -1,9 +1,17 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace VulgElec.Phase1
 {
+    public enum RestrictionSocle
+    {
+        [InspectorName("Toutes les sources")] ToutesLesSources,
+        [InspectorName("Seulement la liste")] SeulementLaListe,
+        [InspectorName("Toutes sauf la liste")] ToutesSaufLaListe,
+    }
+
     /// <summary>
     /// Socle de la maquette (SnapPoint), sans collider : la pose est decidee par la distance, au relachement.
     /// Le socle prend une source de la phase 1 s'il est libre, si le directeur autorise la pose et si le centre
@@ -23,6 +31,18 @@ namespace VulgElec.Phase1
         [SerializeField] Color couleurRepos = new Color(0.25f, 0.3f, 0.35f);
         [SerializeField] Color couleurOccupe = new Color(1f, 0.85f, 0.2f);
         [SerializeField] Color couleurCible = new Color(0.25f, 1f, 0.4f);
+
+        [Header("Restrictions de pose")]
+        [Tooltip("Quelles sources peuvent se poser sur ce socle.\n" +
+                 "Toutes les sources : aucune restriction.\n" +
+                 "Seulement la liste : uniquement les sources de la liste (ex. socle de la rivière : Hydraulique).\n" +
+                 "Toutes sauf la liste : les sources de la liste sont refusées ici.")]
+        [SerializeField] RestrictionSocle restriction = RestrictionSocle.ToutesLesSources;
+        [Tooltip("Sources concernées par la restriction ci-dessus.")]
+        [SerializeField] List<EnergySource> sourcesListe = new List<EnergySource>();
+        [Tooltip("Avec « Seulement la liste » : coché, ce socle est le SEUL emplacement possible pour ces sources " +
+                 "(elles sont refusées sur tous les autres socles). Ex. : le barrage ne se pose que sur l'eau.")]
+        [SerializeField] bool emplacementExclusif = true;
 
         bool enValeur;
         bool cible;
@@ -49,6 +69,29 @@ namespace VulgElec.Phase1
         }
 
         public void AppliquerSeuil(float seuil) => Seuil = seuil;
+
+        /// <summary>Restriction propre a ce socle (sans tenir compte des emplacements exclusifs des autres socles).</summary>
+        public bool AutoriseSource(EnergySource source)
+        {
+            switch (restriction)
+            {
+                case RestrictionSocle.SeulementLaListe: return sourcesListe.Contains(source);
+                case RestrictionSocle.ToutesSaufLaListe: return !sourcesListe.Contains(source);
+                default: return true;
+            }
+        }
+
+        /// <summary>Ce socle est-il l'emplacement exclusif de cette source (elle n'a le droit d'aller nulle part ailleurs) ?</summary>
+        public bool EstReservePour(EnergySource source) =>
+            emplacementExclusif && restriction == RestrictionSocle.SeulementLaListe && sourcesListe.Contains(source);
+
+        /// <summary>Configuration par les outils d'editeur.</summary>
+        public void DefinirRestriction(RestrictionSocle mode, IEnumerable<EnergySource> liste, bool exclusif)
+        {
+            restriction = mode;
+            sourcesListe = new List<EnergySource>(liste);
+            emplacementExclusif = exclusif;
+        }
 
         public float Distance(SourceToken source) => Vector3.Distance(PointDeFixation.position, source.Centre);
 

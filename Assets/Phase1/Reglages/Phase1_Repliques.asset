@@ -294,6 +294,17 @@ MonoBehaviour:
     voix: {fileID: 8300000, guid: 4928c93dd72677b4caa715fa46fe3726, type: 3}
     duree: 0
     textePrononce: 
+  aideEmplacementReserve:
+    texte: "Cet emplacement sur l'eau est r\xE9serv\xE9 au barrage. Choisis un autre
+      socle."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  aideSourceReservee:
+    texte: "Le barrage a besoin d'eau : pose-le sur l'emplacement de la rivi\xE8re."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
   aideMoletteIndisponible:
     texte: Attends la fin de l'explication avant d'appuyer sur le bouton.
     voix: {fileID: 8300000, guid: a26288041fa45eb4e99094c39c0c2fff, type: 3}
