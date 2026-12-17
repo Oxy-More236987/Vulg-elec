@@ -230,6 +230,25 @@ namespace VulgElec.Phase1.Tests
             }
         }
 
+        [Test]
+        public void ReserveEtDebitRestentDistincts()
+        {
+            var reglages = ChargerReference();
+            var essai = new EnergySimulation(reglages, Mix("NHSE"));
+            bool repos = false, debit = false;
+            while (!essai.Termine)
+            {
+                float avant = essai.ReserveLac;
+                var s = essai.Avancer();
+                Assert.That(s.hydraulique, Is.InRange(0f, reglages.hydroDebitMax));
+                Assert.That(s.reserveLac, Is.InRange(0f, reglages.hydroReserveInitiale));
+                if (s.hydraulique == 0 && s.reserveLac > 0) repos = true;
+                if (s.hydraulique > 0 && s.reserveLac < avant) debit = true;
+                if (reglages.EstNuit(s.heure)) Assert.Zero(s.solaire);
+            }
+            Assert.IsTrue(repos && debit);
+        }
+
         static void Verifier(Replique r, List<string> trop)
         {
             if (r == null || string.IsNullOrWhiteSpace(r.texte)) return;

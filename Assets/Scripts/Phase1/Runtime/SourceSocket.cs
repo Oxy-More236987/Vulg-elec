@@ -50,6 +50,21 @@ namespace VulgElec.Phase1
                  "(elles sont refusées sur tous les autres socles). Ex. : le barrage ne se pose que sur l'eau.")]
         [SerializeField] bool emplacementExclusif = true;
 
+        [SerializeField] Color couleurIncompatible = new Color(.82f,.35f,.2f);
+        [SerializeField, Min(.2f)] float periodeCible = 1.25f;
+        [SerializeField, Range(0,1)] float amplitudeCible = .45f;
+
+        public void IndiquerIncompatible()
+        {
+            if (EstLibre) Phase1Visuals.Teinter(indicateur, couleurIncompatible, .25f);
+        }
+
+        void Update()
+        {
+            if (cible && EstLibre && amplitudeCible > 0 && indicateur && indicateur.isVisible)
+                Phase1Visuals.Teinter(indicateur, couleurCible, 2 + amplitudeCible * Mathf.Sin(Time.time * 2 * Mathf.PI / periodeCible));
+        }
+
         bool enValeur;
         bool cible;
         readonly Dictionary<SourceToken, FantomeSource> fantomes = new Dictionary<SourceToken, FantomeSource>();

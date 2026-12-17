@@ -69,7 +69,12 @@ namespace VulgElec.Phase1
 
         MaterialPropertyBlock bloc;
         float affiche = 1f, cible = 1f, vitesse;
-        float dernierEnvoye = -1f;
+        [Header("Réserve en amont et débit en aval")]
+        [SerializeField, Range(1,2)] float contrasteNiveau = 1.35f;
+        [SerializeField, Min(.01f)] float dureeDebit = .35f;
+        [SerializeField] bool lisserRemplissage = true;
+        static readonly int IdDebit = Shader.PropertyToID("_Debit");
+        float dernierEnvoye = -1f, debit, dernierDebit = -1;
         bool abonne;
 
         /// <summary>Niveau affiche (0 vide, 1 plein), apres lissage.</summary>
@@ -104,7 +109,7 @@ namespace VulgElec.Phase1
         public void Appliquer(float niveau, bool immediat = false)
         {
             cible = Mathf.Clamp01(niveau);
-            if (immediat || dureeTransition <= 0f) { affiche = cible; vitesse = 0f; }
+            if ((immediat && (!lisserRemplissage || cible < affiche)) || dureeTransition <= 0f) { affiche = cible; vitesse = 0f; }
             Envoyer(immediat);
         }
 
@@ -116,7 +121,8 @@ namespace VulgElec.Phase1
                 Envoyer(false);
                 return;
             }
-            if (Mathf.Abs(affiche - cible) < 0.0005f) { if (affiche != cible) { affiche = cible; Envoyer(false); } return; }
+            debit = Mathf.MoveTowards(debit, monde ? monde.DebitNormalise : 0, Time.deltaTime / dureeDebit);
+            if (Mathf.Abs(affiche - cible) < 0.0005f) { affiche = cible; Envoyer(false); return; }
             affiche = Mathf.SmoothDamp(affiche, cible, ref vitesse, Mathf.Max(0.01f, dureeTransition * 0.5f));
             Envoyer(false);
         }
@@ -126,14 +132,16 @@ namespace VulgElec.Phase1
             if (rendu == null) return;
             float quantite = Mathf.Clamp01(courbe.Evaluate(1f - affiche));
             bool point = pointBarrage != null;
-            if (!force && Mathf.Abs(quantite - dernierEnvoye) < 0.001f && Application.isPlaying) return;
+            if (!force && Mathf.Approximately(debit, dernierDebit) && Mathf.Abs(quantite - dernierEnvoye) < 0.001f && Application.isPlaying) return;
             dernierEnvoye = quantite;
+            dernierDebit = debit;
             bloc ??= new MaterialPropertyBlock();
             rendu.GetPropertyBlock(bloc);
             Vector2 d = directionAmont.sqrMagnitude > 1e-6f ? directionAmont.normalized : Vector2.up;
             Vector3 o = point ? pointBarrage.position : transform.position;
             bloc.SetFloat(IdQuantite, point ? quantite : 0f);
-            bloc.SetFloat(IdProfondeur, baisseAVide);
+            bloc.SetFloat(IdDebit, debit);
+            bloc.SetFloat(IdProfondeur, baisseAVide * contrasteNiveau);
             bloc.SetFloat(IdTransparence, transparenceAVide);
             bloc.SetFloat(IdLargeur, largeurTransition);
             bloc.SetFloat(IdRetrecissement, retrecissementAVide);

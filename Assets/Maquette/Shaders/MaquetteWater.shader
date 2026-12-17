@@ -32,6 +32,7 @@ Shader "Maquette/Water"
         _LakeSkyMix ("Lac : reflet du ciel", Range(0, 1)) = 0.6
 
         // Niveau cote amont du barrage : pilote par le composant NiveauRiviere (0 = aucun effet).
+        [HideInInspector] _Debit ("Débit turbiné", Range(0, 1)) = 0
         [HideInInspector] _DrainAmount ("Vidange (0 plein, 1 vide)", Range(0, 1)) = 0
         [HideInInspector] _DrainDepth ("Vidange : baisse a vide (m)", Float) = 0
         [HideInInspector] _DrainFade ("Vidange : transparence a vide", Range(0, 1)) = 0
@@ -90,6 +91,7 @@ Shader "Maquette/Water"
                 float _LakeDrift;
                 half _LakeSpecPower;
                 half _LakeSkyMix;
+                half _Debit;
                 half _DrainAmount;
                 float _DrainDepth;
                 half _DrainFade;
@@ -209,6 +211,9 @@ Shader "Maquette/Water"
 
                 half fres = pow(1.0h - saturate(dot(nW, v)), _FresnelPower);
                 col = lerp(col, _SkyColor.rgb, fres * lerp(0.5h, _LakeSkyMix, lake));
+                // La réserve pâlit en amont. L'écume suit le turbinage sans accélérer le temps du shader.
+                col = lerp(col, _ShallowColor.rgb, 0.55h * IN.drain);
+                ecume = saturate(ecume * (0.32h + 1.6h * _Debit));
                 col = lerp(col, _FoamColor.rgb * (0.6h + 0.4h * l.color), ecume);
 
                 col = MixFog(col, IN.fogF);

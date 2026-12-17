@@ -131,11 +131,7 @@ namespace VulgElec.Phase1
                     continue;
                 }
                 if (!z.coupee) continue;
-                // La zone vacille avant de s'eteindre.
-                z.Allumer(false); yield return new WaitForSeconds(0.06f);
-                z.Allumer(true); yield return new WaitForSeconds(0.05f);
-                z.Allumer(false); yield return new WaitForSeconds(0.08f);
-                z.Allumer(true); yield return new WaitForSeconds(0.04f);
+                // Une seule extinction par zone, sans flash.
                 z.Allumer(false);
                 yield return new WaitForSeconds(delaiOnde);
             }

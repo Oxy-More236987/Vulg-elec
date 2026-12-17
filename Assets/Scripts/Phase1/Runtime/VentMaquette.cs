@@ -34,6 +34,9 @@ namespace VulgElec.Phase1
         [SerializeField] Material materiau;
 
         ParticleSystem ps;
+        [Header("Ondulation discrète des filets d’air")]
+        [SerializeField, Range(0, .1f)] float amplitude = .025f;
+        [SerializeField, Min(.1f)] float periode = 3.8f;
         float debitApplique = -1f;
         Vector3 vitesseAppliquee = new Vector3(float.NaN, 0f, 0f);
         Vector3 boiteAppliquee, centreApplique;
@@ -96,6 +99,7 @@ namespace VulgElec.Phase1
             }
 
             Vector3 v = meteo.DirectionVent * (vitesseMax * force);
+            if (k > 0 && amplitude > 0) v.y = amplitude * k * Mathf.Sin(Time.time * 2 * Mathf.PI / periode);
             Vector3 trajet = v * dureeVie;
             Vector2 emp = meteo.Empreinte;
             float bas = -meteo.Relief + bandeAuDessusDuSol.x, haut = -meteo.Relief + bandeAuDessusDuSol.y; // sol a y = -Relief
@@ -107,7 +111,7 @@ namespace VulgElec.Phase1
                 vitesseAppliquee = v;
                 var vel = p.velocityOverLifetime;
                 vel.x = new ParticleSystem.MinMaxCurve(v.x);
-                vel.y = new ParticleSystem.MinMaxCurve(0f);
+                vel.y = new ParticleSystem.MinMaxCurve(v.y);
                 vel.z = new ParticleSystem.MinMaxCurve(v.z);
             }
             if (boite != boiteAppliquee || centre != centreApplique)

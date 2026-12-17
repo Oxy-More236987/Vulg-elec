@@ -42,9 +42,11 @@ namespace VulgElec.Phase1
         Color[] couleursOrigine;
         Coroutine retour;
         [SerializeField] RetourInteraction retourSensoriel = new RetourInteraction();
+        [SerializeField, Min(0)] float dureeSaisie = .14f;
         [SerializeField, Min(0)] float attenteRetour = .16f;
         [SerializeField] AnimationCurve glissement = AnimationCurve.EaseInOut(0,0,1,1);
         InteractorHandedness main;
+        public void SignalerRefus() => retourSensoriel.Jouer(this, default, 2);
         void OnDestroy() => retourSensoriel.Liberer();
         bool tentativeEnCours;
         bool posePossible;
@@ -139,6 +141,7 @@ namespace VulgElec.Phase1
                 corps.useGravity = false;
             }
             grab.throwOnDetach = false;
+            grab.attachEaseInTime = dureeSaisie;
         }
 
         void OnEnable()

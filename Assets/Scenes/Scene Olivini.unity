@@ -1000,6 +1000,46 @@ MonoBehaviour:
   dureeRetour: 0.35
   couleurPosePossible: {r: 0.3, g: 1, b: 0.45, a: 1}
   dureeAimantation: 0.15
+  hauteurChute: 0.04
+  dureeChute: 0.09
+  ecrasement: 0.28
+  dureeRebond: 0.5
+  couleurOnde: {r: 1, g: 1, b: 1, a: 0.9}
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2
+  attenteRetour: 0.16
+  glissement:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &81160679
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1017,6 +1057,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &84634882
 GameObject:
   m_ObjectHideFlags: 0
@@ -4164,6 +4205,46 @@ MonoBehaviour:
   dureeRetour: 0.35
   couleurPosePossible: {r: 0.3, g: 1, b: 0.45, a: 1}
   dureeAimantation: 0.15
+  hauteurChute: 0.04
+  dureeChute: 0.09
+  ecrasement: 0.28
+  dureeRebond: 0.5
+  couleurOnde: {r: 1, g: 1, b: 1, a: 0.9}
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2
+  attenteRetour: 0.16
+  glissement:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &255685943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4181,6 +4262,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &256895953
 GameObject:
   m_ObjectHideFlags: 0
@@ -15242,9 +15324,14 @@ MonoBehaviour:
   couleurRepos: {r: 0.25, g: 0.3, b: 0.35, a: 1}
   couleurOccupe: {r: 1, g: 0.85, b: 0.2, a: 1}
   couleurCible: {r: 0.25, g: 1, b: 0.4, a: 1}
+  couleurFantome: {r: 1, g: 1, b: 1, a: 1}
+  couleurFantomeCible: {r: 0.25, g: 1, b: 0.4, a: 1}
   restriction: 1
   sourcesListe: 01000000
   emplacementExclusif: 1
+  couleurIncompatible: {r: 0.82, g: 0.35, b: 0.2, a: 1}
+  periodeCible: 1.25
+  amplitudeCible: 0.45
 --- !u!1 &343067507
 GameObject:
   m_ObjectHideFlags: 0
@@ -15538,9 +15625,14 @@ MonoBehaviour:
   couleurRepos: {r: 0.25, g: 0.3, b: 0.35, a: 1}
   couleurOccupe: {r: 1, g: 0.85, b: 0.2, a: 1}
   couleurCible: {r: 0.25, g: 1, b: 0.4, a: 1}
+  couleurFantome: {r: 1, g: 1, b: 1, a: 1}
+  couleurFantomeCible: {r: 0.25, g: 1, b: 0.4, a: 1}
   restriction: 0
   sourcesListe: 
   emplacementExclusif: 1
+  couleurIncompatible: {r: 0.82, g: 0.35, b: 0.2, a: 1}
+  periodeCible: 1.25
+  amplitudeCible: 0.45
 --- !u!1 &356593810
 GameObject:
   m_ObjectHideFlags: 0
@@ -19464,6 +19556,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1001 &550943474
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25276,6 +25369,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &615210669
 GameObject:
   m_ObjectHideFlags: 0
@@ -25417,10 +25511,12 @@ MonoBehaviour:
   seuil: 0.2
   vitesseMax: 0.6
   dureeVie: 0.9
-  bandeHauteur: {x: 0.15, y: 0.8}
+  bandeAuDessusDuSol: {x: 0.02, y: 0.13}
   epaisseur: 0.0025
   longueur: 0.07
   materiau: {fileID: 2100000, guid: b149c6d46f10352449b43aa0cd3728a7, type: 2}
+  amplitude: 0.025
+  periode: 3.8
 --- !u!199 &621632899
 ParticleSystemRenderer:
   serializedVersion: 7
@@ -40767,8 +40863,17 @@ MonoBehaviour:
   course: 0.008
   surbrillance:
   - {fileID: 739018977}
-  couleurEteinte: {r: 0.45, g: 0.12, b: 0.1, a: 1}
-  couleurAllumee: {r: 1, g: 0.25, b: 0.15, a: 1}
+  couleurIndisponible: {r: 0.36, g: 0.36, b: 0.38, a: 1}
+  couleurAttente: {r: 0.9, g: 0.62, b: 0, a: 1}
+  couleurPret: {r: 0, g: 0.8, b: 0.58, a: 1}
+  couleurEnCours: {r: 0.34, g: 0.71, b: 0.91, a: 1}
+  emissionPret: {x: 1.2, y: 3}
+  periodePulsation: 1.1
+  frappeActivee: 1
+  margeFrappe: 0.03
+  delaiEntreAppuis: 0.4
+  vibrationAmplitude: 0.7
+  vibrationDuree: 0.08
 --- !u!1 &701445029
 GameObject:
   m_ObjectHideFlags: 0
@@ -41696,9 +41801,14 @@ MonoBehaviour:
   couleurRepos: {r: 0.25, g: 0.3, b: 0.35, a: 1}
   couleurOccupe: {r: 1, g: 0.85, b: 0.2, a: 1}
   couleurCible: {r: 0.25, g: 1, b: 0.4, a: 1}
+  couleurFantome: {r: 1, g: 1, b: 1, a: 1}
+  couleurFantomeCible: {r: 0.25, g: 1, b: 0.4, a: 1}
   restriction: 0
   sourcesListe: 
   emplacementExclusif: 1
+  couleurIncompatible: {r: 0.82, g: 0.35, b: 0.2, a: 1}
+  periodeCible: 1.25
+  amplitudeCible: 0.45
 --- !u!4 &756086973 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8134302614855669011, guid: c4a645c929982ea41a52b5037ee7d94d, type: 3}
@@ -42035,9 +42145,14 @@ MonoBehaviour:
   couleurRepos: {r: 0.25, g: 0.3, b: 0.35, a: 1}
   couleurOccupe: {r: 1, g: 0.85, b: 0.2, a: 1}
   couleurCible: {r: 0.25, g: 1, b: 0.4, a: 1}
-  restriction: 0
-  sourcesListe: 
+  couleurFantome: {r: 1, g: 1, b: 1, a: 1}
+  couleurFantomeCible: {r: 0.25, g: 1, b: 0.4, a: 1}
+  restriction: 1
+  sourcesListe: 04000000
   emplacementExclusif: 1
+  couleurIncompatible: {r: 0.82, g: 0.35, b: 0.2, a: 1}
+  periodeCible: 1.25
+  amplitudeCible: 0.45
 --- !u!114 &796164250
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42615,6 +42730,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &808812325
 GameObject:
   m_ObjectHideFlags: 0
@@ -43177,6 +43293,46 @@ MonoBehaviour:
   dureeRetour: 0.35
   couleurPosePossible: {r: 0.3, g: 1, b: 0.45, a: 1}
   dureeAimantation: 0.15
+  hauteurChute: 0.04
+  dureeChute: 0.09
+  ecrasement: 0.28
+  dureeRebond: 0.5
+  couleurOnde: {r: 1, g: 1, b: 1, a: 0.9}
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2
+  attenteRetour: 0.16
+  glissement:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!4 &831370013 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1438873363341361330, guid: 3e24db115be01224fae9d73eb3526734, type: 3}
@@ -43199,6 +43355,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &832302432
 GameObject:
   m_ObjectHideFlags: 0
@@ -46353,7 +46510,6 @@ MonoBehaviour:
   - {fileID: 754865548}
   - {fileID: 337856901}
   - {fileID: 1892412589}
-  - {fileID: 796164249}
   boutonLancement: {fileID: 699508985}
   seuilFixation: 0.1
   halosSources:
@@ -46371,6 +46527,8 @@ MonoBehaviour:
   alex: {fileID: 1854662707}
   cartes: {fileID: 1905304926}
   guide: {fileID: 1024859806}
+  usineCharbon: {fileID: 2073549830}
+  socleCharbon: {fileID: 796164249}
   epilogueRacine: {fileID: 757384133}
   epilogueInterconnexion: {fileID: 1937218481}
   epilogueToitsSolaires: {fileID: 2005446777}
@@ -47847,6 +48005,10 @@ MonoBehaviour:
   flecheExport: {fileID: 932088795}
   cableEteint: {r: 0.15, g: 0.15, b: 0.15, a: 1}
   cableAllume: {r: 0.2, g: 0.6, b: 1, a: 1}
+  acceleration: 1.3
+  freinage: 0.85
+  transitionCiel: 0.65
+  emissionSolaire: 1.35
 --- !u!4 &1111633868
 Transform:
   m_ObjectHideFlags: 0
@@ -55183,6 +55345,9 @@ MonoBehaviour:
   niveauInitial: 1
   apercu: 0
   niveauApercu: 0
+  contrasteNiveau: 1.35
+  dureeDebit: 0.35
+  lisserRemplissage: 1
 --- !u!1 &1288147570
 GameObject:
   m_ObjectHideFlags: 0
@@ -64918,6 +65083,46 @@ MonoBehaviour:
   dureeRetour: 0.35
   couleurPosePossible: {r: 0.3, g: 1, b: 0.45, a: 1}
   dureeAimantation: 0.15
+  hauteurChute: 0.04
+  dureeChute: 0.09
+  ecrasement: 0.28
+  dureeRebond: 0.5
+  couleurOnde: {r: 1, g: 1, b: 1, a: 0.9}
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2
+  attenteRetour: 0.16
+  glissement:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &1571884322
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -64935,6 +65140,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &1573234311
 GameObject:
   m_ObjectHideFlags: 0
@@ -65351,6 +65557,9 @@ MonoBehaviour:
   opaciteMax: 0.86
   dureeRetour: 0.8
   lampe: {fileID: 2064942432}
+  dureeCoupure: 0.45
+  dureeCiel: 0.6
+  gresillementLampe: 0
 --- !u!4 &1599476613
 Transform:
   m_ObjectHideFlags: 0
@@ -69320,9 +69529,14 @@ MonoBehaviour:
   couleurRepos: {r: 0.25, g: 0.3, b: 0.35, a: 1}
   couleurOccupe: {r: 1, g: 0.85, b: 0.2, a: 1}
   couleurCible: {r: 0.25, g: 1, b: 0.4, a: 1}
+  couleurFantome: {r: 1, g: 1, b: 1, a: 1}
+  couleurFantomeCible: {r: 0.25, g: 1, b: 0.4, a: 1}
   restriction: 0
   sourcesListe: 
   emplacementExclusif: 1
+  couleurIncompatible: {r: 0.82, g: 0.35, b: 0.2, a: 1}
+  periodeCible: 1.25
+  amplitudeCible: 0.45
 --- !u!1 &1894091299
 GameObject:
   m_ObjectHideFlags: 0
@@ -76156,6 +76370,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 9089347357750130454, guid: 43d8f597a1e32074a90c9360cf3fdd1c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2073549829}
+    - targetCorrespondingSourceObject: {fileID: 9089347357750130454, guid: 43d8f597a1e32074a90c9360cf3fdd1c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2073549830}
   m_SourcePrefab: {fileID: 100100000, guid: 43d8f597a1e32074a90c9360cf3fdd1c, type: 3}
 --- !u!1 &2073549827 stripped
 GameObject:
@@ -76200,6 +76417,65 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
+--- !u!114 &2073549830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2073549827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0b394df3cd639044ae94e366e373651, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Phase1.SourceToken
+  source: 4
+  renderersAssombris: []
+  facteurAssombri: 0.3
+  dureeRetour: 0.35
+  couleurPosePossible: {r: 0.3, g: 1, b: 0.45, a: 1}
+  dureeAimantation: 0.15
+  hauteurChute: 0.04
+  dureeChute: 0.09
+  ecrasement: 0.28
+  dureeRebond: 0.5
+  couleurOnde: {r: 1, g: 1, b: 1, a: 0.9}
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2
+  attenteRetour: 0.16
+  glissement:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!4 &2077520269 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8304452474842952090, guid: 7689fd19356211146a9cf9f33eeb35b7, type: 3}
@@ -77232,6 +77508,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &875576289324360096
 GameObject:
   m_ObjectHideFlags: 0
@@ -79610,6 +79887,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &1565887663878291440
 GameObject:
   m_ObjectHideFlags: 0
@@ -79906,6 +80184,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1001 &3257631069116033653
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -79992,6 +80271,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1001 &3393863381952849839
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -80078,6 +80358,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!114 &3409566788773364300
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80755,6 +81036,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!222 &4959921755038109234
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -81064,6 +81346,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1001 &8312469332701707593
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -81150,6 +81433,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!4 &9131688449649986390 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2224261485402360553, guid: 29529d949c965f643befe6cfcd1e372c, type: 3}

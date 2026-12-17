@@ -190,7 +190,7 @@ Coupure ! La ville consomme plus que ce que tes sources produisent.
 
 # Quand : Première coupure seulement : la leçon sur l'équilibre production / consommation.
 [coupure.lecon]
-Ici, si on ne produit pas assez, la ville s'éteint. En réalité, le réseau peut s'ajuster.
+Ici, un manque provoque une coupure. En réalité, le réseau peut s'ajuster.
 
 # Quand : Coupure dont la cause est : Lac vide.
 [explication.lac_vide]
@@ -409,7 +409,7 @@ On peut ajuster la production d'une centrale à charbon à la demande.
 
 # Quand : Le coût environnemental du charbon (phrase 2 sur 2)
 [charbon.explication.2]
-Mais elle émet beaucoup de CO<sub>2</sub>. Avec un bon mix, on peut s'en passer ici.
+Elle émet beaucoup de CO<sub>2</sub>. Ici, certains mix suffisent sans charbon.
 
 
 =====================================================================================

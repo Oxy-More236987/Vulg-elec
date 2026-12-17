@@ -52,8 +52,8 @@ MonoBehaviour:
     duree: 0
     textePrononce: 
   leconEquilibre:
-    texte: "Ici, si on ne produit pas assez, la ville s'\xE9teint. En r\xE9alit\xE9,
-      le r\xE9seau peut s'ajuster."
+    texte: "Ici, un manque provoque une coupure. En r\xE9alit\xE9, le r\xE9seau peut
+      s'ajuster."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
@@ -265,8 +265,8 @@ MonoBehaviour:
     voix: {fileID: 0}
     duree: 0
     textePrononce: 
-  - texte: "Mais elle \xE9met beaucoup de CO<sub>2</sub>. Avec un bon mix, on peut
-      s'en passer ici."
+  - texte: "Elle \xE9met beaucoup de CO<sub>2</sub>. Ici, certains mix suffisent
+      sans charbon."
     voix: {fileID: 0}
     duree: 0
     textePrononce: 

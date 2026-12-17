@@ -69,7 +69,15 @@ namespace VulgElec.Phase1
         Quaternion rotationJour = Quaternion.identity;
         Vector3 positionLacPlein;
         float hauteurJaugeLac = 1f;
-        float vitesseRotor;
+        [Header("Inertie et lumière")]
+        [SerializeField, Min(.05f)] float acceleration = 1.3f;
+        [SerializeField, Min(.05f)] float freinage = .85f;
+        [SerializeField, Min(.05f)] float transitionCiel = .65f;
+        [SerializeField, Range(0,3)] float emissionSolaire = 1.35f;
+        float vitesseRotor, vitesseVisee, ventMax, couverture, jourAffiche, jourVise, heureVisee;
+        bool couvert, cielInitialise, cielSale;
+        public float DebitNormalise { get; private set; }
+        public float VitesseRotor => vitesseRotor;
         bool export;
         Vector3 departFleche;
         bool barragePose;
@@ -170,6 +178,7 @@ namespace VulgElec.Phase1
         {
             Preparer();
             reglages = r;
+            ventMax = r ? Mathf.Max(.01f, r.EolienMaxSurEssai()) : 1;
             Reinitialiser();
         }
 
@@ -187,6 +196,7 @@ namespace VulgElec.Phase1
         public void Reinitialiser()
         {
             if (reglages == null) return;
+            DebitNormalise = vitesseVisee = 0;
             AppliquerHeure(reglages.heureDebut, true);
             AppliquerLac(1f, true);
             AfficherExport(false);
@@ -197,7 +207,6 @@ namespace VulgElec.Phase1
         {
             if (reglages == null) return default;
             DayWeather m = reglages.Meteo(heure);
-            float ventMax = Mathf.Max(0.01f, reglages.EolienMaxSurEssai());
             return new EtatMeteo(m.ciel == Ciel.Nuageux ? 1f : 0f,
                                  m.Pleut(Phase1BalanceSettings.HeureDuJour(heure)) ? 1f : 0f,
                                  reglages.Eolien(heure) / ventMax);
@@ -221,11 +230,13 @@ namespace VulgElec.Phase1
 
         public void Appliquer(SimulationSample s)
         {
-            AppliquerHeure(s.heure);
+            DebitNormalise = Mathf.Clamp01(s.hydraulique / Mathf.Max(.001f, reglages.hydroDebitMax));
+            vitesseVisee = vitesseRotorMax * Mathf.Clamp01(s.eolien / ventMax);
+            AppliquerHeure(s.heure, false, s.solaire);
             if (barragePose && reglages.hydroReserveInitiale > 0f) AppliquerLac(s.reserveLac / reglages.hydroReserveInitiale);
         }
 
-        void AppliquerHeure(float heure, bool reinitialisation = false)
+        void AppliquerHeure(float heure, bool reinitialisation = false, float production = -1)
         {
             SignalerMeteo(heure, reinitialisation);
             float h = Phase1BalanceSettings.HeureDuJour(heure);
@@ -246,29 +257,36 @@ namespace VulgElec.Phase1
                 if (pleut && !pluie.isPlaying) pluie.Play();
                 if (!pleut && pluie.isPlaying) pluie.Stop();
             }
-            AppliquerLumiere(h, jour, nuageux);
-            AppliquerCiel(jour, nuageux);
+            cielSale = true;
+            heureVisee = h;
+            couvert = nuageux;
+            jourVise = jour;
+            if (!cielInitialise)
+            {
+                cielInitialise = true;
+                jourAffiche = jour;
+                couverture = couvert ? 1 : 0;
+            }
             // Toute la scene suit l'heure : 0 en plein jour, 1 en pleine nuit (crepuscule progressif).
             ambiance?.DefinirNuit(1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(jour / 0.3f)), nuageux);
 
             // Panneaux : eclat proportionnel au soleil disponible (donnees de la journee).
-            float soleilRelatif = reglages.SolaireMax() > 0f ? reglages.Solaire(heure) / reglages.SolaireMax() : 0f;
+            float disponible = production < 0 ? reglages.Solaire(heure) : production;
+            float soleilRelatif = nuit ? 0 : Mathf.Clamp01(disponible / Mathf.Max(.001f, reglages.SolaireMax()));
             if (solairePose)
                 foreach (Renderer p in panneauxSolaires)
-                    Phase1Visuals.Teinter(p, Color.Lerp(panneauEteint, panneauProduit, soleilRelatif), soleilRelatif * 1.5f);
+                    Phase1Visuals.Teinter(p, Color.Lerp(panneauEteint, panneauProduit, soleilRelatif), soleilRelatif * emissionSolaire);
 
-            // Pales : vitesse proportionnelle au vent du moment (vent nul = pales immobiles).
-            float ventMax = Mathf.Max(0.01f, reglages.EolienMaxSurEssai());
-            vitesseRotor = vitesseRotorMax * Mathf.Clamp01(reglages.Eolien(heure) / ventMax);
+
         }
 
-        void AppliquerLumiere(float h, float jour, bool nuageux)
+        void AppliquerLumiere(float h, float jour, float nuageux)
         {
             if (lumiereSoleil == null) return;
             float k = Mathf.Clamp01(jour * 1.5f);
-            lumiereSoleil.intensity = intensiteJour * Mathf.Lerp(intensiteNuitRelative, 1f, k) * (nuageux ? 0.8f : 1f);
+            lumiereSoleil.intensity = intensiteJour * Mathf.Lerp(intensiteNuitRelative, 1f, k) * (1f - .2f * nuageux);
             // Couleur : lune la nuit, orange a l'aube et au crepuscule, couleur d'origine en journee.
-            Color c = jour <= 0f ? couleurLune : Color.Lerp(couleurAube, couleurJour, Mathf.Clamp01(jour * 2.5f));
+            Color c = Color.Lerp(couleurLune, Color.Lerp(couleurAube, couleurJour, Mathf.Clamp01(jour * 2.5f)), Mathf.SmoothStep(0,1,jour / .12f));
             lumiereSoleil.color = c;
             // Direction : le soleil traverse le ciel d'est en ouest ; la nuit, la lune reste haute.
             Vector3 e = rotationJour.eulerAngles;
@@ -292,14 +310,14 @@ namespace VulgElec.Phase1
         /// Skybox : nuit des que le soleil est tres bas, crepuscule orange au lever et au coucher, gris par temps nuageux.
         /// La lueur du crepuscule se place du cote de la lumiere du soleil de la scene.
         /// </summary>
-        void AppliquerCiel(float jour, bool nuageux)
+        void AppliquerCiel(float jour, float nuageux)
         {
             if (ciel == null) return;
             float nuit = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(jour / 0.15f));
-            float crepuscule = jour > 0f ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(jour / dureeCrepuscule)) : 0f;
+            float crepuscule = (1f - nuit) * (1f - Mathf.SmoothStep(0,1,jour / dureeCrepuscule));
             ciel.SetFloat(IdNuit, nuit);
             ciel.SetFloat(IdCrepuscule, crepuscule);
-            ciel.SetFloat(IdNuageux, nuageux ? 1f : 0f);
+            ciel.SetFloat(IdNuageux, nuageux);
             if (lumiereSoleil != null) ciel.SetVector(IdDirectionSoleil, -lumiereSoleil.transform.forward);
 
             // Le brouillard de la scene prend la couleur du ciel (sinon il reste clair la nuit et blanchit l'horizon).
@@ -337,7 +355,20 @@ namespace VulgElec.Phase1
         /// <summary>Pales et fleche d'export animees en continu (horloge reelle, sans effet sur le calcul).</summary>
         public void Animer(bool simulationEnCours)
         {
-            float v = simulationEnCours ? vitesseRotor : vitesseRotor * 0.25f;
+            if (cielInitialise && cielSale)
+            {
+                float pas = Time.deltaTime / transitionCiel;
+                couverture = Mathf.MoveTowards(couverture, couvert ? 1 : 0, pas);
+                jourAffiche = Mathf.MoveTowards(jourAffiche, jourVise, pas);
+                AppliquerLumiere(heureVisee, jourAffiche, couverture);
+                AppliquerCiel(jourAffiche, couverture);
+                cielSale = jourAffiche != jourVise || couverture != (couvert ? 1 : 0);
+            }
+            if (!simulationEnCours) DebitNormalise = 0;
+            float cible = simulationEnCours ? vitesseVisee : 0;
+            float inertie = cible > vitesseRotor ? acceleration : freinage;
+            vitesseRotor = Mathf.MoveTowards(vitesseRotor, cible, vitesseRotorMax * Time.deltaTime / inertie);
+            float v = vitesseRotor;
             foreach (Transform r in rotors) if (r != null) r.Rotate(axeRotor, v * Time.deltaTime, Space.Self);
             if (export && flecheExport != null)
                 flecheExport.localPosition = departFleche + Vector3.right * Mathf.Repeat(Time.time * 0.15f, 0.3f);

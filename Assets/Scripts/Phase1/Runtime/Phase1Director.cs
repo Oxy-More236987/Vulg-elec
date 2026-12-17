@@ -300,6 +300,7 @@ namespace VulgElec.Phase1
                 if (socle == null) continue;
                 bool admise = SourceAdmise(s, socle);
                 socle.MettreEnValeur(admise);
+                if (!admise) socle.IndiquerIncompatible();
                 // Contour blanc de la source a sa place sur chaque socle ou elle peut aller.
                 if (admise && PoseOuverte(s)) socle.AfficherFantome(s);
                 else socle.CacherFantome();
@@ -362,6 +363,7 @@ namespace VulgElec.Phase1
             foreach (SourceSocket f in socles) if (f != null) f.CacherFantome();
             SourceSocket socle = SoclePourPose(s);
             if (socle != null && socle.Poser(s)) return;
+            s.SignalerRefus();
             ExpliquerRefus(s);
             StartCoroutine(VerifierPose(s));
         }
