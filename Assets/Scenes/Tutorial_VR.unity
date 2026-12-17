@@ -1623,6 +1623,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5607816763912038939, guid: 1024d05120e37e34bbb77f60fde7ad9f, type: 3}
+      propertyPath: m_AttachEaseInTime
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 5607816763912038939, guid: 1024d05120e37e34bbb77f60fde7ad9f, type: 3}
       propertyPath: m_StartingSelectFilters.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -2611,8 +2615,8 @@ MonoBehaviour:
   hauteur: 0.09
   texteDeplacement: "<b>G\xE2chette</b> (sous l'index) :\nvise le t\xE9l\xE9porteur,\npuis
     rel\xE2che = te d\xE9placer"
-  texteSaisie: "<b>Bouton du C\xD4T\xC9</b>\n(sous ton majeur)\nserre = attraper"
-  texteLacher: "Sur le port :\n<b>rel\xE2che</b> le bouton du c\xF4t\xE9"
+  texteSaisie: "<b>Bouton lat\xE9ral</b>\n(sous ton majeur)\nserre pour saisir"
+  texteLacher: "Sur le port, rel\xE2che\nle bouton lat\xE9ral"
 --- !u!1 &459830269
 GameObject:
   m_ObjectHideFlags: 0
@@ -3074,7 +3078,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[0].z
-      value: 11.84
+      value: 12.540001
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[1].x
@@ -3086,7 +3090,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[1].z
-      value: 11.828
+      value: 12.528001
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[2].x
@@ -3094,11 +3098,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[2].y
-      value: 1.3247322
+      value: 1.3247323
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[2].z
-      value: 11.816
+      value: 12.516002
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[3].x
@@ -3110,7 +3114,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[3].z
-      value: 11.804001
+      value: 12.504002
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[4].x
@@ -3122,7 +3126,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[4].z
-      value: 11.792001
+      value: 12.492002
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[5].x
@@ -3130,11 +3134,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[5].y
-      value: 1.1488564
+      value: 1.265
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[5].z
-      value: 11.78
+      value: 12.4800005
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[6].x
@@ -3142,11 +3146,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[6].y
-      value: 1.140925
+      value: 1.265
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[6].z
-      value: 11.768002
+      value: 12.468001
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[7].x
@@ -3154,11 +3158,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[7].y
-      value: 1.1369592
+      value: 1.265
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[7].z
-      value: 11.756
+      value: 12.456
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[8].x
@@ -3166,11 +3170,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[8].y
-      value: 1.1369593
+      value: 1.265
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[8].z
-      value: 11.744
+      value: 12.444
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[9].x
@@ -3178,11 +3182,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[9].y
-      value: 1.1409249
+      value: 1.265
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[9].z
-      value: 11.731999
+      value: 12.432
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[10].x
@@ -3190,11 +3194,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[10].y
-      value: 1.1488564
+      value: 1.265
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[10].z
-      value: 11.72
+      value: 12.420001
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[11].x
@@ -3202,11 +3206,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[11].y
-      value: 1.3057706
+      value: 1.305773
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[11].z
-      value: 11.708
+      value: 12.408
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[12].x
@@ -3214,11 +3218,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[12].y
-      value: 1.3203766
+      value: 1.3203772
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[12].z
-      value: 11.696001
+      value: 12.396001
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[13].x
@@ -3230,7 +3234,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[13].z
-      value: 11.684
+      value: 12.384001
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[14].x
@@ -3242,7 +3246,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[14].z
-      value: 11.671999
+      value: 12.372
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[15].x
@@ -3254,11 +3258,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 785223465099554089, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_Positions.Array.data[15].z
-      value: 11.66
+      value: 12.360001
       objectReference: {fileID: 0}
     - target: {fileID: 817923256934748798, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_FarAttachMode
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 817923256934748798, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
+      propertyPath: m_AttachEaseInTime
+      value: 0.12
       objectReference: {fileID: 0}
     - target: {fileID: 817923256934748798, guid: c6753b5f12eb463408fb3bddb923d374, type: 3}
       propertyPath: m_StartingSelectFilters.Array.size
@@ -3623,6 +3631,7 @@ MonoBehaviour:
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!114 &592167398
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3633,13 +3642,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9bab8c02b30481dad2492000690f910, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Olivini.LisereSaisissable
   materiauLisere: {fileID: 2100000, guid: e27a3d8194da3d241b495cc7239f460d, type: 2}
-  intensiteRepos: 0.35
+  intensiteRepos: 0
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &606761504
 GameObject:
   m_ObjectHideFlags: 0
@@ -4106,6 +4116,8 @@ MonoBehaviour:
   couleur: {r: 1, g: 0.85, b: 0.1, a: 1}
   emission: 2
   periode: 0.8
+  succesPourMaitrise: 3
+  plancher: 0.12
 --- !u!1 &712130412 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1433395588105186, guid: 315ab215fc6f3554aac7729640925657, type: 3}
@@ -9398,6 +9410,11 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!4 &895210989 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 561775856726342874, guid: d1ae2f41eb5b8b0498c8ea624c837ffa, type: 3}
+  m_PrefabInstance: {fileID: 1313607998}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &897713060
 GameObject:
   m_ObjectHideFlags: 0
@@ -9947,6 +9964,8 @@ MonoBehaviour:
   couleur: {r: 1, g: 0.85, b: 0.1, a: 1}
   emission: 2
   periode: 0.8
+  succesPourMaitrise: 3
+  plancher: 0.12
 --- !u!1 &1085597308
 GameObject:
   m_ObjectHideFlags: 0
@@ -10893,6 +10912,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3448073990051424245, guid: d1ae2f41eb5b8b0498c8ea624c837ffa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1313608004}
+    - targetCorrespondingSourceObject: {fileID: 3448073990051424245, guid: d1ae2f41eb5b8b0498c8ea624c837ffa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1313608007}
   m_SourcePrefab: {fileID: 100100000, guid: d1ae2f41eb5b8b0498c8ea624c837ffa, type: 3}
 --- !u!4 &1313607999 stripped
 Transform:
@@ -10939,6 +10961,69 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GogoGaga.OptimizedRopesAndCables.RopeEndSnap
   snapGraceTime: 0.1
   socketPorteur: {fileID: 1313608001}
+  dureeInsertion: 0.14
+  distanceDouce: 0.08
+  angleDoux: 75
+  attraction:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  dureeRetour: 0.48
+  hauteurArc: 0.035
+  retour:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2
 --- !u!54 &1313608005
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -11073,7 +11158,7 @@ MonoBehaviour:
   m_MatchAttachRotation: 1
   m_SnapToColliderVolume: 1
   m_ReinitializeDynamicAttachEverySingleGrab: 1
-  m_AttachEaseInTime: 0
+  m_AttachEaseInTime: 0.12
   m_MovementType: 2
   m_PredictedVisualsTransform: {fileID: 0}
   m_VelocityDamping: 1
@@ -11122,6 +11207,24 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
+--- !u!114 &1313608007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1313608003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9bab8c02b30481dad2492000690f910, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Olivini.LisereSaisissable
+  materiauLisere: {fileID: 2100000, guid: e27a3d8194da3d241b495cc7239f460d, type: 2}
+  intensiteRepos: 0
+  intensiteSurvol: 1.4
+  intensiteTenu: 0
+  vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &1319615766
 GameObject:
   m_ObjectHideFlags: 0
@@ -12052,6 +12155,8 @@ MonoBehaviour:
   couleur: {r: 1, g: 0.85, b: 0.1, a: 1}
   emission: 2
   periode: 0.8
+  succesPourMaitrise: 3
+  plancher: 0.12
 --- !u!114 &1373153119
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12068,6 +12173,8 @@ MonoBehaviour:
   couleur: {r: 1, g: 0.85, b: 0.1, a: 1}
   emission: 2
   periode: 0.8
+  succesPourMaitrise: 3
+  plancher: 0.12
 --- !u!1 &1387387015
 GameObject:
   m_ObjectHideFlags: 0
@@ -12639,8 +12746,8 @@ MonoBehaviour:
   hauteur: 0.09
   texteDeplacement: "<b>G\xE2chette</b> (sous l'index) :\nvise le t\xE9l\xE9porteur,\npuis
     rel\xE2che = te d\xE9placer"
-  texteSaisie: "<b>Bouton du C\xD4T\xC9</b>\n(sous ton majeur)\nserre = attraper"
-  texteLacher: "Sur le port :\n<b>rel\xE2che</b> le bouton du c\xF4t\xE9"
+  texteSaisie: "<b>Bouton lat\xE9ral</b>\n(sous ton majeur)\nserre pour saisir"
+  texteLacher: "Sur le port, rel\xE2che\nle bouton lat\xE9ral"
 --- !u!4 &1530119782
 Transform:
   m_ObjectHideFlags: 0
@@ -12783,6 +12890,7 @@ GameObject:
   - component: {fileID: 1607068673}
   - component: {fileID: 1607068672}
   - component: {fileID: 1607068671}
+  - component: {fileID: 1607068674}
   m_Layer: 0
   m_Name: Tutorial_VR
   m_TagString: Untagged
@@ -12823,6 +12931,13 @@ MonoBehaviour:
   - {fileID: 1373153116}
   regardCable: {fileID: 1387387017}
   dureeRegard: 3
+  observation: 5
+  pulsation: 9
+  fleche: 14
+  rappelCable: 21
+  limiteRegard: 32
+  intensiteCable: 1
+  periodeCable: 1.8
   gachettesSaisie:
   - {fileID: 709026022}
   - {fileID: 1373153119}
@@ -12882,6 +12997,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1607068674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1607068670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1afcede6e43facc4d83436a6cc31edd7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Tutoriel.SignauxTutoriel
+  ecran: {fileID: 895210989}
+  destination: {fileID: 756086973}
+  indicateur: {fileID: 2100000, guid: 88a3315a9f8938e4185c55a55191aad5, type: 2}
+  faible: {r: 0.9, g: 0.09, b: 0.06, a: 1}
+  cadre: {r: 0.38, g: 0.43, b: 0.48, a: 1}
+  niveau: 0.14
+  periode: 1.7
+  reaction: 0.45
+  valide: {r: 0.15, g: 0.78, b: 0.95, a: 1}
+  arrivee: {r: 0.28, g: 0.95, b: 0.6, a: 1}
+  indisponible: {r: 0.89, g: 0.42, b: 0.22, a: 1}
+  rayon: 0.28
+  epaisseur: 0.009
+  disparition: 0.55
 --- !u!1 &1616400205
 GameObject:
   m_ObjectHideFlags: 0
@@ -14541,6 +14682,8 @@ MonoBehaviour:
   couleur: {r: 1, g: 0.85, b: 0.1, a: 1}
   emission: 2
   periode: 0.8
+  succesPourMaitrise: 3
+  plancher: 0.12
 --- !u!1 &1993239034
 GameObject:
   m_ObjectHideFlags: 0
@@ -14646,13 +14789,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9bab8c02b30481dad2492000690f910, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Olivini.LisereSaisissable
   materiauLisere: {fileID: 2100000, guid: e27a3d8194da3d241b495cc7239f460d, type: 2}
-  intensiteRepos: 0.35
+  intensiteRepos: 0
   intensiteSurvol: 1.4
   intensiteTenu: 0
   vitesse: 8
+  couleurBloquee: {r: 0.9, g: 0.36, b: 0.18, a: 1}
 --- !u!1 &2060554700
 GameObject:
   m_ObjectHideFlags: 0
@@ -15057,6 +15201,8 @@ MonoBehaviour:
   couleur: {r: 1, g: 0.85, b: 0.1, a: 1}
   emission: 2
   periode: 0.8
+  succesPourMaitrise: 3
+  plancher: 0.12
 --- !u!1 &2122510018
 GameObject:
   m_ObjectHideFlags: 0

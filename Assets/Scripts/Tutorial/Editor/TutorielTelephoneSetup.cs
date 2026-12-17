@@ -167,7 +167,40 @@ namespace VulgElec.Tutoriel.EditorTools
             st.ApplyModifiedPropertiesWithoutUndo();
 
             so.ApplyModifiedPropertiesWithoutUndo();
+            ConfigurerSignaux(tuto);
             EditorSceneManager.MarkSceneDirty(scene);
+        }
+
+        public static void ConfigurerSignaux(TutorielBranchement tuto)
+        {
+            var so = new SerializedObject(tuto);
+            var signaux = Composant<SignauxTutoriel>(tuto.gameObject);
+            var tel = (XRGrabInteractable)so.FindProperty("telephone").objectReferenceValue;
+            signaux.ecran = tel.transform.Find("Visual/Ecran");
+            signaux.destination = (Transform)so.FindProperty("teleporteur").objectReferenceValue;
+            signaux.indicateur = AssetDatabase.LoadAssetAtPath<Material>("Assets/Tutorial/Placeholders/Materiaux/PH_M_Repere.mat");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Olivini/Materials/Ambiance/M_Lisere.mat");
+            foreach (var piece in new Component[] { tel, so.FindProperty("chargeurDansPrise.piece").objectReferenceValue as Component,
+                       so.FindProperty("cableCoteChargeur.piece").objectReferenceValue as Component })
+            {
+                if (!piece) continue;
+                var lisere = Composant<Olivini.LisereSaisissable>(piece.gameObject);
+                lisere.MateriauLisere = mat;
+                var sl = new SerializedObject(lisere);
+                sl.FindProperty("intensiteRepos").floatValue = 0;
+                sl.ApplyModifiedPropertiesWithoutUndo();
+                var grab = piece.GetComponent<XRGrabInteractable>();
+                grab.attachEaseInTime = .12f;
+                Enregistrer(grab);
+            }
+            foreach (var aide in tuto.gameObject.scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<AideManette>(true)))
+            {
+                var a = new SerializedObject(aide);
+                a.FindProperty("texteSaisie").stringValue = "<b>Bouton latéral</b>\n(sous ton majeur)\nserre pour saisir";
+                a.FindProperty("texteLacher").stringValue = "Sur le port, relâche\nle bouton latéral";
+                a.ApplyModifiedPropertiesWithoutUndo();
+            }
+            EditorSceneManager.MarkSceneDirty(tuto.gameObject.scene);
         }
 
         // ================================================================== cable

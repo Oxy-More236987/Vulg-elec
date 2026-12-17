@@ -26,6 +26,10 @@ namespace Olivini
         XRBaseInteractable interactable;
         Material instance;
         float courant = -1f;
+        public float Guidage { get; set; }
+        public bool Bloque { get; set; }
+        [SerializeField] Color couleurBloquee = new Color(.9f,.36f,.18f);
+        bool etaitBloque;
 
         public Material MateriauLisere { get => materiauLisere; set => materiauLisere = value; }
 
@@ -49,6 +53,7 @@ namespace Olivini
         {
             foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
             {
+                if (r.transform.IsChildOf(transform) && r.name.StartsWith("Jauge_")) continue;
                 if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
                 if (interactable != null && r.GetComponentInParent<XRBaseInteractable>() != interactable) continue;
                 yield return r;
@@ -57,11 +62,16 @@ namespace Olivini
 
         void Update()
         {
-            float cible = intensiteRepos;
+            float cible = Mathf.Max(Guidage, intensiteRepos);
+            if (etaitBloque != Bloque)
+            {
+                instance.SetColor("_Couleur", Bloque ? couleurBloquee : materiauLisere.GetColor("_Couleur"));
+                etaitBloque = Bloque;
+            }
             if (interactable != null)
             {
                 if (interactable.isSelected) cible = intensiteTenu;
-                else if (interactable.isHovered) cible = intensiteSurvol;
+                else if (interactable.isHovered) cible = Bloque ? Mathf.Max(Guidage, intensiteSurvol * .35f) : intensiteSurvol;
             }
             if (Mathf.Approximately(courant, cible)) return;
             Appliquer(Mathf.MoveTowards(courant, cible, vitesse * Time.deltaTime));

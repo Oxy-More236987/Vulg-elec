@@ -72,6 +72,16 @@ namespace VulgElec.Tutoriel
         [SerializeField] Object regardCable;
         [Tooltip("Duree de regard continue pour valider (s).")]
         [SerializeField, Min(0.1f)] float dureeRegard = 3f;
+        [Header("Recherche du câble • secondes depuis le début")]
+        [SerializeField, Min(0)] float observation = 5;
+        [SerializeField, Min(0)] float pulsation = 9;
+        [SerializeField, Min(0)] float fleche = 14;
+        [SerializeField, Min(1)] float rappelCable = 21;
+        [SerializeField, Min(1)] float limiteRegard = 32;
+        [SerializeField, Range(0,3)] float intensiteCable = 1;
+        [SerializeField, Min(.1f)] float periodeCable = 1.8f;
+        Olivini.LisereSaisissable contour;
+        SignauxTutoriel signaux;
 
         [Header("Clignotements jaunes (index 0 = main gauche, 1 = main droite)")]
         [Tooltip("Boutons du cote, sous le majeur (saisie).")]
@@ -130,6 +140,8 @@ namespace VulgElec.Tutoriel
 
         void Awake()
         {
+            signaux = GetComponent<SignauxTutoriel>();
+            if (cableCoteChargeur.piece) contour = cableCoteChargeur.piece.GetComponent<Olivini.LisereSaisissable>();
             connexions = new[] { chargeurDansPrise, cableCoteChargeur, cableCoteTelephone };
             foreach (Connexion c in connexions)
                 if (c.piece != null) c.Saisie = c.piece.GetComponent<XRBaseInteractable>();
@@ -156,6 +168,7 @@ namespace VulgElec.Tutoriel
             ecouteActive = false;
             StopAllCoroutines();
             ToutEteindre();
+            if (contour) contour.Guidage = 0;
         }
 
         IEnumerable<XRBaseInteractable> Saisies()
@@ -218,7 +231,9 @@ namespace VulgElec.Tutoriel
             // 4 · Reperer le cable sur l'etagere (pas de clignotement pendant la recherche)
             etape = Etape.ChercherCable;
             StartCoroutine(Dire(Txt(t => t.chercherCable)));
-            yield return AttendreRegard(new[] { regardCable }, null, 0f);
+            yield return AttendreRegard(new[] { regardCable }, Txt(t => t.chercherCable), rappelCable);
+            if (contour) contour.Guidage = 0;
+            Guider(null, AideManette.Mode.Aucune);
 
             // 5 · Saisir le cable a distance et le brancher au bloc
             etape = Etape.Cable;
@@ -254,6 +269,7 @@ namespace VulgElec.Tutoriel
             teleportationDemandee = false;
             etape = Etape.Teleportation;
             yield return Dire(Txt(t => t.teleportation));
+            if (signaux) signaux.Destination(true);
             Clignoter(gachettesIndex, true);
             MontrerAides(AideManette.Mode.Deplacement);
             yield return Dire(Txt(t => t.chercherTeleporteur));
@@ -273,6 +289,7 @@ namespace VulgElec.Tutoriel
             MontrerAides(AideManette.Mode.Aucune);
 
             // 9 · Fin : la transition attend la fin de la derniere phrase
+            if (signaux) signaux.Destination(false);
             etape = Etape.Fin;
             yield return Dire(Txt(t => t.reussiteTeleportation));
             yield return Dire(Txt(t => t.fin));
@@ -286,6 +303,7 @@ namespace VulgElec.Tutoriel
             etape = Etape.Termine;
             Autoriser(null);
             ToutEteindre();
+            if (contour) contour.Guidage = 0;
             if (transition != null) transition.Declencher(); // Phase1Transition ne charge qu'une fois
             else Debug.LogWarning("[Tutoriel] Aucune transition assignee : la scene suivante ne sera pas chargee.", this);
         }
@@ -293,16 +311,29 @@ namespace VulgElec.Tutoriel
         /// <summary>Regard continu sur une des cibles pendant dureeRegard ; rappel optionnel apres la fin de la consigne.</summary>
         IEnumerator AttendreRegard(Object[] cibles, Replique consigne, float delaiRappel)
         {
-            float debut = -1f;
+            float debut = -1f, entree = Time.time;
+            bool cable = etape == Etape.ChercherCable, indique = false;
             while (true)
             {
+                float age = Time.time - entree;
+                if (age >= limiteRegard) { AnnulerRappel(); yield break; }
+                if (cable)
+                {
+                    if (contour && age >= observation)
+                        contour.Guidage = intensiteCable * (age < pulsation ? .55f : .75f - .25f * Mathf.Cos((age-pulsation)*2*Mathf.PI/periodeCable));
+                    if (!indique && age >= fleche)
+                    {
+                        indique = true;
+                        if (cableCoteChargeur.piece) Guider(cableCoteChargeur.piece.transform, AideManette.Mode.Aucune);
+                    }
+                }
                 bool regarde = false;
                 foreach (Object c in cibles) if (c != null && regardes.Contains(c)) regarde = true;
                 if (!regarde) debut = -1f;
                 else if (debut < 0f) debut = Time.time;
                 else if (Time.time - debut >= dureeRegard) { AnnulerRappel(); yield break; }
 
-                if (consigne != null && rappel == null && !Parle && Time.time - finDerniereReplique >= delaiRappel)
+                if (!regarde && consigne != null && rappel == null && !Parle && Time.time - finDerniereReplique >= delaiRappel)
                     rappel = StartCoroutine(Rappeler(consigne)); // le regard continue d'etre compte pendant le rappel
                 yield return null;
             }
@@ -326,6 +357,8 @@ namespace VulgElec.Tutoriel
         IEnumerator AttendreBranchement(Connexion c)
         {
             while (!c.Branchee(tolerance)) yield return null;
+            AjusterSaisie(1);
+            if (c == cableCoteTelephone && signaux) signaux.SansCourant();
         }
 
         /// <summary>Teleportation demandee : on attend que le rig soit vraiment arrive au teleporteur.</summary>
@@ -367,7 +400,17 @@ namespace VulgElec.Tutoriel
             return pieceAutorisee != null && ReferenceEquals(interactable, pieceAutorisee);
         }
 
-        void Autoriser(XRBaseInteractable piece) => pieceAutorisee = piece;
+        void Autoriser(XRBaseInteractable piece)
+        {
+            pieceAutorisee = piece;
+            foreach (var s in Saisies())
+                if (s.TryGetComponent<Olivini.LisereSaisissable>(out var l)) l.Bloque = s != piece;
+        }
+
+        void AjusterSaisie(int delta)
+        {
+            foreach (var b in gachettesSaisie) if (b) b.Ajuster(delta);
+        }
 
         void QuandPrise(SelectEnterEventArgs args)
         {
@@ -408,6 +451,12 @@ namespace VulgElec.Tutoriel
             Etape e = etape;
             yield return new WaitForSeconds(delaiConfirmation);
             if (termine || etape != e || piece.isSelected) yield break;
+            if (piece.TryGetComponent<RopeEndSnap>(out var snap))
+            {
+                if (snap.Verrouillage || snap.IsSnapped) yield break;
+                snap.Refuser();
+            }
+            AjusterSaisie(-1);
             switch (e)
             {
                 case Etape.Bloc:
@@ -440,6 +489,8 @@ namespace VulgElec.Tutoriel
             {
                 if (g == null || g.action == null || !g.action.WasPressedThisFrame()) continue;
                 derniereAideGachette = Time.time;
+                AjusterSaisie(-1);
+                if (pieceAutorisee.TryGetComponent<RopeEndSnap>(out var snap)) snap.Refuser();
                 sousTitres.Aider(Txt(t => t.aideGachette));
                 return;
             }

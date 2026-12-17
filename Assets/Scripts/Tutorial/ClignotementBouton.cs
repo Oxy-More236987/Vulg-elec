@@ -20,42 +20,41 @@ namespace VulgElec.Tutoriel
         [SerializeField, Min(0.1f)] float periode = 0.8f;
 
         bool actif;
-        bool allume;
+        [SerializeField, Range(1,6)] int succesPourMaitrise = 3;
+        [SerializeField, Range(0,1)] float plancher = .12f;
+        int succes;
+        Color[] origines;
+        public void Ajuster(int delta) => succes = Mathf.Clamp(succes + delta, 0, succesPourMaitrise);
 
         public bool Actif => actif;
 
         void Awake()
         {
             if (pieces.Count == 0) pieces.AddRange(GetComponents<Renderer>());
+            origines = pieces.ConvertAll(Phase1Visuals.CouleurDeBase).ToArray();
         }
 
         public void Clignoter(bool oui)
         {
             if (actif == oui) return;
             actif = oui;
-            if (!oui) Teinter(false);
+            if (!oui) Restaurer();
         }
 
         void Update()
         {
-            if (!actif) return;
-            Teinter(Mathf.Repeat(Time.unscaledTime, periode) < periode * 0.5f);
+            if (!actif || succes >= succesPourMaitrise) return;
+            float onde = .5f - .5f * Mathf.Cos(Time.unscaledTime * 2 * Mathf.PI / periode);
+            float k = Mathf.Pow(1f - (float)succes / succesPourMaitrise, 2) * Mathf.Lerp(plancher, 1, onde);
+            for (int i = 0; i < pieces.Count; i++)
+                if (pieces[i]) Phase1Visuals.Teinter(pieces[i], Color.Lerp(origines[i], couleur, k), emission * k);
         }
 
-        void OnDisable()
-        {
-            if (allume) Teinter(false);
-        }
+        void OnDisable() => Restaurer();
 
-        void Teinter(bool oui)
+        void Restaurer()
         {
-            allume = oui;
-            foreach (Renderer r in pieces)
-            {
-                if (r == null) continue;
-                if (oui) Phase1Visuals.Teinter(r, couleur, emission);
-                else Phase1Visuals.RetirerTeinte(r);
-            }
+            foreach (var r in pieces) if (r) Phase1Visuals.RetirerTeinte(r);
         }
     }
 }
