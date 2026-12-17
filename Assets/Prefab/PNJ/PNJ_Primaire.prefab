@@ -81,6 +81,8 @@ MonoBehaviour:
   metier: "M\xE9tier"
   etiquette: {fileID: 1588531670801558755}
   parole: {fileID: 1157231431832670868}
+  ancre: {fileID: 0}
+  rayonEcoute: 0.75
   dureeApparition: 0.35
 --- !u!82 &2956480975486299619
 AudioSource:
@@ -196,7 +198,7 @@ MonoBehaviour:
   voix: {fileID: 2956480975486299619}
   texteAide: {fileID: 0}
   fondAide: {fileID: 0}
-  visuel: {fileID: 3197804202499268301}
+  visuel: {fileID: 0}
   dureeMinimale: 2.2
   secondesParMot: 0.38
   pauseEntreRepliques: 0.35

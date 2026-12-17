@@ -7,8 +7,10 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 /// <summary>
 /// Un poste du parcours :
 ///  1. les PNJ « avant le câble » apparaissent tous ensemble ; chacun parle quand le joueur
-///     se téléporte sur l'ancre devant lui (dans l'ordre que le joueur veut) ;
-///  2. une fois tous écoutés : mise en situation, consigne de sécurité, le câble devient utilisable ;
+///     se téléporte sur l'ancre devant lui (dans l'ordre que le joueur veut), puis s'en va ;
+///     pendant qu'un PNJ parle, les ancres de téléportation sont bloquées ;
+///  2. une fois tous écoutés : l'ancre du poste se tourne vers le stand de câbles,
+///     mise en situation, consigne de sécurité, le stand et le câble deviennent utilisables ;
 ///  3. choix du câble et réactions (erreur commentée puis câble débranché, ou réussite) ;
 ///  4. les PNJ « après le câble » apparaissent tous ensemble et parlent de la même façon ;
 ///  5. conclusion, puis le parcours passe au poste suivant.
@@ -21,6 +23,9 @@ public class PosteRaccordement : MonoBehaviour
 
     [Tooltip("Point d'arrivée du joueur sur ce poste")]
     [SerializeField] private Transform ancre;
+
+    [Tooltip("Vers quoi l'ancre se tourne une fois les premiers PNJ écoutés (le stand de câbles)")]
+    [SerializeField] private Transform regardCable;
 
     [Header("Câble")]
     [Tooltip("Extrémité du câble que l'élève branche")]
@@ -55,7 +60,8 @@ public class PosteRaccordement : MonoBehaviour
             yield return Ecouter(pnjAvant, parcours);
         }
 
-        // 2. Le câble, seulement maintenant
+        // 2. Le câble, seulement maintenant : en revenant sur l'ancre du poste, on fait face au stand.
+        TournerAncreVersCable();
         yield return parcours.Dire(prefixe + "_intro");
         yield return parcours.Dire(prefixe + "_securite");
         ActiverCable(true);
@@ -109,7 +115,7 @@ public class PosteRaccordement : MonoBehaviour
     }
 
     /// <summary>Attend que le joueur soit allé écouter chaque PNJ de la liste (un à la fois).</summary>
-    private static IEnumerator Ecouter(Pnj[] pnjs, ParcoursReseau parcours)
+    private IEnumerator Ecouter(Pnj[] pnjs, ParcoursReseau parcours)
     {
         var restants = new List<Pnj>();
         foreach (Pnj pnj in pnjs)
@@ -139,8 +145,26 @@ public class PosteRaccordement : MonoBehaviour
             }
 
             restants.Remove(devant);
+
+            // Le joueur reste devant le PNJ tant qu'il parle.
+            parcours.BloquerAncres(true);
             yield return devant.Parler(parcours.Repliques != null ? parcours.Repliques.Trouver("metier_" + devant.NumeroMetier) : null);
+            parcours.BloquerAncres(false);
+
+            // Il a dit ce qu'il avait à dire : il s'en va (sans faire attendre le joueur).
+            StartCoroutine(devant.Partir());
         }
+    }
+
+    private void TournerAncreVersCable()
+    {
+        if (ancre == null || regardCable == null)
+            return;
+
+        Vector3 direction = regardCable.position - ancre.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude > 0.0001f)
+            ancre.rotation = Quaternion.LookRotation(direction, Vector3.up);
     }
 
     /// <summary>Fait apparaître tout le groupe en même temps.</summary>

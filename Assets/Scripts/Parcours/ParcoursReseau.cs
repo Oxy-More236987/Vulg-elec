@@ -1,12 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using VulgElec.Phase1;
 
 /// <summary>
 /// Déroulé du parcours du réseau : introduction, puis chaque poste dans l'ordre.
-/// Entre deux postes, le joueur « ferme les yeux » (paupières du BlinkCanvas),
-/// est téléporté sur le poste suivant et rouvre les yeux. Bilan final à la fin.
+/// Entre deux postes, un clignement (paupières du BlinkCanvas) masque la téléportation :
+/// le joueur arrive sur le poste suivant. Bilan final à la fin.
 /// </summary>
 public class ParcoursReseau : MonoBehaviour
 {
@@ -85,6 +86,36 @@ public class ParcoursReseau : MonoBehaviour
 
         foreach (Replique r in repliques.TrouverSuite(id))
             yield return narrateur.Dire(r);
+    }
+
+    private readonly List<BaseTeleportationInteractable> ancresBloquees = new List<BaseTeleportationInteractable>();
+
+    /// <summary>
+    /// Bloque (ou débloque) toutes les ancres de téléportation actives, par exemple pendant qu'un PNJ parle.
+    /// Seules les ancres bloquées ici sont réactivées ensuite.
+    /// </summary>
+    public void BloquerAncres(bool bloquer)
+    {
+        if (bloquer)
+        {
+            foreach (var ancre in FindObjectsByType<BaseTeleportationInteractable>(FindObjectsSortMode.None))
+            {
+                if (ancre.enabled)
+                {
+                    ancre.enabled = false;
+                    ancresBloquees.Add(ancre);
+                }
+            }
+        }
+        else
+        {
+            foreach (var ancre in ancresBloquees)
+            {
+                if (ancre != null)
+                    ancre.enabled = true;
+            }
+            ancresBloquees.Clear();
+        }
     }
 
     private IEnumerator TeleporterVers(Transform cible)

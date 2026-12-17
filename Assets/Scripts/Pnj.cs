@@ -6,7 +6,7 @@ using VulgElec.Phase1;
 /// <summary>
 /// PNJ « métier » d'un poste du parcours, avec son ancre de téléportation juste devant lui.
 /// Caché au départ (lui et son ancre) : le poste le fait apparaître ; il parle quand le joueur
-/// arrive sur son ancre (sous-titre + voix 3D).
+/// arrive sur son ancre (sous-titre + voix 3D), puis s'en va.
 /// Son texte est dans Parcours_Repliques, sous l'identifiant « metier_N ».
 /// </summary>
 public class Pnj : MonoBehaviour
@@ -80,6 +80,23 @@ public class Pnj : MonoBehaviour
             yield return null;
         }
 
+        transform.localScale = echelle;
+    }
+
+    /// <summary>Le PNJ s'en va une fois qu'il a parlé : il rétrécit puis disparaît avec son ancre.</summary>
+    public IEnumerator Partir()
+    {
+        if (ancre != null)
+            ancre.gameObject.SetActive(false);
+
+        Vector3 echelle = transform.localScale;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / dureeApparition)
+        {
+            transform.localScale = echelle * Mathf.SmoothStep(1f, 0f, t);
+            yield return null;
+        }
+
+        gameObject.SetActive(false);
         transform.localScale = echelle;
     }
 
