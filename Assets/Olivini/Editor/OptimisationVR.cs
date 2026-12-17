@@ -21,12 +21,14 @@ namespace Olivini.EditorTools
     public static class OptimisationVR
     {
         const string Declencheur = "Library/OptimisationVR.txt";
+        const string DeclencheurRetour = "Library/OptimisationVR_Retour.txt";
         const string CheminURP = "Assets/Settings/Project Configuration/Performance URP Config.asset";
 
         static OptimisationVR()
         {
             EditorApplication.delayCall += () =>
             {
+                if (File.Exists(DeclencheurRetour)) { File.Delete(DeclencheurRetour); RevenirUltra(); }
                 if (!File.Exists(Declencheur)) return;
                 File.Delete(Declencheur);
                 Optimiser();
@@ -68,6 +70,32 @@ namespace Olivini.EditorTools
 
             AssetDatabase.SaveAssets();
             Debug.Log("[Optim] Termine : PC et Quest utilisent maintenant \"" + QualitySettings.names[niveau] + "\" (" + leger.name + ").");
+        }
+
+        // Annule l'optimisation : PC en "Ultra" (Quality URP Config), ombre du soleil du niveau Low en 4096 px
+        [MenuItem("Olivini/Optimiser le rendu VR - revenir a Ultra sur PC")]
+        static void RevenirUltra()
+        {
+            int ultra = System.Array.IndexOf(QualitySettings.names, "Ultra");
+            if (ultra < 0) { Debug.LogError("[Optim] Niveau Ultra introuvable."); return; }
+            var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+            SerializedProperty parPlateforme = so.FindProperty("m_PerPlatformDefaultQuality");
+            for (int i = 0; i < parPlateforme.arraySize; i++)
+            {
+                SerializedProperty e = parPlateforme.GetArrayElementAtIndex(i);
+                if (e.FindPropertyRelative("first").stringValue == "Standalone") e.FindPropertyRelative("second").intValue = ultra;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            QualitySettings.SetQualityLevel(ultra, true);
+            var leger = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(CheminURP);
+            if (leger != null)
+            {
+                var urp = new SerializedObject(leger);
+                Regler(urp, "m_MainLightShadowmapResolution", 4096);
+                urp.ApplyModifiedPropertiesWithoutUndo();
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Optim] Retour : le PC utilise de nouveau Ultra.");
         }
 
         static void Regler(SerializedObject so, string nom, int valeur)
