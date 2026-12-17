@@ -18,7 +18,8 @@
 //      de 128 px dans la chambre : le telephone, les vitres et le metal refletent la piece.
 //   5. Reglages de precalcul communs aux deux scenes (Assets/Olivini/Reglages/LS_Olivini_Quest.lighting) :
 //      lightmaps 1024 px max compressees, non directionnelles, occlusion ambiante precalculee (gratuite en jeu).
-//   6. Vegetation au vent : la haie, les arbustes et les massifs passent au shader "Olivini/Vegetation au vent".
+//   6. (retire le 17/12/2026 a la demande d'Overli : la vegetation reste immobile, en Simple Lit.
+//      Le shader "Olivini/Vegetation au vent" est garde dans Assets/Olivini/Shaders mais n'est plus utilise.)
 //   7. Lisere fresnel : un composant LisereSaisissable sur chaque XRGrabInteractable.
 //   8. Palette partagee (Assets/Olivini/Reglages/PaletteOlivini.asset) : couleurs de la lampe, du lisere, du bois.
 // Pas de bloom, pas de SSAO, pas de lumiere temps reel en plus : rien d'ajoute au cout par image, sauf
@@ -92,7 +93,6 @@ namespace Olivini.EditorTools
             MateriauPalette(palette);
             Material matLisere = MateriauLisere(palette);
             AppliquerPaletteAuxMateriaux(palette);
-            int vegetation = PasserVegetationAuVent();
 
             // Racine de tous les objets ajoutes (reconstruite a chaque fois)
             GameObject ancien = GameObject.Find(NomRacine);
@@ -125,7 +125,6 @@ namespace Olivini.EditorTools
                 "- lampe : " + lampe + "\n" +
                 "- soleil passe en Realtime : " + soleils + " lumiere(s)\n" +
                 "- chambre : " + gi + " objets en lightmaps, " + exclus + " laisses dynamiques (Light Probes)\n" +
-                "- vegetation au vent : " + vegetation + " objets\n" +
                 "- lisere : " + lisere + " objets saisissables\n\n" +
                 "Il reste a precalculer la lumiere (quelques minutes), puis Ctrl+S.\nLancer le precalcul maintenant ?";
             Debug.Log("[PB06] " + resume.Replace("\n", " "));
