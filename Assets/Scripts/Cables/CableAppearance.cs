@@ -6,11 +6,15 @@ using UnityEngine;
 /// Applique l'épaisseur du type choisi dans le CableSelector, en direct :
 /// changer de type fait grossir ou maigrir le câble qui pend.
 /// Pas de couleur : les câbles se distinguent uniquement par leur épaisseur.
+/// Tant qu'aucun câble n'est choisi, le câble qui pend est caché.
 /// </summary>
 public class CableAppearance : MonoBehaviour
 {
     [SerializeField] private CableSelector selector;
     [SerializeField] private RopeMesh ropeMesh;
+
+    [Tooltip("Cacher le câble tant qu'aucun type n'est choisi")]
+    [SerializeField] private bool cacherSansChoix = true;
 
     private void OnEnable()
     {
@@ -32,7 +36,17 @@ public class CableAppearance : MonoBehaviour
 
     private void Apply(CableType type)
     {
-        if (type != null && ropeMesh != null)
+        if (ropeMesh == null)
+            return;
+
+        if (type != null)
             ropeMesh.ropeWidth = type.radius;
+
+        if (cacherSansChoix)
+        {
+            var rendu = ropeMesh.GetComponent<MeshRenderer>();
+            if (rendu != null)
+                rendu.enabled = type != null;
+        }
     }
 }

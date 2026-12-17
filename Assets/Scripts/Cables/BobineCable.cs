@@ -5,7 +5,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
 /// Bobine du stand de câbles : la saisir (grip, de près ou au rayon) choisit son type de câble.
-/// Survolée par une main, elle s'éclaire en bleu ; la bobine choisie a son étiquette en vert.
+/// Survolée par une main, elle s'éclaire en jaune ; la bobine choisie a son étiquette en vert.
 /// </summary>
 [RequireComponent(typeof(XRSimpleInteractable))]
 public class BobineCable : MonoBehaviour
@@ -17,7 +17,7 @@ public class BobineCable : MonoBehaviour
 
     [Tooltip("Parties de la bobine qui s'éclairent au survol")]
     [SerializeField] private Renderer[] rendusSurvol;
-    [SerializeField] private Color couleurSurvol = new Color(0.25f, 0.6f, 1f);
+    [SerializeField] private Color couleurSurvol = new Color(1f, 0.85f, 0.1f);
 
     [Header("Étiquette")]
     [SerializeField] private TMP_Text etiquette;
