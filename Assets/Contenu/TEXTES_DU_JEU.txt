@@ -49,73 +49,98 @@
 [tuto.mission.titre]
 Mission : recharger le téléphone
 
-# Quand : Tableau de mission, ligne 1 (cochée quand c'est fait).
+# Quand : Tableau de mission, ligne 1 : le bloc d'alimentation dans la prise (cochée quand c'est fait).
 [tuto.mission.etape_1]
-Embout vert dans le téléphone
+Bloc d'alimentation dans la prise du mur
 
-# Quand : Tableau de mission, ligne 2.
+# Quand : Tableau de mission, ligne 2 : le câble dans le bloc d'alimentation.
 [tuto.mission.etape_2]
-Embout orange dans le chargeur
+Câble branché au bloc d'alimentation
 
-# Quand : Tableau de mission, ligne 3.
+# Quand : Tableau de mission, ligne 3 : le téléphone branché au câble.
 [tuto.mission.etape_3]
-Chargeur dans la prise du mur
+Téléphone branché au câble
 
-# Quand : Au début : le joueur doit s'approcher de la table.
-[tuto.consigne.approche]
-Approche-toi de la table.
+# Quand : Étape 1 (AUDIO 01) : le joueur apparaît devant la table.
+[tuto.01.accueil]
+Bonjour, bienvenue dans ce tutoriel !
 
-# Quand : Une fois à la table : Alex annonce le but (dit une seule fois).
-[tuto.consigne.objectif]
-Relie le téléphone au chargeur, puis branche le chargeur à la prise.
+# Quand : Étape 2 (AUDIO 02) : regarder ses manettes. Redite en rappel tant qu'il ne les regarde pas 3 s.
+[tuto.02.regarder_manettes]
+Regarde tes manettes : des indications t'expliquent à quoi servent les boutons.
+Pour saisir un objet, appuie sur le bouton situé sur le côté de la manette, sous ton majeur.
+Garde le bouton enfoncé pour maintenir l'objet dans ta main.
 
-# Quand : Le joueur doit viser le câble et le saisir à distance.
-[tuto.consigne.viser_cable]
-Vise le câble et saisis-le à distance.
+# Quand : Étape 3 (AUDIO 03) : brancher le bloc d'alimentation dans la prise du mur.
+[tuto.03.brancher_bloc]
+Commençons par le bloc d'alimentation qu'il y a devant toi.
+Attrape-le et essaie de le brancher dans la prise du mur.
 
-# Quand : Étape : attraper l'embout vert.
-[tuto.consigne.prendre_vert]
-Attrape l'embout vert du câble.
+# Quand : Étape 3 réussie (AUDIO 04).
+[tuto.04.reussite_bloc]
+Super, tu as réussi ta première action en VR.
 
-# Quand : Étape : brancher l'embout vert sur le téléphone.
-[tuto.consigne.poser_vert]
-Amène l'embout vert sur le port vert du téléphone, puis relâche le bouton.
+# Quand : Étape 3 (AUDIO 05) : le bloc a été lâché avant d'être branché.
+[tuto.05.echec_bloc]
+Il faut garder la gâchette enfoncée pour ne pas faire tomber l'objet.
+Réessaie de saisir l'objet et de l'amener à la prise en un seul mouvement.
 
-# Quand : Étape : attraper l'embout orange.
-[tuto.consigne.prendre_orange]
-Attrape maintenant l'embout orange du câble.
+# Quand : Étape 4 (AUDIO 06) : chercher le câble sur l'étagère.
+[tuto.06.chercher_cable]
+Maintenant, cherche le câble sur l'étagère, à ta droite.
 
-# Quand : Étape : brancher l'embout orange sur le chargeur.
-[tuto.consigne.poser_orange]
-Amène l'embout orange sur le port orange du chargeur, puis relâche le bouton.
+# Quand : Étape 4 réussie (AUDIO 07) : le joueur a regardé le câble 3 s.
+[tuto.07.cable_trouve]
+Bien ! Maintenant, essaie de le saisir à distance.
 
-# Quand : Étape : attraper le chargeur.
-[tuto.consigne.prendre_chargeur]
-Attrape le chargeur blanc posé sur la table.
+# Quand : Étape 5 (AUDIO 08) : le câble vient d'être saisi à distance.
+[tuto.08.deplacer_cable]
+Tu peux déplacer l'objet avec le joystick de ta manette en maintenant la gâchette pour saisir l'objet.
+Essaie maintenant de brancher le câble au bloc d'alimentation.
 
-# Quand : Étape : brancher le chargeur dans la prise.
-[tuto.consigne.poser_chargeur]
-Enfonce le chargeur dans la prise du mur, puis relâche le bouton.
+# Quand : Étape 5 réussie (AUDIO 09) : câble branché au bloc.
+[tuto.09.reussite_cable]
+Génial, tu as réussi à déplacer un objet à distance.
 
-# Quand : Petit message à chaque branchement réussi.
-[tuto.retour.reussite]
-Bien branché !
+# Quand : Étape 5 (AUDIO 10) : le câble a été lâché avant d'être branché.
+[tuto.10.echec_cable]
+Il faut bien penser à maintenir la gâchette sous le majeur pour saisir l'objet et éviter qu'il tombe.
+Réessaie sans lâcher la gâchette.
 
-# Quand : Le joueur appuie sur la gâchette au lieu du bouton de saisie.
-[tuto.retour.gachette]
-Ça, c'est la gâchette. Pour attraper, serre le bouton sur le CÔTÉ de la manette, sous ton majeur.
+# Quand : Étape 6 (AUDIO 11) : brancher le téléphone au câble.
+[tuto.11.brancher_telephone]
+Maintenant, saisis le téléphone et branche-le au câble.
 
-# Quand : Le joueur a lâché la pièce avant le port.
-[tuto.retour.lache_trop_tot]
-Tu as lâché trop tôt : la pièce est revenue à sa place. Garde le bouton serré jusqu'au port.
-
-# Quand : Fin du tutoriel : tout est branché mais il n'y a pas de courant.
+# Quand : Étape 7 (AUDIO 12, phrase 1) : tout est branché mais il n'y a pas de courant.
 [tuto.conclusion.1]
 Tout est bien branché… mais il n'y a pas de courant.
 
-# Quand : Dernière phrase avant le passage à la phase 1.
+# Quand : Étape 7 (AUDIO 12, phrase 2).
 [tuto.conclusion.2]
 Il faut rétablir le courant dans la ville et la maison.
+
+# Quand : Étape 8 (AUDIO 13) : apprendre à se téléporter.
+[tuto.13.teleportation]
+Excellent, tu sais maintenant saisir et déplacer des objets en VR.
+Pour te téléporter, utilise la gâchette située sous ton index.
+
+# Quand : Étape 8 (AUDIO 14) : chercher le téléporteur. Redite au plus tôt 20 s après sa fin, tant que le joueur ne s'est pas téléporté.
+[tuto.14.chercher_teleporteur]
+Cherche le téléporteur. Il se situe à côté de la table. N'hésite pas à te retourner pour le trouver.
+
+# Quand : Étape 8 réussie (AUDIO 15).
+[tuto.15.reussite_teleportation]
+Bravo, tu as réussi à te déplacer.
+
+# Quand : Étape 9 (AUDIO 16) : fin du tutoriel ; la ville apparaît après cette phrase.
+[tuto.16.fin]
+Le tutoriel est maintenant terminé ! N'hésite pas à regarder tes manettes pour t'aider à saisir des objets ou à te déplacer.
+Voici notre ville. Elle a besoin d'électricité, le jour comme la nuit.
+
+# Quand : Le joueur appuie sur la gâchette (index) en visant la pièce au lieu du bouton du côté.
+[tuto.retour.gachette]
+Ça, c'est la gâchette. Pour attraper, serre le bouton sur le CÔTÉ de la manette, sous ton majeur.
+
 
 
 =====================================================================================
@@ -367,6 +392,7 @@ Le soleil et le vent produisent beaucoup, mais seulement quand la météo le per
 [conclusion.role_des_sources.3]
 Mélanger les sources, c'est plus sûr que de compter sur une seule.
 
+
 =====================================================================================
 === PHASE 1 · USINE À CHARBON (RECAP PÉDAGOGIQUE)
 =====================================================================================
@@ -397,7 +423,6 @@ Alors on l'allume le moins possible, mais on la garde prête en secours.
 # Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 5 sur 5)
 [charbon.explication.5]
 Nucléaire, barrage, soleil, vent, charbon : chacun a son rôle, tous sont nécessaires.
-
 
 
 =====================================================================================

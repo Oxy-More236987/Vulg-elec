@@ -254,7 +254,6 @@ namespace VulgElec.Tutoriel.EditorTools
             SetConnexion(tuto, "cableCoteChargeur", snapChg, attacheSortie, null);
             SetConnexion(tuto, "chargeurDansPrise", snapChargeur, attachePrise, Trouver(chargeur, AttacheChargeur));
             Set(tuto, "tete", tete);
-            Set(tuto, "zoneApproche", boite);
             Set(tuto, "sousTitres", sousTitres);
             Set(tuto, "transition", transition);
             // Textes dans un asset (modifiables via Assets/Contenu/TEXTES_DU_JEU.txt). Les voix Tuto_*.mp3 ne sont reliees
@@ -266,6 +265,9 @@ namespace VulgElec.Tutoriel.EditorTools
             SetListe(tuto, "aidesManettes", CreerAidesManettes(rig, tete));
             Set(tuto, "tableauMission", CreerTableauMission(poste, caisse, plateau));
             SetListe(tuto, "gachettes", TrouverGachettes());
+
+            // --- Scenario « Brancher le telephone » : placement, cable raidi, regard, clignotements, teleporteur, sous-titres
+            TutorielTelephoneSetup.Appliquer(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -424,10 +426,9 @@ namespace VulgElec.Tutoriel.EditorTools
         /// <summary>Repliques du tutoriel reliees a Assets/Tutorial/Voix/Tuto_{champ}.mp3 quand le fichier existe (sinon : sous-titre seul).</summary>
         static readonly string[] ChampsVoix =
         {
-            "consigneApproche", "consigneBranchement", "consigneSaisie",
-            "consignePrendreVert", "consignePoserVert", "consignePrendreOrange", "consignePoserOrange",
-            "consignePrendreChargeur", "consignePoserChargeur",
-            "conclusionBranche", "conclusionCourant", "aideReussite", "aideGachette", "aideLache",
+            "accueil", "regarderManettes", "brancherBloc", "reussiteBloc", "echecBloc", "chercherCable", "cableTrouve",
+            "deplacerCable", "reussiteCable", "echecCable", "brancherTelephone", "conclusionBranche", "conclusionCourant",
+            "teleportation", "chercherTeleporteur", "reussiteTeleportation", "fin", "aideGachette",
         };
 
         const string CheminActionsXRI = "Assets/Samples/XR Interaction Toolkit/3.5.1/Starter Assets/XRI Default Input Actions.inputactions";

@@ -1,9 +1,11 @@
 using System.Collections;
+using System.Collections.Generic;
 using GogoGaga.OptimizedRopesAndCables;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VulgElec.Phase1;
@@ -11,13 +13,19 @@ using VulgElec.Phase1;
 namespace VulgElec.Tutoriel
 {
     /// <summary>
-    /// Tutoriel VR « brancher le telephone ». Une seule action demandee a la fois, deduite de l'etat reel du montage
-    /// (l'eleve peut brancher dans l'ordre qu'il veut) ; pour chaque etape : consigne (sous-titre, voix si elle existe),
-    /// fleche sur l'objet utile, nom du bouton sur la manette, puis retour immediat (reussite ou erreur expliquee).
-    /// Les aides de manette s'effacent une fois le geste reussi et reviennent apres une erreur ou un rappel.
-    /// Ne gere ni le grab, ni la locomotion, ni le cablage : ils restent ceux du projet (XRI, RopeEndSnap, SocketObjectFilter).
+    /// Tutoriel VR « Brancher le telephone », deroule lineaire en 9 etapes :
+    /// accueil, regard sur les manettes, bloc d'alimentation dans la prise, reperer le cable, cable branche au bloc
+    /// (saisie a distance + joystick), telephone branche au cable, conclusion, teleportation, fin et transition vers la ville.
+    ///
+    /// Le tutoriel ne gere ni le grab, ni la locomotion, ni le cablage : ils restent ceux du projet (XRI, RopeEndSnap,
+    /// SocketObjectFilter). Il s'appuie sur des reglages faits dans l'Inspector :
+    /// - les CalloutGazeController (manettes et cable) appellent RegardDebut / RegardFin (evenements Facing Entered / Exited) ;
+    /// - le Teleport Anchor du poste appelle QuandTeleporte (evenement Teleporting) ;
+    /// - ce composant est un « Starting Select Filter » des pieces : seule la piece de l'etape en cours se prend a la main
+    ///   (les sockets, eux, sont toujours acceptes : ils ont leur propre SocketObjectFilter).
+    /// Le retour d'une piece lachee trop tot est fait par son RopeEndSnap ; le tutoriel ne fait qu'expliquer.
     /// </summary>
-    public class TutorielBranchement : MonoBehaviour
+    public class TutorielBranchement : MonoBehaviour, IXRSelectFilter
     {
         [System.Serializable]
         public class Connexion
@@ -37,295 +45,454 @@ namespace VulgElec.Tutoriel
                 Transform point = contact != null ? contact : piece.transform;
                 return Vector3.Distance(point.position, port.position) <= tolerance;
             }
-
-            /// <summary>Tenue par une main (pas par un socket).</summary>
-            public bool EnMain
-            {
-                get
-                {
-                    if (Saisie == null || !Saisie.isSelected) return false;
-                    foreach (var interacteur in Saisie.interactorsSelecting)
-                        if (!(interacteur is XRSocketInteractor)) return true;
-                    return false;
-                }
-            }
-
-            /// <summary>Visee par un rayon ou une main (pas par un socket) sans etre tenue.</summary>
-            public bool Survolee
-            {
-                get
-                {
-                    if (Saisie == null || !Saisie.isHovered || Saisie.isSelected) return false;
-                    foreach (var interacteur in Saisie.interactorsHovering)
-                        if (!(interacteur is XRSocketInteractor)) return true;
-                    return false;
-                }
-            }
         }
 
-        enum Etape { Approche, Objectif, Saisie, Prendre, Poser }
+        enum Etape { Accueil, Commandes, Bloc, ChercherCable, Cable, Telephone, Conclusion, Teleportation, Fin, Termine }
 
-        [Header("Montage (etat reel lu a chaque image)")]
-        [SerializeField] Connexion cableCoteTelephone = new Connexion();
-        [SerializeField] Connexion cableCoteChargeur = new Connexion();
+        [Header("Montage (etat reel des branchements)")]
+        [Tooltip("Etape 3 : le bloc d'alimentation (chargeur) dans la prise du mur.")]
         [SerializeField] Connexion chargeurDansPrise = new Connexion();
+        [Tooltip("Etape 5 : l'embout du cable (orange) dans la sortie du bloc d'alimentation.")]
+        [SerializeField] Connexion cableCoteChargeur = new Connexion();
+        [Tooltip("Etape 6 : l'embout du cable (vert) dans le port du telephone.")]
+        [SerializeField] Connexion cableCoteTelephone = new Connexion();
+        [Tooltip("Etape 6 : le telephone, que le joueur amene jusqu'au cable (son RopeEndSnap le renvoie a sa place s'il est lache trop tot).")]
+        [SerializeField] XRGrabInteractable telephone;
         [Tooltip("Ecart maximal (m) entre la piece et son port pour compter la connexion.")]
         [SerializeField, Min(0.001f)] float tolerance = 0.05f;
+        [Tooltip("Attente apres un relachement (s) avant de le compter comme un echec : laisse le socket confirmer le branchement.")]
+        [SerializeField, Min(0.15f)] float delaiConfirmation = 0.3f;
 
-        [Header("Progression des consignes")]
+        [Header("Regard (CalloutGazeController existants)")]
         [Tooltip("Tete du joueur (Main Camera du rig).")]
         [SerializeField] Transform tete;
-        [Tooltip("Zone d'approche devant le poste (collider en trigger).")]
-        [SerializeField] Collider zoneApproche;
+        [Tooltip("Detecteurs de regard des deux manettes (Affordance Callouts Left / Right).")]
+        [SerializeField] Object[] regardsManettes = new Object[0];
+        [Tooltip("Detecteur de regard pose sur le cable de l'etagere.")]
+        [SerializeField] Object regardCable;
+        [Tooltip("Duree de regard continue pour valider (s).")]
+        [SerializeField, Min(0.1f)] float dureeRegard = 3f;
+
+        [Header("Clignotements jaunes (index 0 = main gauche, 1 = main droite)")]
+        [Tooltip("Boutons du cote, sous le majeur (saisie).")]
+        [SerializeField] ClignotementBouton[] gachettesSaisie = new ClignotementBouton[0];
+        [Tooltip("Joysticks (deplacement de l'objet tenu a distance).")]
+        [SerializeField] ClignotementBouton[] joysticks = new ClignotementBouton[0];
+        [Tooltip("Gachettes sous l'index (teleportation).")]
+        [SerializeField] ClignotementBouton[] gachettesIndex = new ClignotementBouton[0];
+        [Tooltip("Actions du joystick qui deplacent l'objet tenu (XRI Left/Right Interaction/Translate Manipulation), meme ordre.")]
+        [SerializeField] InputActionReference[] joysticksManipulation = new InputActionReference[0];
+
+        [Header("Teleportation")]
+        [Tooltip("Teleporteur a cote de la table (son evenement Teleporting appelle QuandTeleporte).")]
+        [SerializeField] Transform teleporteur;
+        [Tooltip("Distance horizontale maximale (m) entre la tete et le teleporteur pour confirmer le deplacement.")]
+        [SerializeField, Min(0.05f)] float rayonArrivee = 0.6f;
 
         [Header("Guidage visuel")]
         [SerializeField] RepereCible repere;
         [Tooltip("Etiquettes des deux manettes.")]
         [SerializeField] AideManette[] aidesManettes = new AideManette[0];
-        [Tooltip("Tableau de mission (liste des trois branchements, cochee au fur et a mesure).")]
+        [Tooltip("Tableau de mission (les trois branchements, coches au fur et a mesure).")]
         [SerializeField] TMP_Text tableauMission;
-        [Tooltip("Gachettes des manettes (XRI Left/Right Interaction/Activate) : une pression sur une piece visee = mauvais bouton.")]
+        [Tooltip("Gachettes (XRI Left/Right Interaction/Activate) : une pression en visant une piece = mauvais bouton pour saisir.")]
         [SerializeField] InputActionReference[] gachettes = new InputActionReference[0];
 
-        [Header("Sous-titres")]
+        [Header("Voix et sous-titres")]
         [SerializeField] AlexSpeaker sousTitres;
-        [Tooltip("Textes du tutoriel (modifiables dans Assets/Contenu/TEXTES_DU_JEU.txt). " +
-                 "Seule source des textes du tutoriel.")]
+        [Tooltip("Textes du tutoriel (modifiables dans Assets/Contenu/TEXTES_DU_JEU.txt). Seule source des textes du tutoriel.")]
         [SerializeField] TutorielTextes textes;
-        static readonly Replique Vide = new Replique();
-        Replique Lire(System.Func<TutorielTextes, Replique> champ) => textes != null ? champ(textes) : Vide;
-        Replique consigneApproche => Lire(x => x.consigneApproche);
-        Replique consigneBranchement => Lire(x => x.consigneBranchement);
-        Replique consigneSaisie => Lire(x => x.consigneSaisie);
-        Replique consignePrendreVert => Lire(x => x.consignePrendreVert);
-        Replique consignePoserVert => Lire(x => x.consignePoserVert);
-        Replique consignePrendreOrange => Lire(x => x.consignePrendreOrange);
-        Replique consignePoserOrange => Lire(x => x.consignePoserOrange);
-        Replique consignePrendreChargeur => Lire(x => x.consignePrendreChargeur);
-        Replique consignePoserChargeur => Lire(x => x.consignePoserChargeur);
-        Replique conclusionBranche => Lire(x => x.conclusionBranche);
-        Replique conclusionCourant => Lire(x => x.conclusionCourant);
-        [Tooltip("Rappel de la consigne en cours si rien ne change (s). 0 = pas de rappel.")]
-        [SerializeField, Min(0f)] float delaiRappel = 15f;
-
-        // Retours immediats (zone d'aide, sans couper la consigne).
-        Replique aideReussite => Lire(x => x.aideReussite);
-        Replique aideGachette => Lire(x => x.aideGachette);
-        Replique aideLache => Lire(x => x.aideLache);
+        [Tooltip("Etape 2 : rappel de la consigne, ce nombre de secondes apres la fin de sa derniere lecture.")]
+        [SerializeField, Min(0.5f)] float delaiRappelRegard = 6f;
+        [Tooltip("Etape 8 : rappel « cherche le teleporteur », au plus tot ce nombre de secondes apres la fin de sa derniere lecture.")]
+        [SerializeField, Min(1f)] float delaiRappelTeleporteur = 20f;
 
         [Header("Fin")]
-        [Tooltip("Temps (s) pendant lequel le montage doit rester complet avant la conclusion : le joueur voit que le telephone ne charge pas.")]
-        [SerializeField, Min(0f)] float delaiAvantConclusion = 1.5f;
-        [Tooltip("Temps minimal de lecture du dernier sous-titre (s) avant de lancer la transition.")]
-        [SerializeField, Min(0f)] float delaiFinal = 2.5f;
-        [Tooltip("Le fondu demarre ce nombre de secondes avant la fin du dernier sous-titre (il reste lisible pendant le debut du fondu).")]
-        [SerializeField, Min(0f)] float avanceFondu = 0.8f;
-        [Tooltip("Transition existante (scene cible reglee sur ce composant).")]
+        [Tooltip("Transition existante (scene cible reglee sur ce composant). Declenchee apres la derniere phrase.")]
         [SerializeField] Phase1Transition transition;
 
         Connexion[] connexions;
-        bool[] etaitBranchee;
-
-        Etape etape = Etape.Approche;
-        Connexion pieceEtape;
-        bool etapeAffichee;
-        bool approcheFaite;
-        bool objectifDit;
-        bool pieceManipulee;
-        bool gesteMaitrise;       // une connexion reussie : les aides de manette s'effacent (estompage de l'etayage)
-        bool aideRenforcee;       // erreur ou rappel pendant l'etape : les aides de manette reviennent
-        float derniereConsigne;
+        Etape etape = Etape.Accueil;
+        XRBaseInteractable pieceAutorisee;   // seule piece que la main peut prendre maintenant
+        readonly HashSet<Object> regardes = new HashSet<Object>();
+        float finDerniereReplique;
         float derniereAideGachette = -10f;
-        float debutMontageComplet = -1f;
-        bool conclusionLancee;
+        bool teleportationDemandee;
+        bool joystickAEssayer;
+        int mainCable = -1;
+        bool termine;
+        bool ecouteActive;
+        Coroutine rappel;
+        bool rappelParle;
 
-        public bool MontageComplet =>
-            cableCoteTelephone.Branchee(tolerance) &&
-            cableCoteChargeur.Branchee(tolerance) &&
-            chargeurDansPrise.Branchee(tolerance);
+        public bool canProcess => isActiveAndEnabled;
+        public bool Termine => termine;
 
         void Awake()
         {
-            connexions = new[] { cableCoteTelephone, cableCoteChargeur, chargeurDansPrise };
-            etaitBranchee = new bool[connexions.Length];
+            connexions = new[] { chargeurDansPrise, cableCoteChargeur, cableCoteTelephone };
             foreach (Connexion c in connexions)
                 if (c.piece != null) c.Saisie = c.piece.GetComponent<XRBaseInteractable>();
         }
 
         void OnEnable()
         {
-            foreach (Connexion c in connexions)
-                if (c.Saisie != null) c.Saisie.selectExited.AddListener(QuandLachee);
+            foreach (XRBaseInteractable s in Saisies())
+            {
+                s.selectEntered.AddListener(QuandPrise);
+                s.selectExited.AddListener(QuandLachee);
+            }
+            ecouteActive = true;
         }
 
         void OnDisable()
         {
-            foreach (Connexion c in connexions)
-                if (c.Saisie != null) c.Saisie.selectExited.RemoveListener(QuandLachee);
+            if (ecouteActive)
+                foreach (XRBaseInteractable s in Saisies())
+                {
+                    s.selectEntered.RemoveListener(QuandPrise);
+                    s.selectExited.RemoveListener(QuandLachee);
+                }
+            ecouteActive = false;
+            StopAllCoroutines();
+            ToutEteindre();
         }
 
-        void Start() => MettreAJourTableau();
+        IEnumerable<XRBaseInteractable> Saisies()
+        {
+            foreach (Connexion c in connexions)
+                if (c.Saisie != null) yield return c.Saisie;
+            if (telephone != null) yield return telephone;
+        }
+
+        void Start()
+        {
+            MettreAJourTableau();
+            StartCoroutine(Deroule());
+        }
 
         void Update()
         {
-            if (conclusionLancee) return;
-
-            // --- Retour immediat sur chaque nouvelle connexion.
-            for (int i = 0; i < connexions.Length; i++)
-            {
-                bool branchee = connexions[i].Branchee(tolerance);
-                if (branchee == etaitBranchee[i]) continue;
-                etaitBranchee[i] = branchee;
-                if (branchee)
-                {
-                    gesteMaitrise = true;
-                    if (sousTitres != null && !MontageComplet) sousTitres.Aider(aideReussite);
-                }
-                MettreAJourTableau();
-            }
-
-            // --- Fin : uniquement l'etat reel des trois connexions, au meme instant.
-            if (MontageComplet)
-            {
-                MontrerGuidage(null, AideManette.Mode.Aucune);
-                if (debutMontageComplet < 0f) debutMontageComplet = Time.time;
-                if (Time.time - debutMontageComplet >= delaiAvantConclusion)
-                {
-                    conclusionLancee = true;
-                    StartCoroutine(Conclure());
-                }
-                return;
-            }
-            debutMontageComplet = -1f;
-
+            if (termine) return;
             DetecterMauvaisBouton();
-
-            // --- Etape voulue : on ne redemande pas une action deja faite.
-            if (!approcheFaite && tete != null && zoneApproche != null)
-                approcheFaite = zoneApproche.bounds.Contains(tete.position);
-            if (!pieceManipulee)
-                pieceManipulee = PieceEnMain() != null || UneConnexionFaite();
-            if (pieceManipulee) objectifDit = true; // l'eleve agit deja : pas besoin d'annoncer le but
-
-            Connexion piece;
-            Etape voulue = EtapeVoulue(out piece);
-            if (voulue != etape || piece != pieceEtape)
+            // Etape 5 : le clignotement du joystick s'arrete au premier mouvement utile de la main qui tient le cable.
+            if (joystickAEssayer && mainCable >= 0 && mainCable < joysticksManipulation.Length)
             {
-                etape = voulue;
-                pieceEtape = piece;
-                etapeAffichee = false;
-                aideRenforcee = false;
-                if (sousTitres != null) sousTitres.Passer(); // la consigne perimee s'efface
-            }
-
-            AppliquerGuidage();
-
-            if (sousTitres == null || sousTitres.EnParole) return;
-            bool rappel = delaiRappel > 0f && Time.time - derniereConsigne >= delaiRappel;
-            if (!etapeAffichee || rappel)
-            {
-                if (etapeAffichee) aideRenforcee = true; // l'eleve bloque : on remontre les boutons
-                etapeAffichee = true;
-                derniereConsigne = Time.time;
-                StartCoroutine(DireConsigne(etape, Consigne(etape, pieceEtape)));
+                InputAction a = joysticksManipulation[mainCable] != null ? joysticksManipulation[mainCable].action : null;
+                if (a != null && a.ReadValue<Vector2>().magnitude > InputSystem.settings.defaultDeadzoneMin)
+                {
+                    joystickAEssayer = false;
+                    Clignoter(joysticks, false);
+                }
             }
         }
 
-        Etape EtapeVoulue(out Connexion piece)
-        {
-            piece = PieceEnMain();
-            if (piece != null) return Etape.Poser;
-            if (!approcheFaite && !pieceManipulee) return Etape.Approche;
-            if (!objectifDit) return Etape.Objectif;
-            if (!pieceManipulee) { piece = cableCoteTelephone; return Etape.Saisie; }
-            foreach (Connexion c in connexions)
-                if (!c.Branchee(tolerance)) { piece = c; break; }
-            return Etape.Prendre;
-        }
+        // ================================================================== deroule
 
-        IEnumerator DireConsigne(Etape e, Replique r)
+        IEnumerator Deroule()
         {
-            yield return sousTitres.Dire(r);
-            if (e == Etape.Objectif) objectifDit = true; // le but est annonce une seule fois, avant la premiere action
-        }
+            // 1 · Accueil (le joueur apparait devant la table : rien a faire)
+            etape = Etape.Accueil;
+            yield return Dire(Txt(t => t.accueil));
 
-        Replique Consigne(Etape e, Connexion piece)
-        {
-            switch (e)
+            // 2 · Decouvrir les commandes : 3 s de regard continu sur une manette
+            etape = Etape.Commandes;
+            Clignoter(gachettesSaisie, true);
+            StartCoroutine(Dire(Txt(t => t.regarderManettes))); // le regard compte des le debut de la consigne
+            yield return AttendreRegard(regardsManettes, Txt(t => t.regarderManettes), delaiRappelRegard);
+            Clignoter(gachettesSaisie, false);
+
+            // 3 · Brancher le bloc d'alimentation
+            etape = Etape.Bloc;
+            Autoriser(chargeurDansPrise.Saisie);
+            Clignoter(gachettesSaisie, true);
+            MontrerAides(AideManette.Mode.Saisie);
+            yield return Dire(Txt(t => t.brancherBloc));
+            yield return AttendreBranchement(chargeurDansPrise);
+            Clignoter(gachettesSaisie, false);
+            Autoriser(null);
+            Guider(null, AideManette.Mode.Aucune);
+            MettreAJourTableau();
+            yield return Dire(Txt(t => t.reussiteBloc));
+
+            // 4 · Reperer le cable sur l'etagere (pas de clignotement pendant la recherche)
+            etape = Etape.ChercherCable;
+            StartCoroutine(Dire(Txt(t => t.chercherCable)));
+            yield return AttendreRegard(new[] { regardCable }, null, 0f);
+
+            // 5 · Saisir le cable a distance et le brancher au bloc
+            etape = Etape.Cable;
+            Autoriser(cableCoteChargeur.Saisie);
+            Clignoter(gachettesSaisie, true);
+            MontrerAides(AideManette.Mode.Saisie);
+            yield return Dire(Txt(t => t.cableTrouve));
+            yield return AttendreBranchement(cableCoteChargeur);
+            joystickAEssayer = false;
+            Clignoter(joysticks, false);
+            Clignoter(gachettesSaisie, false);
+            Autoriser(null);
+            Guider(null, AideManette.Mode.Aucune);
+            MettreAJourTableau();
+            yield return Dire(Txt(t => t.reussiteCable));
+
+            // 6 · Brancher le telephone au cable
+            etape = Etape.Telephone;
+            Autoriser(telephone);
+            Guider(telephone != null ? telephone.transform : null, AideManette.Mode.Aucune);
+            yield return Dire(Txt(t => t.brancherTelephone));
+            yield return AttendreBranchement(cableCoteTelephone);
+            Autoriser(null);
+            Guider(null, AideManette.Mode.Aucune);
+            MettreAJourTableau();
+
+            // 7 · Conclusion : le courant ne revient pas ici
+            etape = Etape.Conclusion;
+            yield return Dire(Txt(t => t.conclusionBranche));
+            yield return Dire(Txt(t => t.conclusionCourant));
+
+            // 8 · Teleportation
+            teleportationDemandee = false;
+            etape = Etape.Teleportation;
+            yield return Dire(Txt(t => t.teleportation));
+            Clignoter(gachettesIndex, true);
+            MontrerAides(AideManette.Mode.Deplacement);
+            yield return Dire(Txt(t => t.chercherTeleporteur));
+            while (true)
             {
-                case Etape.Approche: return consigneApproche;
-                case Etape.Objectif: return consigneBranchement;
-                case Etape.Saisie: return consigneSaisie;
+                if (teleportationDemandee)
+                {
+                    yield return ConfirmerTeleportation();
+                    if (teleportationDemandee) break;
+                }
+                if (rappel == null && !Parle && Time.time - finDerniereReplique >= delaiRappelTeleporteur)
+                    rappel = StartCoroutine(Rappeler(Txt(t => t.chercherTeleporteur)));
+                yield return null;
             }
-            bool poser = e == Etape.Poser;
-            if (piece == cableCoteTelephone) return poser ? consignePoserVert : consignePrendreVert;
-            if (piece == cableCoteChargeur) return poser ? consignePoserOrange : consignePrendreOrange;
-            return poser ? consignePoserChargeur : consignePrendreChargeur;
+            AnnulerRappel();
+            Clignoter(gachettesIndex, false);
+            MontrerAides(AideManette.Mode.Aucune);
+
+            // 9 · Fin : la transition attend la fin de la derniere phrase
+            etape = Etape.Fin;
+            yield return Dire(Txt(t => t.reussiteTeleportation));
+            yield return Dire(Txt(t => t.fin));
+            Terminer();
         }
 
-        /// <summary>Fleche sur l'objet utile ; nom du bouton sur les manettes tant que le geste n'est pas acquis.</summary>
-        void AppliquerGuidage()
+        void Terminer()
         {
-            bool aideBoutons = !gesteMaitrise || aideRenforcee;
-            switch (etape)
+            if (termine) return;
+            termine = true;
+            etape = Etape.Termine;
+            Autoriser(null);
+            ToutEteindre();
+            if (transition != null) transition.Declencher(); // Phase1Transition ne charge qu'une fois
+            else Debug.LogWarning("[Tutoriel] Aucune transition assignee : la scene suivante ne sera pas chargee.", this);
+        }
+
+        /// <summary>Regard continu sur une des cibles pendant dureeRegard ; rappel optionnel apres la fin de la consigne.</summary>
+        IEnumerator AttendreRegard(Object[] cibles, Replique consigne, float delaiRappel)
+        {
+            float debut = -1f;
+            while (true)
             {
-                case Etape.Approche:
-                    MontrerGuidage(zoneApproche != null ? zoneApproche.transform : null, AideManette.Mode.Deplacement, -0.6f);
-                    break;
-                case Etape.Objectif:
-                    MontrerGuidage(null, AideManette.Mode.Aucune);
-                    break;
-                case Etape.Saisie:
-                case Etape.Prendre:
-                    MontrerGuidage(pieceEtape != null && pieceEtape.piece != null ? pieceEtape.piece.transform : null,
-                                   aideBoutons ? AideManette.Mode.Saisie : AideManette.Mode.Aucune);
-                    break;
-                case Etape.Poser:
-                    MontrerGuidage(pieceEtape?.port, aideBoutons ? AideManette.Mode.Lacher : AideManette.Mode.Aucune);
-                    break;
+                bool regarde = false;
+                foreach (Object c in cibles) if (c != null && regardes.Contains(c)) regarde = true;
+                if (!regarde) debut = -1f;
+                else if (debut < 0f) debut = Time.time;
+                else if (Time.time - debut >= dureeRegard) { AnnulerRappel(); yield break; }
+
+                if (consigne != null && rappel == null && !Parle && Time.time - finDerniereReplique >= delaiRappel)
+                    rappel = StartCoroutine(Rappeler(consigne)); // le regard continue d'etre compte pendant le rappel
+                yield return null;
             }
         }
 
-        void MontrerGuidage(Transform cible, AideManette.Mode mode, float hauteur = 0.12f)
+        /// <summary>Rappel de consigne : coupe net si l'etape est reussie pendant sa lecture.</summary>
+        IEnumerator Rappeler(Replique r)
         {
-            if (repere != null) repere.Montrer(cible, hauteur);
-            foreach (AideManette a in aidesManettes)
-                if (a != null) a.Afficher(mode);
+            yield return Dire(r, true, true);
+            rappel = null;
         }
 
-        /// <summary>Erreur la plus frequente du debutant : viser la piece et appuyer sur la gachette au lieu du bouton du cote.</summary>
-        void DetecterMauvaisBouton()
+        void AnnulerRappel()
         {
-            if (sousTitres == null || Time.time - derniereAideGachette < 4f) return;
-            bool gachette = false;
-            foreach (InputActionReference g in gachettes)
-                if (g != null && g.action != null && g.action.WasPressedThisFrame()) gachette = true;
-            if (!gachette || PieceEnMain() != null) return;
-            foreach (Connexion c in connexions)
-            {
-                if (!c.Survolee) continue;
-                derniereAideGachette = Time.time;
-                aideRenforcee = true;
-                sousTitres.Aider(aideGachette);
-                return;
-            }
+            if (rappel != null) StopCoroutine(rappel); // s'il attendait son tour, il ne sera pas dit
+            rappel = null;
+            if (rappelParle && sousTitres != null) sousTitres.Passer(); // s'il etait en train d'etre dit, Alex s'arrete net
+            rappelParle = false;
+        }
+
+        IEnumerator AttendreBranchement(Connexion c)
+        {
+            while (!c.Branchee(tolerance)) yield return null;
+        }
+
+        /// <summary>Teleportation demandee : on attend que le rig soit vraiment arrive au teleporteur.</summary>
+        IEnumerator ConfirmerTeleportation()
+        {
+            float limite = Time.time + 1.5f;
+            while (Time.time < limite && !ArriveAuTeleporteur()) yield return null;
+            if (!ArriveAuTeleporteur()) teleportationDemandee = false;
+        }
+
+        bool ArriveAuTeleporteur()
+        {
+            if (teleporteur == null || tete == null) return false;
+            Vector3 d = tete.position - teleporteur.position;
+            d.y = 0f;
+            return d.magnitude <= rayonArrivee;
+        }
+
+        // ================================================================== evenements (reglees dans l'Inspector)
+
+        /// <summary>Facing Entered d'un CalloutGazeController (argument : le detecteur lui-meme).</summary>
+        public void RegardDebut(Object source) { if (source != null) regardes.Add(source); }
+
+        /// <summary>Facing Exited d'un CalloutGazeController (argument : le detecteur lui-meme). Remet le compteur a zero.</summary>
+        public void RegardFin(Object source) { if (source != null) regardes.Remove(source); }
+
+        /// <summary>Teleporting du teleporteur de la table : la confirmation se fait sur la position reelle du joueur.</summary>
+        public void QuandTeleporte()
+        {
+            if (etape == Etape.Teleportation) teleportationDemandee = true;
+        }
+
+        // ================================================================== pieces
+
+        /// <summary>Filtre de selection : la main ne prend que la piece de l'etape en cours ; les sockets sont toujours acceptes.</summary>
+        public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable)
+        {
+            if (interactor is XRSocketInteractor) return true;
+            return pieceAutorisee != null && ReferenceEquals(interactable, pieceAutorisee);
+        }
+
+        void Autoriser(XRBaseInteractable piece) => pieceAutorisee = piece;
+
+        void QuandPrise(SelectEnterEventArgs args)
+        {
+            if (termine || args.interactorObject is XRSocketInteractor) return;
+            var piece = args.interactableObject as XRBaseInteractable;
+            if (piece == null || piece != pieceAutorisee) return;
+            if (etape == Etape.Bloc) Guider(chargeurDansPrise.port, AideManette.Mode.Lacher);
+            else if (etape == Etape.Cable) StartCoroutine(PriseDuCable(args.interactorObject));
+            else if (etape == Etape.Telephone) Guider(cableCoteTelephone.piece != null ? cableCoteTelephone.piece.transform : null, AideManette.Mode.Lacher);
+        }
+
+        /// <summary>Etape 5 : seule une vraie saisie a distance (region Far) fait clignoter le joystick de la main qui tient le cable.</summary>
+        IEnumerator PriseDuCable(IXRSelectInteractor main)
+        {
+            yield return null; // la region de selection est a jour l'image suivante
+            if (etape != Etape.Cable || cableCoteChargeur.Saisie == null || !cableCoteChargeur.Saisie.interactorsSelecting.Contains(main)) yield break;
+            Clignoter(gachettesSaisie, false);
+            Guider(cableCoteChargeur.port, AideManette.Mode.Aucune);
+            bool distance = main is NearFarInteractor nf && nf.selectionRegion.Value == NearFarInteractor.Region.Far;
+            if (!distance) yield break;
+            mainCable = main.handedness == InteractorHandedness.Left ? 0 : 1;
+            joystickAEssayer = true;
+            if (mainCable < joysticks.Length && joysticks[mainCable] != null) joysticks[mainCable].Clignoter(true);
+            yield return Dire(Txt(t => t.deplacerCable), true);
         }
 
         void QuandLachee(SelectExitEventArgs args)
         {
-            if (conclusionLancee || args.interactorObject is XRSocketInteractor) return;
-            foreach (Connexion c in connexions)
-                if (c.Saisie != null && ReferenceEquals(c.Saisie, args.interactableObject))
-                    StartCoroutine(VerifierLache(c));
+            if (termine || args.interactorObject is XRSocketInteractor) return;
+            var piece = args.interactableObject as XRBaseInteractable;
+            if (piece == null || piece != pieceAutorisee) return;
+            StartCoroutine(VerifierLache(piece));
         }
 
-        /// <summary>RopeEndSnap renvoie la piece a sa place si aucun socket ne l'a prise : on explique pourquoi elle a « disparu ».</summary>
-        IEnumerator VerifierLache(Connexion c)
+        /// <summary>Le socket a la priorite : on attend sa confirmation avant de compter un echec (le RopeEndSnap a deja renvoye la piece).</summary>
+        IEnumerator VerifierLache(XRBaseInteractable piece)
         {
-            yield return new WaitForSeconds(0.3f); // plus long que le delai de grace de RopeEndSnap
-            if (conclusionLancee || c.piece == null || c.piece.IsSnapped || c.EnMain) yield break;
-            aideRenforcee = true;
-            if (sousTitres != null) sousTitres.Aider(aideLache);
+            Etape e = etape;
+            yield return new WaitForSeconds(delaiConfirmation);
+            if (termine || etape != e || piece.isSelected) yield break;
+            switch (e)
+            {
+                case Etape.Bloc:
+                    if (chargeurDansPrise.Branchee(tolerance)) yield break;
+                    Guider(null, AideManette.Mode.Saisie);
+                    yield return Dire(Txt(t => t.echecBloc), true);
+                    break;
+                case Etape.Cable:
+                    if (cableCoteChargeur.Branchee(tolerance)) yield break;
+                    // Retour a l'attente de la saisie a distance, sans redemander de regarder le cable.
+                    joystickAEssayer = false;
+                    Clignoter(joysticks, false);
+                    Clignoter(gachettesSaisie, true);
+                    Guider(null, AideManette.Mode.Saisie);
+                    yield return Dire(Txt(t => t.echecCable), true);
+                    break;
+                case Etape.Telephone:
+                    if (cableCoteTelephone.Branchee(tolerance)) yield break;
+                    Guider(telephone != null ? telephone.transform : null, AideManette.Mode.Aucune); // pas de relance audio
+                    break;
+            }
+        }
+
+        /// <summary>Erreur frequente du debutant : viser la piece et appuyer sur la gachette au lieu du bouton du cote.</summary>
+        void DetecterMauvaisBouton()
+        {
+            if (pieceAutorisee == null || sousTitres == null || Time.time - derniereAideGachette < 4f) return;
+            if (pieceAutorisee.isSelected || !pieceAutorisee.isHovered) return;
+            foreach (InputActionReference g in gachettes)
+            {
+                if (g == null || g.action == null || !g.action.WasPressedThisFrame()) continue;
+                derniereAideGachette = Time.time;
+                sousTitres.Aider(Txt(t => t.aideGachette));
+                return;
+            }
+        }
+
+        // ================================================================== affichage
+
+        bool Parle => sousTitres != null && sousTitres.EnParole;
+
+        Replique Txt(System.Func<TutorielTextes, Replique> champ) => textes != null ? champ(textes) : null;
+
+        /// <summary>Une seule replique a la fois : on attend la fin de la precedente (jamais de voix superposees).</summary>
+        /// <param name="seulementCetteEtape">Ne pas la dire si l'etape a change pendant l'attente (retour devenu perime).</param>
+        /// <param name="estRappel">Replique de rappel : AnnulerRappel peut la couper.</param>
+        IEnumerator Dire(Replique r, bool seulementCetteEtape = false, bool estRappel = false)
+        {
+            if (sousTitres == null || r == null || r.EstVide) yield break;
+            Etape e = etape;
+            while (sousTitres.EnParole) yield return null;
+            if (seulementCetteEtape && etape != e) yield break;
+            // La replique tourne sur AlexSpeaker : arreter une coroutine du tutoriel ne la laisse jamais a moitie dite.
+            if (estRappel) rappelParle = true;
+            yield return sousTitres.StartCoroutine(sousTitres.Dire(r));
+            if (estRappel) rappelParle = false;
+            finDerniereReplique = Time.time;
+        }
+
+        void Clignoter(ClignotementBouton[] boutons, bool oui)
+        {
+            foreach (ClignotementBouton b in boutons)
+                if (b != null) b.Clignoter(oui);
+        }
+
+        void ToutEteindre()
+        {
+            joystickAEssayer = false;
+            Clignoter(gachettesSaisie, false);
+            Clignoter(joysticks, false);
+            Clignoter(gachettesIndex, false);
+            Guider(null, AideManette.Mode.Aucune);
+        }
+
+        void MontrerAides(AideManette.Mode mode)
+        {
+            foreach (AideManette a in aidesManettes)
+                if (a != null) a.Afficher(mode);
+        }
+
+        /// <summary>Fleche sur l'objet utile (null = cachee) et etiquette des manettes.</summary>
+        void Guider(Transform cible, AideManette.Mode mode)
+        {
+            if (repere != null) repere.Montrer(cible, 0.12f);
+            MontrerAides(mode);
         }
 
         void MettreAJourTableau()
@@ -341,38 +508,6 @@ namespace VulgElec.Tutoriel
                 else b.Append("\n<color=#C8C8C8>").Append(ligne).Append("</color>");
             }
             tableauMission.text = b.ToString();
-        }
-
-        Connexion PieceEnMain()
-        {
-            foreach (Connexion c in connexions)
-                if (c.EnMain) return c;
-            return null;
-        }
-
-        bool UneConnexionFaite()
-        {
-            foreach (Connexion c in connexions)
-                if (c.Branchee(tolerance)) return true;
-            return false;
-        }
-
-        IEnumerator Conclure()
-        {
-            float attente = delaiFinal;
-            if (sousTitres != null)
-            {
-                sousTitres.Passer();
-                sousTitres.EffacerAide();
-                while (sousTitres.EnParole) yield return null;
-                yield return sousTitres.Dire(conclusionBranche);
-                // Le dernier sous-titre reste affiche pendant la lecture et le debut du fondu.
-                StartCoroutine(sousTitres.Dire(conclusionCourant));
-                attente = Mathf.Max(delaiFinal, sousTitres.Duree(conclusionCourant) - avanceFondu);
-            }
-            yield return new WaitForSeconds(attente);
-            if (transition != null) transition.Declencher(); // Phase1Transition ne charge qu'une fois
-            else Debug.LogWarning("[Tutoriel] Aucune transition assignee : la scene suivante ne sera pas chargee.", this);
         }
     }
 }

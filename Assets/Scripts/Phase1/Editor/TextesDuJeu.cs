@@ -111,23 +111,27 @@ namespace VulgElec.Phase1.EditorTools
                 c.objets.Add(t);
                 c.NouvelleSection("TUTORIEL · BRANCHER LE TÉLÉPHONE", "Scène Tutorial_VR, avant la phase 1. Alex guide le joueur pas à pas.");
                 c.Texte(t, "tuto.mission.titre", "titreMission", "Titre du tableau de mission, sur la table.");
-                c.Texte(t, "tuto.mission.etape_1", "etapeTelephone", "Tableau de mission, ligne 1 (cochée quand c'est fait).");
-                c.Texte(t, "tuto.mission.etape_2", "etapeChargeur", "Tableau de mission, ligne 2.");
-                c.Texte(t, "tuto.mission.etape_3", "etapePrise", "Tableau de mission, ligne 3.");
-                c.Replique(t, "tuto.consigne.approche", "consigneApproche", "Au début : le joueur doit s'approcher de la table.");
-                c.Replique(t, "tuto.consigne.objectif", "consigneBranchement", "Une fois à la table : Alex annonce le but (dit une seule fois).");
-                c.Replique(t, "tuto.consigne.viser_cable", "consigneSaisie", "Le joueur doit viser le câble et le saisir à distance.");
-                c.Replique(t, "tuto.consigne.prendre_vert", "consignePrendreVert", "Étape : attraper l'embout vert.");
-                c.Replique(t, "tuto.consigne.poser_vert", "consignePoserVert", "Étape : brancher l'embout vert sur le téléphone.");
-                c.Replique(t, "tuto.consigne.prendre_orange", "consignePrendreOrange", "Étape : attraper l'embout orange.");
-                c.Replique(t, "tuto.consigne.poser_orange", "consignePoserOrange", "Étape : brancher l'embout orange sur le chargeur.");
-                c.Replique(t, "tuto.consigne.prendre_chargeur", "consignePrendreChargeur", "Étape : attraper le chargeur.");
-                c.Replique(t, "tuto.consigne.poser_chargeur", "consignePoserChargeur", "Étape : brancher le chargeur dans la prise.");
-                c.Replique(t, "tuto.retour.reussite", "aideReussite", "Petit message à chaque branchement réussi.");
-                c.Replique(t, "tuto.retour.gachette", "aideGachette", "Le joueur appuie sur la gâchette au lieu du bouton de saisie.");
-                c.Replique(t, "tuto.retour.lache_trop_tot", "aideLache", "Le joueur a lâché la pièce avant le port.");
-                c.Replique(t, "tuto.conclusion.1", "conclusionBranche", "Fin du tutoriel : tout est branché mais il n'y a pas de courant.");
-                c.Replique(t, "tuto.conclusion.2", "conclusionCourant", "Dernière phrase avant le passage à la phase 1.");
+                c.Texte(t, "tuto.mission.etape_1", "etapePrise", "Tableau de mission, ligne 1 : le bloc d'alimentation dans la prise (cochée quand c'est fait).");
+                c.Texte(t, "tuto.mission.etape_2", "etapeChargeur", "Tableau de mission, ligne 2 : le câble dans le bloc d'alimentation.");
+                c.Texte(t, "tuto.mission.etape_3", "etapeTelephone", "Tableau de mission, ligne 3 : le téléphone branché au câble.");
+                c.Replique(t, "tuto.01.accueil", "accueil", "Étape 1 (AUDIO 01) : le joueur apparaît devant la table.");
+                c.Replique(t, "tuto.02.regarder_manettes", "regarderManettes", "Étape 2 (AUDIO 02) : regarder ses manettes. Redite en rappel tant qu'il ne les regarde pas 3 s.");
+                c.Replique(t, "tuto.03.brancher_bloc", "brancherBloc", "Étape 3 (AUDIO 03) : brancher le bloc d'alimentation dans la prise du mur.");
+                c.Replique(t, "tuto.04.reussite_bloc", "reussiteBloc", "Étape 3 réussie (AUDIO 04).");
+                c.Replique(t, "tuto.05.echec_bloc", "echecBloc", "Étape 3 (AUDIO 05) : le bloc a été lâché avant d'être branché.");
+                c.Replique(t, "tuto.06.chercher_cable", "chercherCable", "Étape 4 (AUDIO 06) : chercher le câble sur l'étagère.");
+                c.Replique(t, "tuto.07.cable_trouve", "cableTrouve", "Étape 4 réussie (AUDIO 07) : le joueur a regardé le câble 3 s.");
+                c.Replique(t, "tuto.08.deplacer_cable", "deplacerCable", "Étape 5 (AUDIO 08) : le câble vient d'être saisi à distance.");
+                c.Replique(t, "tuto.09.reussite_cable", "reussiteCable", "Étape 5 réussie (AUDIO 09) : câble branché au bloc.");
+                c.Replique(t, "tuto.10.echec_cable", "echecCable", "Étape 5 (AUDIO 10) : le câble a été lâché avant d'être branché.");
+                c.Replique(t, "tuto.11.brancher_telephone", "brancherTelephone", "Étape 6 (AUDIO 11) : brancher le téléphone au câble.");
+                c.Replique(t, "tuto.conclusion.1", "conclusionBranche", "Étape 7 (AUDIO 12, phrase 1) : tout est branché mais il n'y a pas de courant.");
+                c.Replique(t, "tuto.conclusion.2", "conclusionCourant", "Étape 7 (AUDIO 12, phrase 2).");
+                c.Replique(t, "tuto.13.teleportation", "teleportation", "Étape 8 (AUDIO 13) : apprendre à se téléporter.");
+                c.Replique(t, "tuto.14.chercher_teleporteur", "chercherTeleporteur", "Étape 8 (AUDIO 14) : chercher le téléporteur. Redite au plus tôt 20 s après sa fin, tant que le joueur ne s'est pas téléporté.");
+                c.Replique(t, "tuto.15.reussite_teleportation", "reussiteTeleportation", "Étape 8 réussie (AUDIO 15).");
+                c.Replique(t, "tuto.16.fin", "fin", "Étape 9 (AUDIO 16) : fin du tutoriel ; la ville apparaît après cette phrase.");
+                c.Replique(t, "tuto.retour.gachette", "aideGachette", "Le joueur appuie sur la gâchette (index) en visant la pièce au lieu du bouton du côté.");
             }
 
             if (dialogue != null)

@@ -35,6 +35,7 @@ namespace GogoGaga.OptimizedRopesAndCables
         private bool snapped;
         private InteractionLayerMask originLayers;
         private bool originKinematic;
+        private bool porteurBranche;   // le socketPorteur a pris une piece (elle peut ensuite se verrouiller et liberer le socket)
 
         private void Awake()
         {
@@ -46,7 +47,16 @@ namespace GogoGaga.OptimizedRopesAndCables
             originParent = transform.parent;
             originLocalPosition = transform.localPosition;
             originLocalRotation = transform.localRotation;
+
+            if (socketPorteur) socketPorteur.selectEntered.AddListener(QuandPorteurBranche);
         }
+
+        private void OnDestroy()
+        {
+            if (socketPorteur) socketPorteur.selectEntered.RemoveListener(QuandPorteurBranche);
+        }
+
+        private void QuandPorteurBranche(SelectEnterEventArgs args) => porteurBranche = true;
 
         public void OnSelectEntered(SelectEnterEventArgs args)
         {
@@ -81,6 +91,7 @@ namespace GogoGaga.OptimizedRopesAndCables
             }
 
             snapped = false;
+            porteurBranche = false;
             grab.interactionLayers = originLayers;
             grab.enabled = true;
             if (rb) rb.isKinematic = originKinematic;
@@ -101,7 +112,7 @@ namespace GogoGaga.OptimizedRopesAndCables
 
             if (grab.isSelected || snapped) yield break;
 
-            if (socketPorteur != null && socketPorteur.hasSelection)
+            if (socketPorteur != null && (socketPorteur.hasSelection || porteurBranche))
             {
                 // Branché par sa propre prise : même verrouillage que s'il avait été pris par un socket.
                 snapped = true;
@@ -126,10 +137,16 @@ namespace GogoGaga.OptimizedRopesAndCables
                 transform.SetPositionAndRotation(originLocalPosition, originLocalRotation);
             }
 
-            if (rb && !rb.isKinematic)
+            if (rb)
             {
-                rb.linearVelocity = Vector3.zero;     // Unity 6. Sur Unity 2022 : rb.velocity
-                rb.angularVelocity = Vector3.zero;
+                // Avec l'interpolation, le Rigidbody reecrit le Transform a l'image suivante : on le place lui aussi.
+                rb.position = transform.position;
+                rb.rotation = transform.rotation;
+                if (!rb.isKinematic)
+                {
+                    rb.linearVelocity = Vector3.zero;     // Unity 6. Sur Unity 2022 : rb.velocity
+                    rb.angularVelocity = Vector3.zero;
+                }
             }
         }
     }
