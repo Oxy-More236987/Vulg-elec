@@ -26,8 +26,8 @@ namespace VulgElec.Phase1
         [Header("Sous-titres (debug)")]
         [Tooltip("Affiche en texte les repliques d'Alex et les aides courtes. Decoche = aucun texte a l'ecran (la voix seule guide le joueur). Modifiable en Play Mode.")]
         [SerializeField] bool afficherSousTitres;
-        [Tooltip("Fond des sous-titres : noir semi-transparent, comme les cartes de source.")]
-        [SerializeField] Color couleurFond = new Color(0f, 0f, 0f, 0.6f);
+        [Tooltip("Fond des sous-titres : noir peu opaque, en fondu sur les cotes.")]
+        [SerializeField] Color couleurFond = new Color(0f, 0f, 0f, 0.35f);
 
         [Header("Duree de lecture sans voix")]
         [SerializeField, Min(0.5f)] float dureeMinimale = 2.2f;
@@ -163,6 +163,14 @@ namespace VulgElec.Phase1
         static void Afficher(TMP_Text texte, GameObject fond, string contenu)
         {
             bool visible = !string.IsNullOrEmpty(contenu);
+            // Animation des cartes de source (ApparitionUI sur le fond) : le texte reste ecrit pendant la disparition.
+            if (fond != null && fond.TryGetComponent(out ApparitionUI apparition))
+            {
+                if (!visible) { apparition.Cacher(); return; }
+                if (texte != null) { texte.text = contenu; texte.gameObject.SetActive(true); }
+                apparition.Montrer(true);
+                return;
+            }
             if (texte != null)
             {
                 texte.text = contenu ?? string.Empty;

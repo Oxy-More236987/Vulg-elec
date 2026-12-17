@@ -47,6 +47,8 @@
     { "id": "epilogueSortie", "empreinte": "BAEBF15E61D536DE", "texte": "Prochaine étape : acheminer cette électricité jusqu'aux maisons !" },
     { "id": "aideSourceVerrouillee", "empreinte": "33001C25B158C323", "texte": "Une source à la fois ! Teste d'abord celle que tu viens de poser." },
     { "id": "aideSourceFixee", "empreinte": "C68A7408E0DAE610", "texte": "Cette source reste branchée : on garde les sources déjà posées." },
+    { "id": "aideEmplacementReserve", "empreinte": "5973234E480E5988", "texte": "Cet emplacement sur l'eau est réservé au barrage. Choisis un autre socle." },
+    { "id": "aideSourceReservee", "empreinte": "688592340D978DD5", "texte": "Le barrage a besoin d'eau : pose-le sur l'emplacement de la rivière." },
     { "id": "aideMoletteIndisponible", "empreinte": "0E069E348038E05D", "texte": "Attends la fin de l'explication avant d'appuyer sur le bouton." },
     { "id": "guidePrendre_0", "empreinte": "10386CBDC92A1F52", "texte": "Approche ta main d'une source et serre la gâchette latérale.", "suivant": "Les sources sont sur la table, à côté de la maquette." },
     { "id": "guidePrendre_1", "empreinte": "FC49CE34A1A21E82", "texte": "Les sources sont sur la table, à côté de la maquette.", "precedent": "Approche ta main d'une source et serre la gâchette latérale.", "suivant": "Choisis n'importe quelle source : il n'y a pas de mauvais ordre." },

@@ -47,6 +47,7 @@ namespace VulgElec.Phase1.EditorTools
         static readonly Vector3 BordInterconnexion = new Vector3(1.34f, 1.06f, 9.80f);
         static readonly Vector3 PositionJoueurType = new Vector3(-0.55f, 1.5f, 8.3f);
         const string NomSocleCharbon = "SnapPoint (4)";
+        const string NomUsineCharbon = "Usine_Charbon";
         /// <summary>Position (x, z) du socle de l'usine a charbon : zone libre entre les socles existants, cote riviere.</summary>
         static readonly Vector2 PositionSocleCharbon = new Vector2(0.55f, 8.62f);
 
@@ -107,8 +108,9 @@ namespace VulgElec.Phase1.EditorTools
 
             AssurerSocleCharbon(scene);
             var socles = new List<SourceSocket>();
+            // Le socle de l'usine a charbon n'entre pas dans les essais : il est branche a part (BrancherUsineCharbon).
             foreach (XRSocketInteractor socket in Object.FindObjectsByType<XRSocketInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
-                         .Where(s => s.gameObject.scene == scene && s.name.StartsWith("SnapPoint")).OrderBy(s => s.name))
+                         .Where(s => s.gameObject.scene == scene && s.name.StartsWith("SnapPoint") && s.name != NomSocleCharbon).OrderBy(s => s.name))
                 socles.Add(PreparerSocle(socket));
 
             // --- Placeholders de presentation
@@ -137,6 +139,7 @@ namespace VulgElec.Phase1.EditorTools
             Set(director, "dialogue", dialogue);
             SetListe(director, "sources", sources.Cast<Object>().ToList());
             SetListe(director, "socles", socles.Cast<Object>().ToList());
+            BrancherUsineCharbon(scene, director);
             NiveauRiviereBuilder.Construire(monde); // riviere : niveau cote amont du barrage, selon la reserve du lac
             Set(director, "boutonLancement", bouton);
             SetListe(director, "halosSources", halos.Cast<Object>().ToList());
@@ -605,6 +608,50 @@ namespace VulgElec.Phase1.EditorTools
             Vector3 cible = new Vector3(PositionSocleCharbon.x, modele.position.y, PositionSocleCharbon.y);
             cible.y = modele.position.y + (sol(cible) - sol(modele.position));
             copie.transform.SetPositionAndRotation(cible, modele.rotation);
+        }
+
+        /// <summary>
+        /// Usine a charbon posee par le joueur en fin de phase : SourceToken (Charbon) sur Usine_Charbon, socle SnapPoint (4)
+        /// reserve a elle seule et retire de la liste des socles des essais. Idempotent.
+        /// </summary>
+        public static bool BrancherUsineCharbon(Scene scene, Phase1Director director)
+        {
+            XRSocketInteractor socket = Object.FindObjectsByType<XRSocketInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
+                .FirstOrDefault(s => s.gameObject.scene == scene && s.name == NomSocleCharbon);
+            GameObject usine = GameObject.Find(NomUsineCharbon);
+            if (socket == null || usine == null)
+            {
+                Debug.LogWarning($"[Phase 1] Usine a charbon non branchee : {(socket == null ? NomSocleCharbon : NomUsineCharbon)} introuvable.");
+                return false;
+            }
+            // Reconstruction complete : socle prepare comme les autres. Branchement seul : socle deja prepare, garde tel quel.
+            SourceSocket socle = materiaux.ContainsKey("PH_M_Halo") ? PreparerSocle(socket) : socket.GetComponent<SourceSocket>();
+            if (socle == null) { Debug.LogWarning($"[Phase 1] {NomSocleCharbon} n'est pas encore un socle de la phase 1 : relancer l'integration complete."); return false; }
+            socle.DefinirRestriction(RestrictionSocle.SeulementLaListe, new[] { EnergySource.Charbon }, true);
+            EditorUtility.SetDirty(socle);
+            SourceToken token = PreparerSource(NomUsineCharbon, EnergySource.Charbon);
+
+            var so = new SerializedObject(director);
+            SerializedProperty liste = so.FindProperty("socles");
+            for (int i = liste.arraySize - 1; i >= 0; i--)
+                if (liste.GetArrayElementAtIndex(i).objectReferenceValue == socle) liste.DeleteArrayElementAtIndex(i);
+            so.FindProperty("usineCharbon").objectReferenceValue = token;
+            so.FindProperty("socleCharbon").objectReferenceValue = socle;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
+        [MenuItem("Vulg'elec/Phase 1/Brancher l'usine a charbon (fin de phase)")]
+        public static void MenuUsineCharbon()
+        {
+            if (SceneManager.GetActiveScene().path != CheminScene) { Debug.LogWarning("[Phase 1] Ouvrir « Scene Olivini » d'abord."); return; }
+            var director = Object.FindFirstObjectByType<Phase1Director>(FindObjectsInactive.Include);
+            if (director == null) { Debug.LogWarning("[Phase 1] Aucun Phase1Director dans la scene."); return; }
+            if (BrancherUsineCharbon(SceneManager.GetActiveScene(), director))
+            {
+                EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+                Debug.Log("[Phase 1] Usine a charbon branchee : sauvegarder la scene (Ctrl+S).");
+            }
         }
 
         /// <summary>Panneaux solaires de l'epilogue, poses sur les toits du village (lancer de rayons sur les batiments).</summary>

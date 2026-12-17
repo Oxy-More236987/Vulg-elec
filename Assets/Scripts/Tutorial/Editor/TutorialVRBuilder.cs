@@ -166,6 +166,8 @@ namespace VulgElec.Tutoriel.EditorTools
             cable.name = "Cable_Telephone";
             cable.transform.SetParent(poste, true);
             var corde = cable.GetComponentInChildren<Rope>(true);
+            // Largeur d'un cable de chargeur : 3,5 mm de diametre (RopeMesh.ropeWidth est un rayon, en metres).
+            Set(corde.GetComponent<RopeMesh>(), "ropeWidth", 0.00175f);
             var limiteur = cable.GetComponentInChildren<RopeDistanceLimiter>(true);
             Transform emboutTel = corde.StartPoint;   // extremite A -> telephone
             Transform emboutChg = corde.EndPoint;     // extremite B -> sortie du chargeur

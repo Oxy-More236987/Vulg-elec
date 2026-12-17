@@ -17,6 +17,7 @@ namespace VulgElec.Phase1
                 case EnergySource.Nucleaire: return "Centrale nucléaire";
                 case EnergySource.Hydraulique: return "Barrage hydraulique";
                 case EnergySource.Solaire: return "Parc solaire";
+                case EnergySource.Charbon: return "Usine à charbon";
                 default: return "Parc éolien";
             }
         }

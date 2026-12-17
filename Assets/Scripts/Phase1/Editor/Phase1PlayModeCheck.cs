@@ -115,7 +115,7 @@ namespace VulgElec.Phase1.EditorTools
                 typeof(Phase1Director).GetMethod("OnSourceRelachee", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(dir, new object[] { t });
             }
 
-            bool nuitVue, verifsInitiales;
+            bool nuitVue, verifsInitiales, charbonPose;
 
             public void Tick()
             {
@@ -251,6 +251,7 @@ namespace VulgElec.Phase1.EditorTools
                         dir.BoutonLancement.Appuyer();
                         var sim = dir.Simulation;
                         Verifier(dir.Etat == Phase1Etat.Simulation && sim != null, $"essai {essai + 1} lance par le bouton");
+                        Verifier(dir.BoutonLancement.Etat == EtatBouton.EnCours, "bouton en etat « en cours » pendant la journee");
                         dir.BoutonLancement.Appuyer();
                         Verifier(ReferenceEquals(sim, dir.Simulation) && dir.Progres.Resultats.Count == essai, "pas de double lancement");
                         Verifier(dir.Ville.GroupesEteints == 0, "ville allumee au lancement");
@@ -303,7 +304,18 @@ namespace VulgElec.Phase1.EditorTools
                         etape = 0;
                         return;
 
-                    case 9: // conclusion, epilogue, transition
+                    case 9: // conclusion, usine a charbon, epilogue, transition
+                        if (dir.AttenteUsineCharbon && !charbonPose)
+                        {
+                            charbonPose = true;
+                            var usine = dir.UsineCharbon;
+                            Verifier(usine.Process(null, null), "usine a charbon saisissable pendant l'etape de fin de phase");
+                            Placer(usine, dir.SocleCharbon);
+                            Verifier(dir.SocleCharbon.Accepte(usine), "usine a charbon tenue pres de son socle : pose proposee");
+                            typeof(Phase1Director).GetMethod("OnUsineCharbonRelachee", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(dir, new object[] { usine });
+                            Verifier(usine.EstPosee && dir.Progres.OrdrePose.Count == Ordre.Length, "usine a charbon posee, hors des essais (ordre des sources inchange)");
+                            return;
+                        }
                         bool sansFondu = SessionState.GetBool(CleSansFondu, false);
                         if (sansFondu && dir.Etat == Phase1Etat.Epilogue && SceneTransitionManager.Instance != null)
                         {
@@ -314,6 +326,7 @@ namespace VulgElec.Phase1.EditorTools
                         if (finDemandee == 0)
                         {
                             finDemandee = EditorApplication.timeSinceStartup;
+                            if (dir.UsineCharbon != null) Verifier(charbonPose && dir.UsineCharbon.EstPosee, "etape de l'usine a charbon jouee avant la fin");
                             Verifier(dir.Transition.Declenchee && signauxFin == 1, $"conclusion puis signal de fin envoye une seule fois ({signauxFin})");
                             Verifier(dir.Transition.IndexSceneSuivante >= 0, $"scene suivante dans le build : {dir.Transition.SceneSuivante} (index {dir.Transition.IndexSceneSuivante})");
                             return;

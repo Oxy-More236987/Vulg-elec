@@ -26,6 +26,15 @@ namespace VulgElec.Phase1
         [SerializeField] Color couleurPosePossible = new Color(0.3f, 1f, 0.45f);
         [SerializeField, Min(0.02f)] float dureeAimantation = 0.15f;
 
+        [Header("Animation de construction")]
+        [Tooltip("Hauteur d'ou la source tombe sur son socle (m).")]
+        [SerializeField, Min(0f)] float hauteurChute = 0.04f;
+        [SerializeField, Min(0.02f)] float dureeChute = 0.09f;
+        [Tooltip("Ecrasement a l'impact (0 = aucun, 0,3 = la source perd 30 % de sa hauteur).")]
+        [SerializeField, Range(0f, 0.5f)] float ecrasement = 0.28f;
+        [SerializeField, Min(0.05f)] float dureeRebond = 0.5f;
+        [SerializeField] Color couleurOnde = new Color(1f, 1f, 1f, 0.9f);
+
         XRGrabInteractable grab;
         Rigidbody corps;
         Vector3 positionInitiale;
@@ -188,18 +197,29 @@ namespace VulgElec.Phase1
         }
 
         /// <summary>
-        /// Place la source sur un point de fixation, comme le faisait le XRSocketInteractor : le point d'accroche
-        /// de la source (attachTransform du grab, sinon son pivot) rejoint le point de fixation, en douceur.
+        /// Pose finale sur un point de fixation, comme le faisait le XRSocketInteractor : le point d'accroche
+        /// de la source (attachTransform du grab, sinon son pivot) rejoint le point de fixation.
+        /// Sert aussi a placer le fantome de la source sur les socles.
         /// </summary>
-        public void AllerSur(Transform cible)
+        public void PoseSur(Transform cible, out Vector3 pos, out Quaternion rot)
         {
-            if (retour != null) StopCoroutine(retour);
             Transform accroche = grab.attachTransform != null ? grab.attachTransform : transform;
             Quaternion relRot = Quaternion.Inverse(transform.rotation) * accroche.rotation;
             Vector3 relPos = transform.InverseTransformPoint(accroche.position);
-            Quaternion rot = cible.rotation * Quaternion.Inverse(relRot);
-            Vector3 pos = cible.position - rot * Vector3.Scale(relPos, transform.lossyScale);
-            retour = StartCoroutine(Glisser(pos, rot, dureeAimantation));
+            rot = cible.rotation * Quaternion.Inverse(relRot);
+            pos = cible.position - rot * Vector3.Scale(relPos, transform.lossyScale);
+        }
+
+        /// <summary>
+        /// Construction sur le socle (animation procedurale, facon jeu de construction « cozy ») :
+        /// la source file au-dessus de sa place, tombe, s'ecrase un peu a l'impact puis rebondit jusqu'a sa forme,
+        /// pendant qu'un anneau s'elargit au sol.
+        /// </summary>
+        public void Construire(Transform cible)
+        {
+            if (retour != null) StopCoroutine(retour);
+            PoseSur(cible, out Vector3 pos, out Quaternion rot);
+            retour = StartCoroutine(AnimerConstruction(pos, rot));
         }
 
         public void RevenirASaPlace()
@@ -211,14 +231,44 @@ namespace VulgElec.Phase1
 
         IEnumerator Glisser(Vector3 pos, Quaternion rot, float duree)
         {
+            yield return Deplacer(pos, rot, duree, false);
+            retour = null;
+        }
+
+        IEnumerator Deplacer(Vector3 pos, Quaternion rot, float duree, bool accelerer)
+        {
             Vector3 p0 = transform.position;
             Quaternion r0 = transform.rotation;
             for (float t = 0f; t < 1f; t += Time.deltaTime / duree)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t);
+                float k = accelerer ? t * t : Mathf.SmoothStep(0f, 1f, t);
                 transform.SetPositionAndRotation(Vector3.Lerp(p0, pos, k), Quaternion.Slerp(r0, rot, k));
                 yield return null;
             }
+            transform.SetPositionAndRotation(pos, rot);
+        }
+
+        IEnumerator AnimerConstruction(Vector3 pos, Quaternion rot)
+        {
+            Vector3 echelle = transform.localScale;
+            yield return Deplacer(pos + Vector3.up * hauteurChute, rot, dureeAimantation, false);
+            yield return Deplacer(pos, rot, dureeChute, true);
+
+            // Impact : ancre au pied de la source, qui reste collee au sol pendant l'ecrasement.
+            Bounds b = Bornes;
+            Vector3 ancre = new Vector3(b.center.x, b.min.y, b.center.z);
+            FantomeSource.JouerOnde(this, ancre + Vector3.up * 0.002f, Mathf.Max(b.extents.x, b.extents.z), couleurOnde);
+            Vector3 versPivot = Quaternion.Inverse(rot) * (pos - ancre);
+            for (float t = 0f; t < dureeRebond; t += Time.deltaTime)
+            {
+                // Ressort amorti : ecrase a l'impact (y < 1), depasse, puis se stabilise ; volume a peu pres conserve.
+                float y = 1f - ecrasement * Mathf.Exp(-7f * t) * Mathf.Cos(17f * t);
+                var k = new Vector3(1f / Mathf.Sqrt(y), y, 1f / Mathf.Sqrt(y));
+                transform.localScale = Vector3.Scale(echelle, k);
+                transform.position = ancre + rot * Vector3.Scale(k, versPivot);
+                yield return null;
+            }
+            transform.localScale = echelle;
             transform.SetPositionAndRotation(pos, rot);
             retour = null;
         }

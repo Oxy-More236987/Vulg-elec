@@ -45,6 +45,7 @@ namespace VulgElec.Phase1.EditorTools
             if (!nouveau && niveau.DirectionAmont != new Vector2(0f, 1f)) amont = niveau.DirectionAmont; // reglage existant garde
             Undo.RecordObject(niveau, "Niveau de la riviere");
             niveau.Definir(monde, rendu, point, amont);
+            if (niveau.RayonLac <= 0f && eau.TryGetComponent(out MeshFilter mfLac)) niveau.CalibrerLac(mfLac); // lac en amont (reglage existant garde)
             EditorUtility.SetDirty(niveau);
 
             // L'ancienne baisse de toute l'eau d'un bloc ferait double emploi.

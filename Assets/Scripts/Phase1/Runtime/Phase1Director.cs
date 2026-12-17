@@ -54,6 +54,12 @@ namespace VulgElec.Phase1
         [SerializeField] SourceCardPanel cartes;
         [SerializeField] AdaptiveGuide guide;
 
+        [Header("Usine a charbon (posee par le joueur apres les quatre essais, hors simulation)")]
+        [Tooltip("SourceToken de l'usine a charbon : saisissable seulement pendant l'etape de fin de phase.")]
+        [SerializeField] SourceToken usineCharbon;
+        [Tooltip("Socle reserve a l'usine a charbon (absent de la liste des socles des essais).")]
+        [SerializeField] SourceSocket socleCharbon;
+
         [Header("Epilogue (objets non saisissables, actives pendant l'epilogue)")]
         [SerializeField] GameObject epilogueRacine;
         [SerializeField] GameObject epilogueInterconnexion;
@@ -90,6 +96,10 @@ namespace VulgElec.Phase1
         public Phase1Ambiance Ambiance => ambiance;
         public SourceInfoPanel InfosSources => infosSources;
         public Phase1Transition Transition => transition;
+        public SourceToken UsineCharbon => usineCharbon;
+        public SourceSocket SocleCharbon => socleCharbon;
+        /// <summary>L'etape de fin de phase attend que le joueur pose l'usine a charbon.</summary>
+        public bool AttenteUsineCharbon { get; private set; }
         /// <summary>Nombre de flashs de surplus declenches pendant l'essai courant (verifications).</summary>
         public int FlashsSurplusEssai { get; private set; }
 
@@ -114,6 +124,8 @@ namespace VulgElec.Phase1
             if (!transition) transition = null;
             if (!ambiance) ambiance = null;
             if (!infosSources) infosSources = null;
+            if (!usineCharbon) usineCharbon = null;
+            if (!socleCharbon) socleCharbon = null;
             guide?.Initialiser(dialogue);
             infosSources?.Initialiser(reglages, sources);
             hud?.Initialiser(reglages);
@@ -137,6 +149,16 @@ namespace VulgElec.Phase1
                 socle.AppliquerSeuil(seuilFixation);
                 socle.SourcePosee += OnSourcePosee;
             }
+            if (usineCharbon != null)
+            {
+                usineCharbon.Saisie += OnUsineCharbonSaisie;
+                usineCharbon.Relachee += OnUsineCharbonRelachee;
+            }
+            if (socleCharbon != null)
+            {
+                socleCharbon.PoseAutorisee = PoseCharbonAutorisee;
+                socleCharbon.AppliquerSeuil(seuilFixation);
+            }
             if (boutonLancement != null)
             {
                 boutonLancement.Appuye += OnBoutonAppuye;
@@ -159,6 +181,12 @@ namespace VulgElec.Phase1
                 socle.PoseAutorisee = null;
                 socle.SourcePosee -= OnSourcePosee;
             }
+            if (usineCharbon != null)
+            {
+                usineCharbon.Saisie -= OnUsineCharbonSaisie;
+                usineCharbon.Relachee -= OnUsineCharbonRelachee;
+            }
+            if (socleCharbon != null) socleCharbon.PoseAutorisee = null;
             if (boutonLancement != null)
             {
                 boutonLancement.Appuye -= OnBoutonAppuye;
@@ -267,7 +295,15 @@ namespace VulgElec.Phase1
             if (Etat != Phase1Etat.AttentePose) return;
             AfficherHalos(false, false);
             // Seuls les socles compatibles avec la source tenue restent mis en valeur.
-            foreach (SourceSocket socle in socles) if (socle != null) socle.MettreEnValeur(SourceAdmise(s, socle));
+            foreach (SourceSocket socle in socles)
+            {
+                if (socle == null) continue;
+                bool admise = SourceAdmise(s, socle);
+                socle.MettreEnValeur(admise);
+                // Contour blanc de la source a sa place sur chaque socle ou elle peut aller.
+                if (admise && PoseOuverte(s)) socle.AfficherFantome(s);
+                else socle.CacherFantome();
+            }
             guide?.Attendre(ActionAttendue.Poser, MarqueursSoclesLibres(s));
         }
 
@@ -311,11 +347,19 @@ namespace VulgElec.Phase1
                 if (socle != null) cible = socle;
             }
             foreach (SourceSocket socle in socles) if (socle != null) socle.IndiquerCible(socle == cible);
+
+            if (usineCharbon != null && socleCharbon != null && AttenteUsineCharbon)
+            {
+                bool possible = usineCharbon.EstTenueEnMain && socleCharbon.Accepte(usineCharbon);
+                usineCharbon.IndiquerPosePossible(possible);
+                socleCharbon.IndiquerCible(possible);
+            }
         }
 
         void OnSourceRelachee(SourceToken s)
         {
             // Pose decidee au relachement, par la distance (les socles n'ont plus de collider).
+            foreach (SourceSocket f in socles) if (f != null) f.CacherFantome();
             SourceSocket socle = SoclePourPose(s);
             if (socle != null && socle.Poser(s)) return;
             ExpliquerRefus(s);
@@ -374,7 +418,7 @@ namespace VulgElec.Phase1
             guide?.Suspendre();
             alex?.EffacerAide();
             AfficherHalos(false, false);
-            boutonLancement?.Configurer(false, false);
+            boutonLancement?.MarquerEnCours(); // reste enfonce et bleu tant que la journee tourne
             ReinitialiserAffichage();
             simulation = new EnergySimulation(reglages, progres.OrdrePose);
             accumulateurPas = 1f; // bilan calcule des J1 midi, sur la premiere image
@@ -385,6 +429,7 @@ namespace VulgElec.Phase1
         IEnumerator Coupure(SimulationSample s)
         {
             Etat = Phase1Etat.Bilan;
+            boutonLancement?.Configurer(false, false); // fin de la journee : le bouton remonte, gris
             TrialResult resultat = simulation.Resultat();
             progres.EnregistrerResultat(resultat);
             RegleExplication regle = dialogue.Explication(s.causes);
@@ -421,6 +466,7 @@ namespace VulgElec.Phase1
         IEnumerator EssaiTenu()
         {
             Etat = Phase1Etat.Bilan;
+            boutonLancement?.Configurer(false, false); // fin de la journee : le bouton remonte, gris
             TrialResult resultat = simulation.Resultat();
             progres.EnregistrerResultat(resultat);
             monde?.AfficherExport(false);
@@ -487,6 +533,7 @@ namespace VulgElec.Phase1
             bool dernierTient = progres.Resultats[progres.Resultats.Count - 1].tient;
             foreach (Replique r in dernierTient ? dialogue.conclusionTient : dialogue.conclusionCoupure) yield return Dire(r);
             foreach (Replique r in dialogue.rolesDesSources) yield return Dire(r);
+            yield return PoserUsineCharbon();
 
             Etat = Phase1Etat.Epilogue;
             ville?.Rallumer();
@@ -556,6 +603,56 @@ namespace VulgElec.Phase1
             CarteSource carte = dialogue.Carte(source);
             progres.MarquerCarteVue(source);
             if (cartes != null && carte != null) yield return cartes.Montrer(carte, avecStockage);
+        }
+
+        // ------------------------------------------------------------------ usine a charbon (fin de phase)
+
+        /// <summary>
+        /// Apres les quatre essais : le joueur pose lui-meme l'usine a charbon sur son socle (meme geste que les autres
+        /// sources : fantome, couleur de pose, construction), puis Alex explique pourquoi on la garde. Hors simulation.
+        /// </summary>
+        IEnumerator PoserUsineCharbon()
+        {
+            if (usineCharbon == null || socleCharbon == null || usineCharbon.EstPosee) yield break;
+            yield return Dire(dialogue.consigneCharbon);
+            AttenteUsineCharbon = true;
+            usineCharbon.SaisieAutorisee = true;
+            usineCharbon.Assombrir(false);
+            socleCharbon.MettreEnValeur(true);
+            while (!usineCharbon.EstPosee) yield return null;
+            AttenteUsineCharbon = false;
+            usineCharbon.SaisieAutorisee = false;
+            guide?.Suspendre();
+            socleCharbon.RelierALaVille(ancrageVille);
+            yield return new WaitForSeconds(0.8f); // fin de l'animation de construction
+            foreach (Replique r in dialogue.explicationsCharbon) yield return Dire(r);
+        }
+
+        bool PoseCharbonAutorisee(SourceToken s, SourceSocket socle) =>
+            AttenteUsineCharbon && s == usineCharbon && socle == socleCharbon && !s.EnRetour;
+
+        void OnUsineCharbonSaisie(SourceToken s)
+        {
+            if (!AttenteUsineCharbon) return;
+            socleCharbon.AfficherFantome(s);
+            guide?.Attendre(ActionAttendue.Poser, socleCharbon.transform.childCount > 0
+                ? new[] { socleCharbon.transform.Find("SnapMarker") ?? socleCharbon.transform.GetChild(0) } : null);
+        }
+
+        void OnUsineCharbonRelachee(SourceToken s)
+        {
+            socleCharbon.CacherFantome();
+            if (socleCharbon.Poser(s)) return;
+            guide?.Suspendre();
+            StartCoroutine(RetourUsineCharbon(s));
+        }
+
+        IEnumerator RetourUsineCharbon(SourceToken s)
+        {
+            yield return new WaitForSeconds(delaiRetour);
+            if (s.EstPosee || s.EstTenueEnMain) yield break;
+            s.RevenirASaPlace();
+            if (AttenteUsineCharbon) socleCharbon.MettreEnValeur(true);
         }
 
         IEnumerator Dire(Replique r)

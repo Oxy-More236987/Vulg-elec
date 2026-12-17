@@ -28,6 +28,8 @@ namespace VulgElec.Phase1
         [Tooltip("Opacite maximale du voile : le decor reste un peu visible, meme de nuit pendant une coupure.")]
         [SerializeField, Range(0f, 1f)] float opaciteMax = 0.86f;
         [SerializeField, Min(0.05f)] float dureeRetour = 0.8f;
+        [Tooltip("Lampe de la chambre : gresille et s'eteint a la coupure, se rallume d'un coup au retour du courant.")]
+        [SerializeField] LampePiece lampe;
 
         static readonly int IdCouleur = Shader.PropertyToID("_BaseColor");
         MaterialPropertyBlock bloc;
@@ -84,6 +86,7 @@ namespace VulgElec.Phase1
         public void Couper()
         {
             EnCoupure = true;
+            if (lampe != null) lampe.Eteindre(true);
             Lancer(Clignoter(true));
         }
 
@@ -91,6 +94,7 @@ namespace VulgElec.Phase1
         public void Retablir(bool immediat = false)
         {
             EnCoupure = false;
+            if (lampe != null) lampe.Allumer(); // toujours instantane, meme quand le voile revient en douceur
             if (immediat)
             {
                 if (anim != null) StopCoroutine(anim);

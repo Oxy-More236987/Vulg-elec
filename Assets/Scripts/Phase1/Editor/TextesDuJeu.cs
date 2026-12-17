@@ -170,6 +170,11 @@ namespace VulgElec.Phase1.EditorTools
                 c.Liste(d, "conclusion.coupure", "conclusionCoupure", "Conclusion s'il y a eu une coupure avec les quatre sources");
                 c.Liste(d, "conclusion.role_des_sources", "rolesDesSources", "Récapitulatif du rôle de chaque source, dit après la conclusion");
 
+                c.NouvelleSection("PHASE 1 · USINE À CHARBON (RECAP PÉDAGOGIQUE)",
+                    "Après le récapitulatif, le joueur pose lui-même l'usine à charbon sur le dernier socle libre.\nAlex explique ensuite pourquoi on la garde : toutes les sources sont nécessaires.");
+                c.Replique(d, "charbon.consigne", "consigneCharbon", "Après le récapitulatif : Alex demande de poser l'usine à charbon sur le dernier socle.");
+                c.Liste(d, "charbon.explication", "explicationsCharbon", "L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire");
+
                 c.NouvelleSection("PHASE 1 · ÉPILOGUE", "Environ 25 s, juste avant de passer à la suite du jeu.");
                 c.Replique(d, "epilogue.intro", "epilogueIntro", "Début de l'épilogue.");
                 c.Replique(d, "epilogue.interconnexion", "epilogueInterconnexion", "La ligne vers les pays voisins apparaît.");

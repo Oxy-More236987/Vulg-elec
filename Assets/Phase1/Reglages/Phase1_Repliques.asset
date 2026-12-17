@@ -254,6 +254,37 @@ MonoBehaviour:
     voix: {fileID: 8300000, guid: f835734bb54b63948bc07b4420a0edc3, type: 3}
     duree: 0
     textePrononce: 
+  consigneCharbon:
+    texte: "Il reste une derni\xE8re centrale : pose toi-m\xEAme l'usine \xE0 charbon
+      sur le socle libre."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  explicationsCharbon:
+  - texte: "L'usine \xE0 charbon se pilote : elle monte vite en puissance quand la
+      demande grimpe."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  - texte: Elle comble les gros pics de consommation, quand les autres sources ne
+      suffisent plus.
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  - texte: "Mais elle pollue beaucoup : c'est la centrale qui \xE9met le plus de
+      CO<sub>2</sub>."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  - texte: "Alors on l'allume le moins possible, mais on la garde pr\xEAte en secours."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  - texte: "Nucl\xE9aire, barrage, soleil, vent, charbon : chacun a son r\xF4le,
+      tous sont n\xE9cessaires."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
   epilogueIntro:
     texte: "Dans la r\xE9alit\xE9, le r\xE9seau ne s'arr\xEAte pas aux limites de
       la ville."

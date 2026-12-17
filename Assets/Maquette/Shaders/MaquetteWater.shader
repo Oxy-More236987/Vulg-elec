@@ -18,6 +18,12 @@ Shader "Maquette/Water"
         _SpecIntensity ("Brillance (intensite)", Range(0, 2)) = 0.6
         _FresnelPower ("Puissance reflet rasant", Range(1, 8)) = 3
 
+        _FoamColor ("Courant : couleur de l'ecume", Color) = (0.92, 0.97, 1, 1)
+        _FoamFlat ("Courant : ecume en plaine", Range(0, 1)) = 0.25
+        _FoamSlope ("Courant : ecume dans la descente", Range(0, 1)) = 0.9
+        _FoamSpeed ("Courant : vitesse de l'ecume (x vitesse du courant)", Float) = 2.5
+        _SlopeNarrow ("Descente : largeur du filet d'eau (1 = inchangee)", Range(0.2, 1)) = 0.55
+
         _LakeColor ("Lac : couleur", Color) = (0.07, 0.25, 0.40, 1)
         _LakeNormalStrength ("Lac : force des vaguelettes", Range(0, 1)) = 0.08
         _LakeTile ("Lac : taille des vaguelettes (repetitions par m)", Float) = 8
@@ -33,6 +39,7 @@ Shader "Maquette/Water"
         [HideInInspector] _DrainSoftness ("Vidange : largeur de transition (m)", Float) = 0.03
         [HideInInspector] _DrainOrigin ("Vidange : point du barrage (monde, xz)", Vector) = (0, 0, 0, 0)
         [HideInInspector] _DrainDir ("Vidange : direction amont (monde, xz)", Vector) = (0, 0, 1, 0)
+        [HideInInspector] _DrainLake ("Vidange : lac (centre x z monde, rayon ; rayon 0 = pas de retrecissement)", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -72,6 +79,11 @@ Shader "Maquette/Water"
                 half _SpecPower;
                 half _SpecIntensity;
                 half _FresnelPower;
+                half4 _FoamColor;
+                half _FoamFlat;
+                half _FoamSlope;
+                float _FoamSpeed;
+                half _SlopeNarrow;
                 half4 _LakeColor;
                 half _LakeNormalStrength;
                 float _LakeTile;
@@ -85,11 +97,13 @@ Shader "Maquette/Water"
                 float _DrainSoftness;
                 float4 _DrainOrigin;
                 float4 _DrainDir;
+                float4 _DrainLake;
             CBUFFER_END
 
             struct Attributes
             {
                 float4 posOS : POSITION;
+                float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 float4 col : COLOR;      // R = 1 dans le lac, 0 dans la riviere
                 UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -104,6 +118,7 @@ Shader "Maquette/Water"
                 half lake : TEXCOORD3;
                 half fogF : TEXCOORD4;
                 half drain : TEXCOORD5;   // part de vidange appliquee a ce point (0 en aval, _DrainAmount en amont)
+                half3 normalWS : TEXCOORD6; // normale reelle de la surface (pente de la descente)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -122,6 +137,7 @@ Shader "Maquette/Water"
                 OUT.drain = drain;
                 OUT.posCS = TransformWorldToHClip(vp.positionWS);
                 OUT.posWS = vp.positionWS;
+                OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
                 OUT.uv = IN.uv;
                 OUT.posXZ = IN.posOS.xz;
                 OUT.lake = saturate(IN.col.r);
@@ -140,6 +156,11 @@ Shader "Maquette/Water"
 
                 half2 n = half2(0, 0);
                 half3 tex = half3(1, 1, 1);
+                half ecume = 0.0h;
+
+                // Pente reelle de la surface : 0 en plaine et sur le lac, 1 dans la descente de la montagne.
+                half3 nS = normalize(IN.normalWS);
+                half pente = smoothstep(0.02h, 0.2h, 1.0h - nS.y) * (1.0h - lake);
 
                 // Riviere : deux couches qui defilent dans le sens du courant.
                 if (lake < 0.999h)
@@ -148,8 +169,14 @@ Shader "Maquette/Water"
                     float2 uv2 = float2(IN.uv.x * _TileAcross * 1.7 + 0.37, IN.uv.y * _TileAlong * 1.3 - t * 1.4);
                     half2 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_WaterN, sampler_WaterTex, uv1), 1.0h).xy;
                     half2 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_WaterN, sampler_WaterTex, uv2), 1.0h).xy;
-                    n = (n1 + n2) * 0.5h * _NormalStrength;
+                    n = (n1 + n2) * 0.5h * _NormalStrength * (1.0h + pente); // eau plus agitee dans la descente
                     tex = SAMPLE_TEXTURE2D(_WaterTex, sampler_WaterTex, uv1).rgb;
+
+                    // Ecume : trainees etirees dans le sens du courant, qui filent plus vite que l'eau.
+                    // Une couche a part (pas une vitesse variable par endroit, qui deformerait la texture avec le temps).
+                    float2 uvE = float2(IN.uv.x * _TileAcross * 2.3 + 0.11, IN.uv.y * _TileAlong * 0.35 - t * _FoamSpeed);
+                    half lum = dot(SAMPLE_TEXTURE2D(_WaterTex, sampler_WaterTex, uvE).rgb, half3(0.3h, 0.59h, 0.11h));
+                    ecume = smoothstep(0.35h, 0.6h, lum) * lerp(_FoamFlat, _FoamSlope, pente) * (1.0h - lake);
                 }
                 // Lac : projection vue du dessus, vaguelettes tres faibles, derive quasi imperceptible.
                 if (lake > 0.001h)
@@ -162,7 +189,12 @@ Shader "Maquette/Water"
                 }
 
                 n.y *= lerp(1.0h, -1.0h, _FlipY);
-                half3 nW = normalize(half3(n.x, 1.0h, n.y));
+                // Vaguelettes autour de la vraie normale (identique a l'ancien calcul sur une eau horizontale :
+                // tangente x, bitangente z). Sur la pente, reflets et reflet du ciel suivent enfin la surface.
+                half3 tg = cross(nS, half3(0.0h, 0.0h, 1.0h));
+                tg = dot(tg, tg) > 1e-4h ? normalize(tg) : half3(1.0h, 0.0h, 0.0h);
+                half3 bt = cross(tg, nS);
+                half3 nW = normalize(nS + tg * n.x + bt * n.y);
 
                 half3 base = lerp(_DeepColor.rgb, _ShallowColor.rgb, smoothstep(0.0, 1.0, edge));
                 half3 col = base * lerp(1.0h, tex * 1.6h, _TexStrength);
@@ -177,11 +209,21 @@ Shader "Maquette/Water"
 
                 half fres = pow(1.0h - saturate(dot(nW, v)), _FresnelPower);
                 col = lerp(col, _SkyColor.rgb, fres * lerp(0.5h, _LakeSkyMix, lake));
+                col = lerp(col, _FoamColor.rgb * (0.6h + 0.4h * l.color), ecume);
 
                 col = MixFog(col, IN.fogF);
                 // Vidange : la riviere se resserre vers son centre (les berges se decouvrent).
-                half largeur = 1.0h - _DrainNarrow * IN.drain;
+                // Descente : filet d'eau plus etroit que la nappe du maillage.
+                half largeur = (1.0h - _DrainNarrow * IN.drain) * lerp(1.0h, _SlopeNarrow, pente);
                 half a = _Opacity * (1.0h - smoothstep(0.75h * largeur, largeur, edge * (1.0h - lake)));
+                a = saturate(a * (1.0h + ecume * 0.6h)); // l'ecume est plus opaque que l'eau
+                // Vidange du lac : il se resserre vers son centre, la rive se decouvre (rayon 0 = desactive).
+                if (_DrainLake.z > 0.0)
+                {
+                    float rayon = _DrainLake.z * (1.15 - _DrainNarrow * IN.drain);
+                    half aLac = 1.0h - smoothstep(rayon - 0.15 * _DrainLake.z, rayon, distance(IN.posWS.xz, _DrainLake.xy));
+                    a *= lerp(1.0h, aLac, lake);
+                }
                 a *= 1.0h - _DrainFade * IN.drain;   // eau plus fine (le fond apparait) quand la reserve baisse
                 return half4(col, a);
             }

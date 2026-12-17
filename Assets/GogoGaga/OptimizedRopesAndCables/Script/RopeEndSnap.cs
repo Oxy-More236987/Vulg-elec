@@ -20,6 +20,11 @@ namespace GogoGaga.OptimizedRopesAndCables
         [Tooltip("Délai laissé au socket pour prendre l'objet après le relâchement de la main")]
         [SerializeField] private float snapGraceTime = 0.1f;
 
+        [Tooltip("Optionnel : objet qui porte lui-même la prise (ex. un téléphone et son port). " +
+                 "S'il est relâché alors que ce socket tient déjà une pièce, il est branché : il reste là et se verrouille " +
+                 "au lieu de revenir à son point d'origine.")]
+        [SerializeField] private XRSocketInteractor socketPorteur;
+
         public bool IsSnapped => snapped;
 
         private XRGrabInteractable grab;
@@ -95,6 +100,15 @@ namespace GogoGaga.OptimizedRopesAndCables
             yield return new WaitForSeconds(snapGraceTime);   // le socket a-t-il pris l'objet ?
 
             if (grab.isSelected || snapped) yield break;
+
+            if (socketPorteur != null && socketPorteur.hasSelection)
+            {
+                // Branché par sa propre prise : même verrouillage que s'il avait été pris par un socket.
+                snapped = true;
+                grab.interactionLayers = 0;
+                StartCoroutine(LockRoutine());
+                yield break;
+            }
 
             MoveToOrigin();
         }

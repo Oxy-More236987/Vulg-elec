@@ -4,7 +4,7 @@ namespace VulgElec.Phase1
 {
     /// <summary>
     /// Indicateur discret du vent, visible meme sans pluie ni nuage : quelques traits fins qui filent au-dessus de la
-    /// maquette, dans le sens du vent. Leur nombre et leur vitesse suivent la force du vent ; sous le seuil, aucun trait.
+    /// maquette, au ras du relief et a hauteur des eoliennes, dans le sens du vent. Leur nombre et leur vitesse suivent la force du vent ; sous le seuil, aucun trait.
     /// Purement visuel : ne touche ni au vent global ni a la physique.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(ParticleSystem))]
@@ -23,8 +23,9 @@ namespace VulgElec.Phase1
         [SerializeField, Range(0.05f, 2f)] float vitesseMax = 0.6f;
         [Tooltip("Duree de vie d'un trait (s).")]
         [SerializeField, Range(0.2f, 3f)] float dureeVie = 0.9f;
-        [Tooltip("Hauteur de la bande des traits, en part de la hauteur des nuages (min, max).")]
-        [SerializeField] Vector2 bandeHauteur = new Vector2(0.15f, 0.8f);
+        [Tooltip("Hauteur de la bande des traits au-dessus du sol de la maquette (m, min max) : " +
+                 "au ras du relief, a hauteur des eoliennes (environ 9 cm), comme si le vent les frappait.")]
+        [SerializeField] Vector2 bandeAuDessusDuSol = new Vector2(0.02f, 0.13f);
 
         [Header("Aspect")]
         [SerializeField, Range(0.001f, 0.01f)] float epaisseur = 0.0025f;
@@ -97,7 +98,7 @@ namespace VulgElec.Phase1
             Vector3 v = meteo.DirectionVent * (vitesseMax * force);
             Vector3 trajet = v * dureeVie;
             Vector2 emp = meteo.Empreinte;
-            float bas = meteo.HauteurNuages * bandeHauteur.x, haut = meteo.HauteurNuages * bandeHauteur.y;
+            float bas = -meteo.Relief + bandeAuDessusDuSol.x, haut = -meteo.Relief + bandeAuDessusDuSol.y; // sol a y = -Relief
             var boite = new Vector3(Mathf.Max(0.01f, emp.x - Mathf.Abs(trajet.x)), Mathf.Max(0.01f, haut - bas), Mathf.Max(0.01f, emp.y - Mathf.Abs(trajet.z)));
             var centre = new Vector3(-trajet.x / 2f, (bas + haut) / 2f, -trajet.z / 2f);
 

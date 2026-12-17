@@ -88,6 +88,12 @@ namespace VulgElec.Phase1
         public List<Replique> conclusionCoupure = new List<Replique>();
         public List<Replique> rolesDesSources = new List<Replique>();
 
+        [Header("Usine a charbon (posee par le joueur avant l'epilogue)")]
+        [Tooltip("Alex demande au joueur de poser lui-meme l'usine a charbon sur le dernier socle.")]
+        public Replique consigneCharbon;
+        [Tooltip("Une fois l'usine posee : pourquoi on la garde malgre sa pollution.")]
+        public List<Replique> explicationsCharbon = new List<Replique>();
+
         [Header("Epilogue (~25 s)")]
         public Replique epilogueIntro;
         public Replique epilogueInterconnexion;

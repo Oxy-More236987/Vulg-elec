@@ -367,6 +367,38 @@ Le soleil et le vent produisent beaucoup, mais seulement quand la météo le per
 [conclusion.role_des_sources.3]
 Mélanger les sources, c'est plus sûr que de compter sur une seule.
 
+=====================================================================================
+=== PHASE 1 · USINE À CHARBON (RECAP PÉDAGOGIQUE)
+=====================================================================================
+# Après le récapitulatif, le joueur pose lui-même l'usine à charbon sur le dernier socle libre.
+# Alex explique ensuite pourquoi on la garde : toutes les sources sont nécessaires.
+# Liste modifiable : [charbon.explication.1], [charbon.explication.2]… (ajoutez ou enlevez des blocs).
+
+# Quand : Après le récapitulatif : Alex demande de poser l'usine à charbon sur le dernier socle.
+[charbon.consigne]
+Il reste une dernière centrale : pose toi-même l'usine à charbon sur le socle libre.
+
+# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 1 sur 5)
+[charbon.explication.1]
+L'usine à charbon se pilote : elle monte vite en puissance quand la demande grimpe.
+
+# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 2 sur 5)
+[charbon.explication.2]
+Elle comble les gros pics de consommation, quand les autres sources ne suffisent plus.
+
+# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 3 sur 5)
+[charbon.explication.3]
+Mais elle pollue beaucoup : c'est la centrale qui émet le plus de CO<sub>2</sub>.
+
+# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 4 sur 5)
+[charbon.explication.4]
+Alors on l'allume le moins possible, mais on la garde prête en secours.
+
+# Quand : L'usine à charbon vient d'être posée : Alex explique pourquoi elle reste nécessaire (phrase 5 sur 5)
+[charbon.explication.5]
+Nucléaire, barrage, soleil, vent, charbon : chacun a son rôle, tous sont nécessaires.
+
+
 
 =====================================================================================
 === PHASE 1 · ÉPILOGUE

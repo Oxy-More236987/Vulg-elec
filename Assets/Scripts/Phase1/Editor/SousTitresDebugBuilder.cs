@@ -11,7 +11,8 @@ namespace VulgElec.Phase1.EditorTools
 {
     /// <summary>
     /// Remplace les bulles de dialogue 3D (quads « Fond » / « FondAide » + textes 3D) de PH_SousTitres par des sous-titres
-    /// de debug au style des cartes de source : Canvas monde, fond noir semi-transparent a coins coupes, police de la charte.
+    /// de debug : Canvas monde, bande noire peu opaque en fondu sur les cotes avec un filet blanc au-dessus et en dessous,
+    /// police de la charte, meme animation d'apparition que les cartes de source (ApparitionUI).
     /// Masques par defaut : la case « Afficher Sous Titres » de l'AlexSpeaker les reactive (y compris en Play Mode).
     /// Les noms « Fond », « SousTitre », « FondAide », « Aide » sont gardes : TutorialVRBuilder les retrouve par leur nom.
     /// Idempotent : relancer l'outil reconstruit le panneau a l'identique.
@@ -26,8 +27,10 @@ namespace VulgElec.Phase1.EditorTools
         const float Largeur = 900f;
         const float TailleSousTitre = 30f;
         const float TailleAide = 24f;
-        const float Biseau = 16f;
-        static readonly Color Fond = new Color(0f, 0f, 0f, 0.6f);
+        const float EpaisseurLigne = 2f;
+        const float FonduCotes = 0.2f; // part de la largeur en fondu, de chaque cote
+        const string CheminFondu = Phase1SceneBuilder.DossierMateriaux + "/PH_T_FonduCotes.png";
+        static readonly Color Fond = new Color(0f, 0f, 0f, 0.35f);
         static readonly Color CouleurAide = new Color(1f, 0.85f, 0.3f);
 
         public struct Elements
@@ -77,6 +80,7 @@ namespace VulgElec.Phase1.EditorTools
             so.FindProperty("fondSousTitre").objectReferenceValue = e.fondSousTitre;
             so.FindProperty("texteAide").objectReferenceValue = e.aide;
             so.FindProperty("fondAide").objectReferenceValue = e.fondAide;
+            so.FindProperty("couleurFond").colorValue = Fond;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(speaker);
         }
@@ -124,13 +128,17 @@ namespace VulgElec.Phase1.EditorTools
         {
             var go = new GameObject(nom, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            var fond = go.AddComponent<CadreBiseaute>();
+            // Bande noire peu opaque qui s'efface en fondu sur les cotes, filet blanc au-dessus et en dessous.
+            Sprite fondu = SpriteFondu();
+            var fond = go.AddComponent<Image>();
+            fond.sprite = fondu;
             fond.raycastTarget = false;
-            fond.ModeDessin = CadreBiseaute.Mode.Surface;
-            fond.Biseaux(0f, Biseau, 0f, Biseau); // coins coupes en haut a droite et en bas a gauche, comme les cartes
             fond.color = Fond;
+            Ligne(go.transform, "LigneHaut", fondu, 1f);
+            Ligne(go.transform, "LigneBas", fondu, 0f);
             var vlg = go.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(28, 28, 14, 14);
+            int marge = Mathf.RoundToInt(Largeur * FonduCotes * 0.6f); // texte dans la partie bien opaque
+            vlg.padding = new RectOffset(marge, marge, 14, 14);
             vlg.childControlWidth = vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
@@ -147,8 +155,59 @@ namespace VulgElec.Phase1.EditorTools
             ChartePolicesBuilder.Attacher(t); // meme police que les cartes de source (charte Phase1_ChartePolices, role Texte)
             texte = t;
 
+            // Meme animation d'apparition / disparition que les cartes des centrales (asset de reglages partage).
+            var groupe = go.AddComponent<CanvasGroup>();
+            groupe.blocksRaycasts = false;
+            groupe.interactable = false;
+            var soA = new SerializedObject(go.AddComponent<ApparitionUI>());
+            soA.FindProperty("reglages").objectReferenceValue = CarteSourceBuilder.ChargerOuCreerReglagesApparition();
+            soA.FindProperty("groupe").objectReferenceValue = groupe;
+            soA.ApplyModifiedPropertiesWithoutUndo();
+
             go.SetActive(false); // AlexSpeaker l'affiche seulement s'il y a un texte et que les sous-titres sont actives
             return go;
+        }
+
+        /// <summary>Filet blanc fin, colle au bord haut (y = 1) ou bas (y = 0) du fond, hors mise en page.</summary>
+        static void Ligne(Transform parent, string nom, Sprite fondu, float y)
+        {
+            var go = new GameObject(nom, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.AddComponent<LayoutElement>().ignoreLayout = true;
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0f, y);
+            rt.anchorMax = new Vector2(1f, y);
+            rt.pivot = new Vector2(0.5f, y);
+            rt.sizeDelta = new Vector2(0f, EpaisseurLigne);
+            var image = go.AddComponent<Image>();
+            image.sprite = fondu;
+            image.color = Color.white;
+            image.raycastTarget = false;
+        }
+
+        /// <summary>Degrade horizontal blanc : opaque au centre, transparent aux deux bouts (teinte par la couleur de l'Image).</summary>
+        static Sprite SpriteFondu()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CheminFondu);
+            if (sprite != null) return sprite;
+            const int n = 256;
+            var t = new Texture2D(n, 1, TextureFormat.RGBA32, false);
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Min(u, 1f - u) / FonduCotes);
+                t.SetPixel(x, 0, new Color(1f, 1f, 1f, a));
+            }
+            System.IO.File.WriteAllBytes(CheminFondu, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(CheminFondu);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(CheminFondu);
+            imp.textureType = TextureImporterType.Sprite;
+            imp.wrapMode = TextureWrapMode.Clamp;
+            imp.alphaIsTransparency = true;
+            imp.mipmapEnabled = false;
+            imp.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(CheminFondu);
         }
     }
 }

@@ -32,6 +32,12 @@ namespace VulgElec.Phase1
         [SerializeField] Color couleurOccupe = new Color(1f, 0.85f, 0.2f);
         [SerializeField] Color couleurCible = new Color(0.25f, 1f, 0.4f);
 
+        [Header("Fantome de la source tenue")]
+        [Tooltip("Contour de la source tenue, a sa place sur ce socle : on peut la poser ici.")]
+        [SerializeField] Color couleurFantome = Color.white;
+        [Tooltip("Contour quand la source est assez pres : la relacher maintenant la construit ici.")]
+        [SerializeField] Color couleurFantomeCible = new Color(0.25f, 1f, 0.4f);
+
         [Header("Restrictions de pose")]
         [Tooltip("Quelles sources peuvent se poser sur ce socle.\n" +
                  "Toutes les sources : aucune restriction.\n" +
@@ -46,6 +52,8 @@ namespace VulgElec.Phase1
 
         bool enValeur;
         bool cible;
+        readonly Dictionary<SourceToken, FantomeSource> fantomes = new Dictionary<SourceToken, FantomeSource>();
+        FantomeSource fantomeActif;
 
         public Transform PointDeFixation => pointDeFixation != null ? pointDeFixation : transform;
         public SourceToken Occupant { get; private set; }
@@ -109,8 +117,9 @@ namespace VulgElec.Phase1
             if (!Accepte(s)) return false;
             Occupant = s;
             IndiquerCible(false);
+            CacherFantome();
             s.MarquerPosee(this);
-            s.AllerSur(PointDeFixation);
+            s.Construire(PointDeFixation);
             Phase1Visuals.Teinter(indicateur, couleurOccupe, 1.5f);
             SourcePosee?.Invoke(this, s);
             return true;
@@ -121,9 +130,36 @@ namespace VulgElec.Phase1
         {
             if (cible == actif) return;
             cible = actif;
+            if (fantomeActif != null) fantomeActif.Colorer(actif ? couleurFantomeCible : couleurFantome);
             if (!EstLibre) return;
             if (actif) Phase1Visuals.Teinter(indicateur, couleurCible, 2.5f);
             else MettreEnValeur(enValeur);
+        }
+
+        /// <summary>
+        /// Montre la source tenue a sa place sur ce socle, en contour (cree a la premiere demande, puis reutilise).
+        /// </summary>
+        public void AfficherFantome(SourceToken s)
+        {
+            CacherFantome();
+            if (s == null || !EstLibre) return;
+            if (!fantomes.TryGetValue(s, out FantomeSource f) || f == null)
+            {
+                f = FantomeSource.Creer(s, transform);
+                fantomes[s] = f;
+                if (f == null) return;
+            }
+            s.PoseSur(PointDeFixation, out Vector3 pos, out Quaternion rot);
+            f.Placer(pos, rot, s.transform.lossyScale);
+            f.Colorer(cible ? couleurFantomeCible : couleurFantome);
+            f.gameObject.SetActive(true);
+            fantomeActif = f;
+        }
+
+        public void CacherFantome()
+        {
+            if (fantomeActif != null) fantomeActif.gameObject.SetActive(false);
+            fantomeActif = null;
         }
 
         public void RelierALaVille(Transform ancrageVille)
