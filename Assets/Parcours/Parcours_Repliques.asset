@@ -178,7 +178,7 @@ MonoBehaviour:
       textePrononce: 
   - id: p1_conclusion_3
     replique:
-      texte: 'Ferme les yeux : direction la suite de ton parcours !'
+      texte: 'Direction la suite de ton parcours !'
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
@@ -308,7 +308,7 @@ MonoBehaviour:
       textePrononce: 
   - id: p2_conclusion_3
     replique:
-      texte: "Pr\xEAt pour la derni\xE8re \xE9tape ? Ferme les yeux, on y va !"
+      texte: "Pr\xEAt pour la derni\xE8re \xE9tape ? C'est parti !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
@@ -640,6 +640,18 @@ MonoBehaviour:
   - id: consigne_choisir
     replique:
       texte: "Choisis d'abord un c\xE2ble sur le panneau, puis branche-le !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: consigne_pnj
+    replique:
+      texte: "Des professionnels t'attendent. T\xE9l\xE9porte-toi devant chacun d'eux pour l'\xE9couter !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: consigne_pnj_apres
+    replique:
+      texte: "D'autres professionnels viennent d'arriver. Va les \xE9couter !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 

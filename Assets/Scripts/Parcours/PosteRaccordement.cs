@@ -1,12 +1,18 @@
 using System.Collections;
+using System.Collections.Generic;
 using GogoGaga.OptimizedRopesAndCables;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
-/// Un poste du parcours : mise en situation, PNJ qui apparaissent un par un,
-/// choix du câble, réactions (erreur / réussite), métiers de fin et conclusion.
+/// Un poste du parcours :
+///  1. les PNJ « avant le câble » apparaissent tous ensemble ; chacun parle quand le joueur
+///     se téléporte sur l'ancre devant lui (dans l'ordre que le joueur veut) ;
+///  2. une fois tous écoutés : mise en situation, consigne de sécurité, le câble devient utilisable ;
+///  3. choix du câble et réactions (erreur commentée puis câble débranché, ou réussite) ;
+///  4. les PNJ « après le câble » apparaissent tous ensemble et parlent de la même façon ;
+///  5. conclusion, puis le parcours passe au poste suivant.
 /// La règle de réussite est ici : le câble branché doit être du type attendu.
-/// Un mauvais câble est commenté puis débranché, pour que l'élève réessaie.
 /// </summary>
 public class PosteRaccordement : MonoBehaviour
 {
@@ -23,9 +29,9 @@ public class PosteRaccordement : MonoBehaviour
     [SerializeField] private CableType cableAttendu;
 
     [Header("Métiers")]
-    [Tooltip("Présentés un par un avant le raccordement")]
+    [Tooltip("Écoutés avant de parler du câble")]
     [SerializeField] private Pnj[] pnjAvant;
-    [Tooltip("Présentés un par un après la réussite")]
+    [Tooltip("Écoutés après la réussite")]
     [SerializeField] private Pnj[] pnjApres;
 
     public Transform Ancre => ancre;
@@ -36,16 +42,25 @@ public class PosteRaccordement : MonoBehaviour
     {
         Cacher(pnjAvant);
         Cacher(pnjApres);
+        ActiverCable(false);
     }
 
     public IEnumerator Jouer(ParcoursReseau parcours)
     {
+        // 1. Les métiers avant le câble
+        if (Nombre(pnjAvant) > 0)
+        {
+            yield return Apparaitre(pnjAvant);
+            yield return parcours.Dire("consigne_pnj");
+            yield return Ecouter(pnjAvant, parcours);
+        }
+
+        // 2. Le câble, seulement maintenant
         yield return parcours.Dire(prefixe + "_intro");
         yield return parcours.Dire(prefixe + "_securite");
+        ActiverCable(true);
 
-        foreach (Pnj pnj in pnjAvant)
-            yield return Presenter(pnj, parcours);
-
+        // 3. Choix et branchement
         while (!EstRaccordeCorrectement)
         {
             while (extremite == null || !extremite.IsSnapped)
@@ -81,19 +96,78 @@ public class PosteRaccordement : MonoBehaviour
 
         yield return parcours.Dire(prefixe + (Erreurs == 0 ? "_reussite1" : "_reussite2"));
 
-        foreach (Pnj pnj in pnjApres)
-            yield return Presenter(pnj, parcours);
+        // 4. Les métiers après le câble
+        if (Nombre(pnjApres) > 0)
+        {
+            yield return Apparaitre(pnjApres);
+            yield return parcours.Dire("consigne_pnj_apres");
+            yield return Ecouter(pnjApres, parcours);
+        }
 
+        // 5. Conclusion
         yield return parcours.Dire(prefixe + "_conclusion");
     }
 
-    private static IEnumerator Presenter(Pnj pnj, ParcoursReseau parcours)
+    /// <summary>Attend que le joueur soit allé écouter chaque PNJ de la liste (un à la fois).</summary>
+    private static IEnumerator Ecouter(Pnj[] pnjs, ParcoursReseau parcours)
     {
-        if (pnj == null)
-            yield break;
+        var restants = new List<Pnj>();
+        foreach (Pnj pnj in pnjs)
+        {
+            if (pnj != null)
+                restants.Add(pnj);
+        }
 
-        yield return pnj.Apparaitre();
-        yield return pnj.Parler(parcours.Repliques != null ? parcours.Repliques.Trouver("metier_" + pnj.NumeroMetier) : null);
+        while (restants.Count > 0)
+        {
+            Pnj devant = null;
+            Vector3 joueur = parcours.PositionJoueur;
+
+            foreach (Pnj pnj in restants)
+            {
+                if (pnj.JoueurDevant(joueur))
+                {
+                    devant = pnj;
+                    break;
+                }
+            }
+
+            if (devant == null)
+            {
+                yield return null;
+                continue;
+            }
+
+            restants.Remove(devant);
+            yield return devant.Parler(parcours.Repliques != null ? parcours.Repliques.Trouver("metier_" + devant.NumeroMetier) : null);
+        }
+    }
+
+    /// <summary>Fait apparaître tout le groupe en même temps.</summary>
+    private IEnumerator Apparaitre(Pnj[] pnjs)
+    {
+        var animations = new List<Coroutine>();
+        foreach (Pnj pnj in pnjs)
+        {
+            if (pnj != null)
+                animations.Add(StartCoroutine(pnj.Apparaitre()));
+        }
+
+        foreach (Coroutine animation in animations)
+            yield return animation;
+    }
+
+    private void ActiverCable(bool actif)
+    {
+        if (selecteur != null)
+            selecteur.gameObject.SetActive(actif);
+
+        if (extremite != null)
+        {
+            var saisie = extremite.GetComponent<XRGrabInteractable>();
+            if (saisie != null)
+                saisie.enabled = actif;
+        }
     }
 
     private static void Cacher(Pnj[] pnjs)
@@ -104,8 +178,13 @@ public class PosteRaccordement : MonoBehaviour
         foreach (Pnj pnj in pnjs)
         {
             if (pnj != null)
-                pnj.gameObject.SetActive(false);
+                pnj.Cacher();
         }
+    }
+
+    private static int Nombre(Pnj[] pnjs)
+    {
+        return pnjs == null ? 0 : pnjs.Length;
     }
 
     private static string NomType(CableType type)

@@ -29,7 +29,20 @@ public class ParcoursReseau : MonoBehaviour
 
     [SerializeField] private bool demarrerAuLancement = true;
 
+    [Tooltip("Tête du joueur (vide = caméra principale)")]
+    [SerializeField] private Transform teteJoueur;
+
     public ParcoursRepliques Repliques => repliques;
+
+    public Vector3 PositionJoueur
+    {
+        get
+        {
+            if (teteJoueur == null && Camera.main != null)
+                teteJoueur = Camera.main.transform;
+            return teteJoueur != null ? teteJoueur.position : Vector3.zero;
+        }
+    }
 
     /// <summary>Index du poste en cours (-1 pendant l'introduction, nombre de postes pendant le bilan).</summary>
     public int PosteCourant { get; private set; } = -1;

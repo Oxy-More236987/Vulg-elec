@@ -4,8 +4,9 @@ using UnityEngine;
 using VulgElec.Phase1;
 
 /// <summary>
-/// PNJ « métier » d'un poste du parcours.
-/// Caché au départ : le poste le fait apparaître, puis parler (sous-titre + voix 3D).
+/// PNJ « métier » d'un poste du parcours, avec son ancre de téléportation juste devant lui.
+/// Caché au départ (lui et son ancre) : le poste le fait apparaître ; il parle quand le joueur
+/// arrive sur son ancre (sous-titre + voix 3D).
 /// Son texte est dans Parcours_Repliques, sous l'identifiant « metier_N ».
 /// </summary>
 public class Pnj : MonoBehaviour
@@ -21,11 +22,38 @@ public class Pnj : MonoBehaviour
     [Tooltip("Joue la voix (source 3D du PNJ) et affiche le sous-titre")]
     [SerializeField] private AlexSpeaker parole;
 
+    [Tooltip("Ancre de téléportation placée devant le PNJ")]
+    [SerializeField] private Transform ancre;
+
+    [Tooltip("Distance (au sol) entre le joueur et l'ancre pour que le PNJ parle")]
+    [Min(0.1f)]
+    [SerializeField] private float rayonEcoute = 0.75f;
+
     [Min(0.05f)]
     [SerializeField] private float dureeApparition = 0.35f;
 
     public int NumeroMetier => numeroMetier;
     public string Metier => metier;
+    public Transform Ancre => ancre;
+
+    public void Cacher()
+    {
+        gameObject.SetActive(false);
+
+        if (ancre != null)
+            ancre.gameObject.SetActive(false);
+    }
+
+    /// <summary>Le joueur se tient sur l'ancre du PNJ (après s'y être téléporté ou en marchant).</summary>
+    public bool JoueurDevant(Vector3 positionJoueur)
+    {
+        if (ancre == null || !gameObject.activeInHierarchy)
+            return false;
+
+        Vector2 a = new Vector2(ancre.position.x, ancre.position.z);
+        Vector2 j = new Vector2(positionJoueur.x, positionJoueur.z);
+        return Vector2.Distance(a, j) <= rayonEcoute;
+    }
 
     private void Awake()
     {
@@ -42,6 +70,9 @@ public class Pnj : MonoBehaviour
         Vector3 echelle = transform.localScale;
         transform.localScale = Vector3.zero;
         gameObject.SetActive(true);
+
+        if (ancre != null)
+            ancre.gameObject.SetActive(true);
 
         for (float t = 0f; t < 1f; t += Time.deltaTime / dureeApparition)
         {

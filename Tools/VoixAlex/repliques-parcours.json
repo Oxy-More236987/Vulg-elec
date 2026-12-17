@@ -27,7 +27,7 @@
     { "id": "p1_conclusion_0", "empreinte": "E06C631AAD8D3111", "texte": "Excellent ! Tu viens de raccorder le transformateur élévateur aux lignes haute tension." },
     { "id": "p1_conclusion_1", "empreinte": "D83B9C17B293C890", "texte": "Grâce à cette étape, l'électricité peut être transportée sur de longues distances avec moins de pertes d'énergie." },
     { "id": "p1_conclusion_2", "empreinte": "5C891DB763C32303", "texte": "Une première partie du réseau est construite !" },
-    { "id": "p1_conclusion_3", "empreinte": "42A3C619C41AC960", "texte": "Ferme les yeux : direction la suite de ton parcours !" },
+    { "id": "p1_conclusion_3", "empreinte": "8129B15F73914E4A", "texte": "Direction la suite de ton parcours !" },
     { "id": "p2_intro_0", "empreinte": "2334E6D4A602E0D5", "texte": "Le courant continue son chemin dans le réseau électrique !" },
     { "id": "p2_intro_1", "empreinte": "C1ACF5E6DB6FBA99", "texte": "Ta nouvelle mission consiste à raccorder le transformateur abaisseur aux lignes moyenne tension." },
     { "id": "p2_intro_2", "empreinte": "46E9ACC54EFF70E2", "texte": "Choisis le câble adapté pour effectuer ce raccordement !" },
@@ -46,7 +46,7 @@
     { "id": "p2_conclusion_0", "empreinte": "B964859B0CD5D943", "texte": "Bravo ! Une nouvelle partie du réseau est maintenant raccordée !" },
     { "id": "p2_conclusion_1", "empreinte": "8F1B5CB0BC4A33EB", "texte": "L'électricité peut désormais poursuivre son chemin sur les lignes basse tension pour se rapprocher des habitations." },
     { "id": "p2_conclusion_2", "empreinte": "83D931270E5FD674", "texte": "Mais le parcours n'est pas terminé !" },
-    { "id": "p2_conclusion_3", "empreinte": "3500D2308629A85F", "texte": "Prêt pour la dernière étape ? Ferme les yeux, on y va !" },
+    { "id": "p2_conclusion_3", "empreinte": "B0A90BDC18C1331D", "texte": "Prêt pour la dernière étape ? C'est parti !" },
     { "id": "p3_intro_0", "empreinte": "A8E272381FC5DD1E", "texte": "Le réseau électrique arrive maintenant près de ta maison !" },
     { "id": "p3_intro_1", "empreinte": "5C64F24D16BDAEFD", "texte": "Il ne reste plus qu'à réaliser le dernier raccordement entre le réseau et ton habitation." },
     { "id": "p3_intro_2", "empreinte": "70756217C6690306", "texte": "Choisis le bon câble parmi les trois propositions pour alimenter ta maison !" },
@@ -90,6 +90,8 @@
     { "id": "metier_9", "empreinte": "A903F907652609D4", "texte": "Maintenant que le réseau est construit, il faut surveiller son fonctionnement ! C'est le travail du technicien d'exploitation réseaux. Il contrôle les installations, surveille le réseau et intervient en cas de problème pour maintenir l'alimentation électrique." },
     { "id": "metier_4", "empreinte": "AB1283A2166A79C3", "texte": "Une fois les installations en service, il faut veiller à leur bon fonctionnement ! C'est le rôle du technicien de maintenance électrique et industrielle. Il contrôle les équipements, réalise leur entretien et intervient en cas de panne." },
     { "id": "metier_5", "empreinte": "38F36CF27F50F07A", "texte": "Comment savoir si les équipements fonctionnent correctement ? Le technicien en métrologie réalise des mesures précises pour contrôler les installations et vérifier leurs performances." },
-    { "id": "consigne_choisir", "empreinte": "233A9BB9E2C79472", "texte": "Choisis d'abord un câble sur le panneau, puis branche-le !" }
+    { "id": "consigne_choisir", "empreinte": "233A9BB9E2C79472", "texte": "Choisis d'abord un câble sur le panneau, puis branche-le !" },
+    { "id": "consigne_pnj", "empreinte": "99859E89A853050C", "texte": "Des professionnels t'attendent. Téléporte-toi devant chacun d'eux pour l'écouter !" },
+    { "id": "consigne_pnj_apres", "empreinte": "71F2EF77BB945CF2", "texte": "D'autres professionnels viennent d'arriver. Va les écouter !" }
   ]
 }
