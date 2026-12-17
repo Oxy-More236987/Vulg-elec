@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28e19b60c5ab4a79932d7fadc8c9b476, type: 3}
+  m_Name: PaletteOlivini
+  m_EditorClassIdentifier: Assembly-CSharp::Olivini.PaletteOlivini
+  teintes:
+  - nom: Lampe
+    couleur: {r: 1, g: 0.8, b: 0.58, a: 1}
+  - nom: Abat-jour
+    couleur: {r: 1, g: 0.86, b: 0.66, a: 1}
+  - nom: Electrique
+    couleur: {r: 1, g: 0.78, b: 0.1, a: 1}
+  - nom: Lisere
+    couleur: {r: 1, g: 0.86, b: 0.42, a: 1}
+  - nom: Mur clair
+    couleur: {r: 0.93, g: 0.9, b: 0.84, a: 1}
+  - nom: Mur accent
+    couleur: {r: 0.55, g: 0.66, b: 0.72, a: 1}
+  - nom: Parquet
+    couleur: {r: 0.62, g: 0.45, b: 0.3, a: 1}
+  - nom: Bois sombre
+    couleur: {r: 0.45, g: 0.3, b: 0.18, a: 1}
+  - nom: Tissu bleu
+    couleur: {r: 0.28, g: 0.38, b: 0.55, a: 1}
+  - nom: Tissu terracotta
+    couleur: {r: 0.76, g: 0.43, b: 0.3, a: 1}
+  - nom: Metal
+    couleur: {r: 0.62, g: 0.64, b: 0.66, a: 1}
+  - nom: Plastique noir
+    couleur: {r: 0.12, g: 0.12, b: 0.13, a: 1}
+  - nom: Blanc
+    couleur: {r: 0.96, g: 0.96, b: 0.95, a: 1}
+  - nom: Feuillage
+    couleur: {r: 0.2, g: 0.38, b: 0.13, a: 1}
+  - nom: Herbe
+    couleur: {r: 0.3, g: 0.48, b: 0.16, a: 1}
+  - nom: Fleur rose
+    couleur: {r: 0.92, g: 0.45, b: 0.6, a: 1}
+  - nom: Fleur jaune
+    couleur: {r: 0.98, g: 0.82, b: 0.3, a: 1}
+  - nom: Pierre
+    couleur: {r: 0.6, g: 0.58, b: 0.54, a: 1}
+  - nom: Solaire
+    couleur: {r: 0.98, g: 0.7, b: 0.15, a: 1}
+  - nom: Eolien
+    couleur: {r: 0.55, g: 0.8, b: 0.92, a: 1}
+  - nom: Hydraulique
+    couleur: {r: 0.2, g: 0.5, b: 0.85, a: 1}
+  - nom: Nucleaire
+    couleur: {r: 0.6, g: 0.45, b: 0.85, a: 1}
+  - nom: Gaz
+    couleur: {r: 0.9, g: 0.45, b: 0.2, a: 1}
+  - nom: Charbon
+    couleur: {r: 0.3, g: 0.28, b: 0.27, a: 1}

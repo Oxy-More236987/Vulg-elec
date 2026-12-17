@@ -21,10 +21,10 @@ private void Update()
 
     rope.BothEndsSnapped = bothSnapped;
 
-    Debug.Log($"Start: {startSnap.IsSnapped} | End: {endSnap.IsSnapped}");
-
+    // (log seulement au changement : un Debug.Log a chaque image fait ramer la VR dans l'editeur)
     if (bothSnapped != previousState)
     {
+        Debug.Log($"Start: {startSnap.IsSnapped} | End: {endSnap.IsSnapped}");
         previousState = bothSnapped;
         rope.RecalculateRope();
     }
