@@ -63,21 +63,24 @@ namespace Olivini.EditorTools
 
         // ------------------------------------------------------------------ menu principal
         [MenuItem("Olivini/PB06 - Appliquer l'ambiance visuelle")]
-        static void Appliquer()
+        static void Appliquer() => AppliquerScene(true);
+
+        // interactif = false : aucune fenetre (utilise par PB06 - Tout faire, qui enchaine les deux scenes)
+        internal static bool AppliquerScene(bool interactif)
         {
             Scene scene = SceneManager.GetActiveScene();
-            if (!VerifierScene(scene)) return;
+            if (!VerifierScene(scene, interactif)) return false;
 
             GameObject chambre = GameObject.Find(NomChambre);
             if (chambre == null)
             {
-                EditorUtility.DisplayDialog("PB06", "Objet \"" + NomChambre + "\" introuvable dans la scene.", "OK");
-                return;
+                Message(interactif, "Objet \"" + NomChambre + "\" introuvable dans la scene.");
+                return false;
             }
             if (!MesurerChambre(chambre, out Bounds murs))
             {
-                EditorUtility.DisplayDialog("PB06", "Impossible de mesurer les murs de la chambre (aucun rendu sous " + NomChambre + "/Exterior).", "OK");
-                return;
+                Message(interactif, "Impossible de mesurer les murs de la chambre (aucun rendu sous " + NomChambre + "/Exterior).");
+                return false;
             }
 
             Undo.IncrementCurrentGroup();
@@ -126,8 +129,15 @@ namespace Olivini.EditorTools
                 "- lisere : " + lisere + " objets saisissables\n\n" +
                 "Il reste a precalculer la lumiere (quelques minutes), puis Ctrl+S.\nLancer le precalcul maintenant ?";
             Debug.Log("[PB06] " + resume.Replace("\n", " "));
-            if (EditorUtility.DisplayDialog("PB06", resume, "Precalculer", "Plus tard"))
+            if (interactif && EditorUtility.DisplayDialog("PB06", resume, "Precalculer", "Plus tard"))
                 Precalculer();
+            return true;
+        }
+
+        static void Message(bool interactif, string texte)
+        {
+            if (interactif) EditorUtility.DisplayDialog("PB06", texte, "OK");
+            else Debug.LogError("[PB06] " + texte);
         }
 
         [MenuItem("Olivini/PB06 - Precalculer la lumiere")]
@@ -519,12 +529,12 @@ namespace Olivini.EditorTools
         }
 
         // ------------------------------------------------------------------ outils
-        static bool VerifierScene(Scene scene)
+        static bool VerifierScene(Scene scene, bool interactif = true)
         {
             if (System.Array.IndexOf(ScenesAutorisees, scene.name) >= 0) return true;
-            EditorUtility.DisplayDialog("PB06",
+            Message(interactif,
                 "La scene ouverte est \"" + scene.name + "\".\n\nOuvre \"" + string.Join("\" ou \"", ScenesAutorisees) +
-                "\" avant de lancer cet outil : on ne touche a aucune autre scene.", "OK");
+                "\" avant de lancer cet outil : on ne touche a aucune autre scene.");
             return false;
         }
 
