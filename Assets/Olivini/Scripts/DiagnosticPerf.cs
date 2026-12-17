@@ -23,6 +23,8 @@ namespace Olivini
         int images, lentes;
         double sPrincipal, sRendu, sAttente;
         long maxBatches, maxSetPass, maxTri;
+        readonly FrameTiming[] timings = new FrameTiming[1];
+        int nGpu;
 
         [MenuItem("Olivini/Diagnostic perf (activer - couper)")]
         static void Basculer()
@@ -75,7 +77,8 @@ namespace Olivini
             if (dt > pire) pire = dt;
             sPrincipal += principal.LastValue * 1e-6;
             sRendu += rendu.LastValue * 1e-6;
-            sAttente += attenteGpu.LastValue * 1e-6;
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, timings) > 0) { sAttente += timings[0].gpuFrameTime; nGpu++; }
             maxBatches = System.Math.Max(maxBatches, batches.LastValue);
             maxSetPass = System.Math.Max(maxSetPass, setPass.LastValue);
             maxTri = System.Math.Max(maxTri, triangles.LastValue);
@@ -84,13 +87,13 @@ namespace Olivini
             string ligne = System.DateTime.Now.ToString("HH:mm:ss") + " " + SceneManager.GetActiveScene().name +
                 " | " + (images / cumul).ToString("0") + " img/s, " + (100f * lentes / images).ToString("0") + "% trop lentes, pire " +
                 (pire * 1000f).ToString("0") + " ms | principal " + (sPrincipal / images).ToString("0.0") + " ms, rendu " +
-                (sRendu / images).ToString("0.0") + " ms, attente GPU " + (sAttente / images).ToString("0.0") + " ms | batches " +
+                (sRendu / images).ToString("0.0") + " ms, carte graphique " + (nGpu > 0 ? (sAttente / nGpu).ToString("0.0") + " ms" : "n/d") + " | batches " +
                 maxBatches + ", setpass " + maxSetPass + ", triangles " + maxTri;
             File.AppendAllText(Fichier, ligne + "\n");
             if (lentes > images / 10) Debug.LogWarning("[Perf] " + ligne);
 
             debut = Time.unscaledTime; images = 0; lentes = 0; pire = 0; cumul = 0;
-            sPrincipal = sRendu = sAttente = 0; maxBatches = maxSetPass = maxTri = 0;
+            sPrincipal = sRendu = sAttente = 0; nGpu = 0; maxBatches = maxSetPass = maxTri = 0;
         }
     }
 }
