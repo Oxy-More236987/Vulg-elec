@@ -28,29 +28,64 @@ MonoBehaviour:
       textePrononce: 
   - id: intro_2
     replique:
-      texte: "Pour y arriver, tu devras choisir les bons c\xE2bles, observer les
-        \xE9quipements et d\xE9couvrir les professionnels qui construisent et font
-        fonctionner le r\xE9seau \xE9lectrique."
+      texte: "Au fil de ton parcours, reste attentif : certains \xE9quipements ont
+        des choses \xE0 te faire d\xE9couvrir !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: intro_3
+  - id: consigne_pnj
     replique:
-      texte: "Ouvre bien les yeux : certains \xE9quipements te donneront des informations
-        lorsque tu les observeras."
+      texte: "T\xE9l\xE9porte-toi devant chacun d'eux pour l'\xE9couter !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: intro_4
+  - id: consigne_choisir
     replique:
-      texte: "\xC0 toi de jouer !"
+      texte: "Choisis d'abord une bobine sur le stand, puis branche le c\xE2ble !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_accueil
+    replique:
+      texte: "Partons \xE0 la rencontre des 3 premiers professionnels du r\xE9seau
+        \xE9lectrique pour commencer."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_14
+    replique:
+      texte: "Pour transporter l'\xE9lectricit\xE9 jusqu'\xE0 ta maison, il faut
+        concevoir les bonnes installations ! C'est le r\xF4le de l'ing\xE9nieur en
+        g\xE9nie \xE9lectrique."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_2
+    replique:
+      texte: "Avant de raccorder ces lignes, il faut pr\xE9parer les plans et choisir
+        les solutions techniques adapt\xE9es ! C'est le travail du technicien bureau
+        d'\xE9tudes."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_3
+    replique:
+      texte: "Pour construire ces lignes, il faut pr\xE9voir le co\xFBt des travaux
+        et le mat\xE9riel n\xE9cessaire ! C'est le r\xF4le du technicien \xE9tudes
+        de prix."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_approche
+    replique:
+      texte: "Maintenant, avance vers le transformateur \xE9l\xE9vateur pour commencer
+        ta premi\xE8re mission."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
   - id: p1_intro_0
     replique:
-      texte: "Ta premi\xE8re mission consiste \xE0 raccorder ce transformateur aux
-        lignes haute tension."
+      texte: "Elle consiste \xE0 raccorder ce transformateur aux lignes haute tension."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
@@ -156,62 +191,112 @@ MonoBehaviour:
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p1_conclusion_0
+  - id: p1_validation_0
     replique:
       texte: "Excellent ! Tu viens de raccorder le transformateur \xE9l\xE9vateur
         aux lignes haute tension."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p1_conclusion_1
+  - id: p1_validation_1
     replique:
       texte: "Gr\xE2ce \xE0 cette \xE9tape, l'\xE9lectricit\xE9 peut \xEAtre transport\xE9e
         sur de longues distances avec moins de pertes d'\xE9nergie."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p1_conclusion_2
+  - id: p1_validation_2
     replique:
       texte: "Une premi\xE8re partie du r\xE9seau est construite !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p1_conclusion_3
+  - id: p1_validation_3
     replique:
-      texte: 'Direction la suite de ton parcours !'
+      texte: "Tu as d\xE9bloqu\xE9 2 nouveaux m\xE9tiers. Va les voir !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p2_intro_0
+  - id: metier_13
+    replique:
+      texte: "Pour fabriquer les \xE9quipements du r\xE9seau, il faut des pi\xE8ces
+        m\xE9caniques pr\xE9cises ! C'est le travail de l'op\xE9rateur r\xE9gleur
+        usineur."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_1
+    replique:
+      texte: "Pour raccorder ce transformateur aux lignes haute tension, il faut
+        installer les c\xE2bles et r\xE9aliser les branchements ! C'est le m\xE9tier
+        du monteur de r\xE9seaux \xE9lectriques."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p1_conclusion
+    replique:
+      texte: Direction la suite de ton parcours !
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_accueil_0
     replique:
       texte: "Le courant continue son chemin dans le r\xE9seau \xE9lectrique !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p2_intro_1
+  - id: p2_accueil_1
     replique:
-      texte: "Ta nouvelle mission consiste \xE0 raccorder le transformateur abaisseur
+      texte: "Allons d\xE9couvrir 4 nouveaux m\xE9tiers !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_15
+    replique:
+      texte: "Pour construire tout ce r\xE9seau, il faut coordonner les diff\xE9rents
+        professionnels et suivre le projet ! C'est le r\xF4le du chef de projet."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_8
+    replique:
+      texte: "Avant de raccorder les lignes moyenne tension, il faut pr\xE9parer
+        et organiser les diff\xE9rentes \xE9tapes ! C'est le travail du charg\xE9
+        de projets \xE9lectriques."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_7
+    replique:
+      texte: "Pour installer les \xE9quipements et les c\xE2bles, il faut organiser
+        les \xE9quipes et suivre le chantier ! C'est le r\xF4le du conducteur de
+        travaux."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_10
+    replique:
+      texte: "Pour que les travaux avancent correctement, il faut aussi assurer leur
+        suivi technique et administratif ! C'est le m\xE9tier du technicien d'affaires."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_approche
+    replique:
+      texte: Approche-toi du transformateur abaisseur pour la suite de ta mission.
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_intro_0
+    replique:
+      texte: "Cette nouvelle mission consiste \xE0 raccorder le transformateur abaisseur
         aux lignes moyenne tension."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p2_intro_2
+  - id: p2_intro_1
     replique:
       texte: "Choisis le c\xE2ble adapt\xE9 pour effectuer ce raccordement !"
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: p2_securite_0
-    replique:
-      texte: "Comme pr\xE9c\xE9demment, la ligne a \xE9t\xE9 mise hors tension avant
-        ton intervention."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: p2_securite_1
-    replique:
-      texte: "Tu peux maintenant r\xE9aliser le raccordement dans les conditions
-        de s\xE9curit\xE9 pr\xE9vues."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
@@ -286,63 +371,93 @@ MonoBehaviour:
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p2_conclusion_0
+  - id: p2_validation_0
     replique:
       texte: "Bravo ! Une nouvelle partie du r\xE9seau est maintenant raccord\xE9e
         !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p2_conclusion_1
+  - id: p2_validation_1
     replique:
       texte: "L'\xE9lectricit\xE9 peut d\xE9sormais poursuivre son chemin sur les
-        lignes basse tension pour se rapprocher des habitations."
+        lignes moyenne tension pour se rapprocher des habitations."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p2_conclusion_2
+  - id: p2_validation_2
     replique:
-      texte: "Mais le parcours n'est pas termin\xE9 !"
+      texte: "Mais le parcours n'est pas encore termin\xE9 !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p2_conclusion_3
+  - id: p2_validation_3
+    replique:
+      texte: "Tu as d\xE9bloqu\xE9 un nouveau m\xE9tier. Allons voir ce que c'est
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_6
+    replique:
+      texte: "Sur le terrain, il faut r\xE9partir les t\xE2ches et organiser le travail
+        des \xE9quipes qui construisent le r\xE9seau ! C'est le r\xF4le du chef de
+        chantier."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p2_conclusion
     replique:
       texte: "Pr\xEAt pour la derni\xE8re \xE9tape ? C'est parti !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p3_intro_0
+  - id: p3_accueil_0
     replique:
       texte: "Le r\xE9seau \xE9lectrique arrive maintenant pr\xE8s de ta maison !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p3_intro_1
+  - id: p3_accueil_1
+    replique:
+      texte: "Mais avant, il y a 2 nouveaux m\xE9tiers \xE0 aller voir. Allons-y
+        !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_11
+    replique:
+      texte: "Pour raccorder une maison, il faut d'abord comprendre les besoins de
+        son propri\xE9taire ! C'est le r\xF4le du charg\xE9 d'affaires."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: metier_12
+    replique:
+      texte: "Pour alimenter cette maison, il faut proposer une solution adapt\xE9e
+        aux besoins \xE9lectriques du client ! C'est le travail de l'ing\xE9nieur
+        technico-commercial."
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_approche
+    replique:
+      texte: "Rapproche-toi du poteau \xE9lectrique pr\xE8s de ta maison pour lancer
+        la derni\xE8re mission !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: p3_intro_0
     replique:
       texte: "Il ne reste plus qu'\xE0 r\xE9aliser le dernier raccordement entre
         le r\xE9seau et ton habitation."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: p3_intro_2
+  - id: p3_intro_1
     replique:
       texte: "Choisis le bon c\xE2ble parmi les trois propositions pour alimenter
         ta maison !"
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: p3_securite_0
-    replique:
-      texte: "Attention, le raccordement a \xE9t\xE9 pr\xE9par\xE9 et mis hors tension
-        avant ton intervention."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: p3_securite_1
-    replique:
-      texte: "On ne r\xE9alise jamais ce type de travaux sans les comp\xE9tences,
-        les habilitations et les conditions de s\xE9curit\xE9 n\xE9cessaires."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
@@ -444,214 +559,91 @@ MonoBehaviour:
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: bilan_0
+  - id: p3_validation_0
     replique:
-      texte: "\xC7a y est ! Tu as r\xE9ussi \xE0 raccorder les trois parties manquantes
-        du r\xE9seau \xE9lectrique !"
+      texte: "Bravo ! Tu viens de r\xE9aliser le dernier raccordement du r\xE9seau
+        \xE9lectrique !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: bilan_1
+  - id: p3_validation_1
     replique:
-      texte: "De la centrale jusqu'\xE0 ta maison, tu as d\xE9couvert comment l'\xE9lectricit\xE9
-        est transport\xE9e, transform\xE9e et distribu\xE9e."
+      texte: "L'\xE9lectricit\xE9 peut maintenant arriver jusqu'\xE0 ta maison et
+        alimenter tes \xE9quipements \xE9lectriques."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: bilan_2
+  - id: p3_validation_2
     replique:
-      texte: "Tu as \xE9galement rencontr\xE9 15 professionnels qui contribuent chaque
-        jour \xE0 construire, entretenir et faire fonctionner le r\xE9seau \xE9lectrique."
+      texte: "Le r\xE9seau est d\xE9sormais enti\xE8rement raccord\xE9 !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: bilan_3
+  - id: p3_validation_3
     replique:
-      texte: "Tu l'as compris : derri\xE8re un simple geste comme allumer une lumi\xE8re,
-        il y a tout un r\xE9seau et de nombreux m\xE9tiers qui travaillent ensemble
-        !"
+      texte: "Tu as d\xE9couvert les diff\xE9rentes \xE9tapes qui permettent \xE0
+        l'\xE9lectricit\xE9 d'arriver jusqu'\xE0 ton habitation."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: bilan_4
+  - id: p3_validation_4
     replique:
-      texte: "Le savais-tu ? L'\xE9lectricit\xE9 se stocke difficilement \xE0 grande
-        \xE9chelle."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: bilan_5
-    replique:
-      texte: "Il faut donc veiller en permanence \xE0 ce que la quantit\xE9 produite
-        corresponde \xE0 celle qui est consomm\xE9e."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: bilan_6
-    replique:
-      texte: "De nombreux professionnels surveillent le r\xE9seau pour maintenir
-        cet \xE9quilibre !"
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: bilan_7
-    replique:
-      texte: Bravo pour ta mission !
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: bilan_8
-    replique:
-      texte: "Tu peux maintenant rentrer chez toi gr\xE2ce au t\xE9l\xE9porteur\u2026
-        et v\xE9rifier si ton t\xE9l\xE9phone charge enfin !"
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_14
-    replique:
-      texte: "Qui imagine et con\xE7oit toutes ces installations \xE9lectriques ?
-        C'est notamment le r\xF4le de l'ing\xE9nieur en g\xE9nie \xE9lectrique !
-        Il con\xE7oit les syst\xE8mes et les \xE9quipements qui permettent de produire,
-        transporter et distribuer l'\xE9lectricit\xE9 jusqu'\xE0 ta maison."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_2
-    replique:
-      texte: "Avant de commencer les travaux, il faut savoir o\xF9 installer les
-        lignes et comment les raccorder ! C'est le r\xF4le du technicien bureau d'\xE9tudes.
-        Il pr\xE9pare les plans et d\xE9finit les solutions techniques n\xE9cessaires
-        \xE0 la construction du r\xE9seau."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_3
-    replique:
-      texte: "Construire un r\xE9seau \xE9lectrique repr\xE9sente un investissement
-        important ! Le technicien \xE9tudes de prix estime le co\xFBt des travaux,
-        \xE9value les quantit\xE9s de mat\xE9riel n\xE9cessaires et pr\xE9pare le
-        budget du chantier."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_13
-    replique:
-      texte: "Les \xE9quipements du r\xE9seau n\xE9cessitent aussi des pi\xE8ces
-        m\xE9caniques tr\xE8s pr\xE9cises ! L'op\xE9rateur r\xE9gleur usineur fabrique
-        et ajuste ces pi\xE8ces \xE0 l'aide de machines-outils pour qu'elles correspondent
-        parfaitement aux besoins des installations."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_1
-    replique:
-      texte: "Voici le m\xE9tier de monteur de r\xE9seaux \xE9lectriques ! Son travail
-        consiste \xE0 installer les lignes, poser les c\xE2bles et r\xE9aliser les
-        raccordements pour acheminer l'\xE9lectricit\xE9 jusqu'aux habitations."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_15
-    replique:
-      texte: "Construire tout ce r\xE9seau demande beaucoup d'organisation ! Le chef
-        de projet coordonne les diff\xE9rents intervenants, suit l'avancement du
-        projet et veille \xE0 ce que l'ensemble des travaux respecte les objectifs,
-        les d\xE9lais et le budget pr\xE9vus."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_8
-    replique:
-      texte: "Avant de construire cette partie du r\xE9seau, il faut pr\xE9parer
-        et suivre le projet ! Le charg\xE9 de projets \xE9lectriques coordonne les
-        diff\xE9rentes \xE9tapes et veille \xE0 ce que les installations soient r\xE9alis\xE9es
-        conform\xE9ment aux besoins et aux contraintes techniques."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_7
-    replique:
-      texte: "Le conducteur de travaux supervise l'ensemble des travaux. Il organise
-        les moyens humains et mat\xE9riels, suit l'avancement du chantier et veille
-        au respect des d\xE9lais et du budget."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_10
-    replique:
-      texte: "Pour r\xE9aliser tous ces travaux, il faut aussi assurer leur suivi
-        technique et administratif ! C'est le r\xF4le du technicien d'affaires. Il
-        pr\xE9pare les dossiers, suit les affaires et accompagne les \xE9quipes tout
-        au long des chantiers."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_6
-    replique:
-      texte: "Sur un chantier, chacun a un r\xF4le \xE0 jouer ! Le chef de chantier
-        organise le travail des \xE9quipes, r\xE9partit les t\xE2ches et veille \xE0
-        ce que chacun r\xE9alise correctement sa mission."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_11
-    replique:
-      texte: "Chaque raccordement doit r\xE9pondre aux besoins du client ! C'est
-        le r\xF4le du charg\xE9 d'affaires. Il accompagne les clients, \xE9tudie
-        leurs demandes et veille \xE0 ce que les travaux correspondent \xE0 leurs
-        besoins."
-      voix: {fileID: 0}
-      duree: 0
-      textePrononce: 
-  - id: metier_12
-    replique:
-      texte: "L'ing\xE9nieur technico-commercial propose des solutions adapt\xE9es
-        aux clients. Il tient compte de leurs besoins et des contraintes techniques
-        de l'installation."
+      texte: "Tu as d\xE9bloqu\xE9 les 3 derniers m\xE9tiers essentiels du r\xE9seau
+        \xE9lectrique. Allons les d\xE9couvrir !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
   - id: metier_9
     replique:
-      texte: "Maintenant que le r\xE9seau est construit, il faut surveiller son fonctionnement
-        ! C'est le travail du technicien d'exploitation r\xE9seaux. Il contr\xF4le
-        les installations, surveille le r\xE9seau et intervient en cas de probl\xE8me
-        pour maintenir l'alimentation \xE9lectrique."
+      texte: "Une fois les lignes raccord\xE9es, il faut surveiller que l'\xE9lectricit\xE9
+        circule correctement ! C'est le r\xF4le du technicien d'exploitation r\xE9seaux."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
   - id: metier_4
     replique:
-      texte: "Une fois les installations en service, il faut veiller \xE0 leur bon
-        fonctionnement ! C'est le r\xF4le du technicien de maintenance \xE9lectrique
-        et industrielle. Il contr\xF4le les \xE9quipements, r\xE9alise leur entretien
-        et intervient en cas de panne."
+      texte: "Pour \xE9viter les pannes sur les transformateurs et les \xE9quipements
+        du r\xE9seau, il faut les entretenir et les r\xE9parer ! C'est le m\xE9tier
+        du technicien de maintenance."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
   - id: metier_5
     replique:
-      texte: "Comment savoir si les \xE9quipements fonctionnent correctement ? Le
-        technicien en m\xE9trologie r\xE9alise des mesures pr\xE9cises pour contr\xF4ler
-        les installations et v\xE9rifier leurs performances."
+      texte: "Pour v\xE9rifier que les \xE9quipements \xE9lectriques fonctionnent
+        correctement, il faut effectuer des mesures pr\xE9cises ! C'est le r\xF4le
+        du technicien en m\xE9trologie."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: consigne_choisir
+  - id: bilan_0
     replique:
-      texte: "Choisis d'abord un c\xE2ble sur le panneau, puis branche-le !"
+      texte: "Bravo ! Tu as r\xE9ussi \xE0 reconnecter les trois parties du r\xE9seau
+        \xE9lectrique !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: consigne_pnj
+  - id: bilan_1
     replique:
-      texte: "Des professionnels t'attendent. T\xE9l\xE9porte-toi devant chacun d'eux pour l'\xE9couter !"
+      texte: "De la centrale \xE0 ta maison, tu as d\xE9couvert comment l'\xE9lectricit\xE9
+        est transport\xE9e et distribu\xE9e, ainsi que les 15 m\xE9tiers qui font
+        fonctionner le r\xE9seau au quotidien."
       voix: {fileID: 0}
       duree: 0
       textePrononce: 
-  - id: consigne_pnj_apres
+  - id: bilan_2
     replique:
-      texte: "D'autres professionnels viennent d'arriver. Va les \xE9couter !"
+      texte: "Le savais-tu ? L'\xE9lectricit\xE9 se stocke difficilement \xE0 grande
+        \xE9chelle. Il faut donc produire autant d'\xE9lectricit\xE9 que l'on en
+        consomme, en permanence !"
+      voix: {fileID: 0}
+      duree: 0
+      textePrononce: 
+  - id: bilan_3
+    replique:
+      texte: "Mission accomplie ! Tu peux maintenant rentrer chez toi gr\xE2ce au
+        t\xE9l\xE9porteur\u2026 et v\xE9rifier si ton t\xE9l\xE9phone charge enfin
+        !"
       voix: {fileID: 0}
       duree: 0
       textePrononce: 

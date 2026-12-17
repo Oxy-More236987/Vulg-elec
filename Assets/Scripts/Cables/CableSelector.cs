@@ -15,7 +15,11 @@ public class CableSelector : MonoBehaviour
 
     public CableType SelectedType { get; private set; }
 
+    /// <summary>Choix bloqué (ex. pendant l'explication d'un mauvais câble).</summary>
+    public bool Verrouille { get; private set; }
+
     public event Action<CableType> SelectedTypeChanged;
+    public event Action<bool> VerrouillageChange;
 
     private void Awake()
     {
@@ -24,7 +28,7 @@ public class CableSelector : MonoBehaviour
 
     public void Select(CableType type)
     {
-        if (type == null)
+        if (type == null || Verrouille)
             return;
 
         SelectedType = type;
@@ -33,5 +37,14 @@ public class CableSelector : MonoBehaviour
             selectionLabel.text = "Câble choisi :\n" + type.displayName + "\n" + type.voltageLabel;
 
         SelectedTypeChanged?.Invoke(type);
+    }
+
+    public void Verrouiller(bool verrouiller)
+    {
+        if (Verrouille == verrouiller)
+            return;
+
+        Verrouille = verrouiller;
+        VerrouillageChange?.Invoke(verrouiller);
     }
 }

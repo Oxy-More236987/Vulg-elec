@@ -16,11 +16,15 @@ public class LigneParcours
 /// Même format que la phase 1 : sous-titre + voix optionnelle (sans voix, durée calculée).
 /// Convention d'identifiants :
 ///   intro_N, bilan_N                       narrateur, début et fin du parcours
-///   pX_intro_N, pX_securite_N              mise en situation du poste X
+///   pX_accueil_N                           arrivée sur le poste X, avant les premiers métiers
+///   pX_approche_N                          invite à revenir vers l'équipement (ancre du poste)
+///   pX_intro_N, pX_securite_N              mission et consigne de sécurité du poste X
 ///   pX_erreur_THT|HTA|BT_N                 mauvais câble choisi (selon le câble branché)
 ///   pX_explication_N                       explication après la première erreur
 ///   pX_reussite1_N, pX_reussite2_N         bon câble du premier coup / après une erreur
-///   pX_conclusion_N                        découverte de l'étape, avant la téléportation
+///   pX_validation_N                        ce que permet le raccordement, métiers débloqués
+///   pX_conclusion_N                        transition, avant la téléportation
+///   consigne_pnj, consigne_choisir         consignes de jeu communes
 ///   metier_N                               réplique du PNJ du métier N
 /// </summary>
 [CreateAssetMenu(menuName = "Vulg'elec/Parcours réseau/Répliques", fileName = "Parcours_Repliques")]

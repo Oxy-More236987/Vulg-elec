@@ -9,11 +9,15 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 ///  1. les PNJ « avant le câble » apparaissent tous ensemble ; chacun parle quand le joueur
 ///     se téléporte sur l'ancre devant lui (dans l'ordre que le joueur veut), puis s'en va ;
 ///     pendant qu'un PNJ parle, les ancres de téléportation sont bloquées ;
-///  2. une fois tous écoutés : l'ancre du poste se tourne vers le stand de câbles,
-///     mise en situation, consigne de sécurité, le stand et le câble deviennent utilisables ;
-///  3. choix du câble et réactions (erreur commentée puis câble débranché, ou réussite) ;
-///  4. les PNJ « après le câble » apparaissent tous ensemble et parlent de la même façon ;
-///  5. conclusion, puis le parcours passe au poste suivant.
+///  2. une fois tous écoutés : l'ancre du poste se tourne vers le stand de câbles et le joueur
+///     est invité à y revenir ; une fois revenu : mission, consigne de sécurité,
+///     puis le stand et le câble deviennent utilisables ;
+///  3. choix du câble et réactions : une erreur est commentée (stand grisé pendant ce temps)
+///     et le câble reste branché, l'élève choisit une autre bobine ; à la réussite, explication
+///     complémentaire s'il y a eu des erreurs ;
+///  4. les PNJ « après le câble » apparaissent tous ensemble ; validation du raccordement,
+///     puis ils parlent de la même façon ;
+///  5. transition, puis le parcours passe au poste suivant.
 /// La règle de réussite est ici : le câble branché doit être du type attendu.
 /// </summary>
 public class PosteRaccordement : MonoBehaviour
@@ -24,6 +28,10 @@ public class PosteRaccordement : MonoBehaviour
     [Tooltip("Point d'arrivée du joueur sur ce poste")]
     [SerializeField] private Transform ancre;
 
+    [Tooltip("Distance (au sol) à l'ancre du poste pour considérer que le joueur y est revenu")]
+    [Min(0.1f)]
+    [SerializeField] private float rayonAncre = 0.75f;
+
     [Tooltip("Vers quoi l'ancre se tourne une fois les premiers PNJ écoutés (le stand de câbles)")]
     [SerializeField] private Transform regardCable;
 
@@ -32,6 +40,8 @@ public class PosteRaccordement : MonoBehaviour
     [SerializeField] private RopeEndSnap extremite;
     [SerializeField] private CableSelector selecteur;
     [SerializeField] private CableType cableAttendu;
+    [Tooltip("Rougit (trop fin) ou fait tomber des $ (trop gros) pendant l'explication d'une erreur")]
+    [SerializeField] private EffetsCable effets;
 
     [Header("Métiers")]
     [Tooltip("Écoutés avant de parler du câble")]
@@ -56,17 +66,24 @@ public class PosteRaccordement : MonoBehaviour
         if (Nombre(pnjAvant) > 0)
         {
             yield return Apparaitre(pnjAvant);
+            yield return parcours.Dire(prefixe + "_accueil");
             yield return parcours.Dire("consigne_pnj");
             yield return Ecouter(pnjAvant, parcours);
         }
 
-        // 2. Le câble, seulement maintenant : en revenant sur l'ancre du poste, on fait face au stand.
+        // 2. Le câble, seulement maintenant : le joueur revient sur l'ancre du poste, face au stand.
         TournerAncreVersCable();
+        yield return parcours.Dire(prefixe + "_approche");
+        while (!JoueurSurAncre(parcours.PositionJoueur))
+            yield return null;
+
         yield return parcours.Dire(prefixe + "_intro");
         yield return parcours.Dire(prefixe + "_securite");
         ActiverCable(true);
 
-        // 3. Choix et branchement
+        // 3. Choix et branchement. Une fois branché, le câble reste en place :
+        //    après une erreur, l'élève choisit simplement une autre bobine.
+        CableType dernierEssai = null;
         while (!EstRaccordeCorrectement)
         {
             while (extremite == null || !extremite.IsSnapped)
@@ -89,28 +106,56 @@ public class PosteRaccordement : MonoBehaviour
                 break;
             }
 
+            if (choisi == dernierEssai)
+            {
+                // Déjà commenté : on attend que l'élève choisisse une autre bobine.
+                yield return null;
+                continue;
+            }
+
+            dernierEssai = choisi;
             Erreurs++;
+
+            // Le stand est grisé pendant que le narrateur explique l'erreur,
+            // et le câble montre le problème : trop fin il chauffe, trop gros il coûte trop cher.
+            if (selecteur != null)
+                selecteur.Verrouiller(true);
+            if (effets != null)
+            {
+                if (choisi.radius < cableAttendu.radius)
+                    effets.Surchauffer();
+                else
+                    effets.TropCher();
+            }
+
             yield return parcours.Dire(prefixe + "_erreur_" + NomType(choisi));
 
-            if (Erreurs == 1)
-                yield return parcours.Dire(prefixe + "_explication");
-
-            // Mauvais câble : on le débranche, l'extrémité revient à sa place.
-            extremite.ResetEnd();
-            yield return null;
+            if (effets != null)
+                effets.Arreter();
+            if (selecteur != null)
+                selecteur.Verrouiller(false);
         }
+
+        // Le bon câble est branché : plus rien à choisir.
+        if (selecteur != null)
+            selecteur.gameObject.SetActive(false);
 
         yield return parcours.Dire(prefixe + (Erreurs == 0 ? "_reussite1" : "_reussite2"));
 
-        // 4. Les métiers après le câble
-        if (Nombre(pnjApres) > 0)
-        {
-            yield return Apparaitre(pnjApres);
-            yield return parcours.Dire("consigne_pnj_apres");
-            yield return Ecouter(pnjApres, parcours);
-        }
+        // L'explication complémentaire n'est dite qu'une fois, à la réussite, et seulement après une erreur.
+        if (Erreurs > 0)
+            yield return parcours.Dire(prefixe + "_explication");
 
-        // 5. Conclusion
+        // 4. Ce que ce raccordement permet, puis les métiers débloqués
+        if (Nombre(pnjApres) > 0)
+            yield return Apparaitre(pnjApres);
+
+        yield return parcours.Dire(prefixe + "_validation");
+
+        if (Nombre(pnjApres) > 0)
+            yield return Ecouter(pnjApres, parcours);
+
+        // 5. Transition vers la suite
         yield return parcours.Dire(prefixe + "_conclusion");
     }
 
@@ -154,6 +199,15 @@ public class PosteRaccordement : MonoBehaviour
             // Il a dit ce qu'il avait à dire : il s'en va (sans faire attendre le joueur).
             StartCoroutine(devant.Partir());
         }
+    }
+
+    private bool JoueurSurAncre(Vector3 joueur)
+    {
+        if (ancre == null)
+            return true;
+
+        Vector2 a = new Vector2(ancre.position.x, ancre.position.z);
+        return Vector2.Distance(a, new Vector2(joueur.x, joueur.z)) <= rayonAncre;
     }
 
     private void TournerAncreVersCable()

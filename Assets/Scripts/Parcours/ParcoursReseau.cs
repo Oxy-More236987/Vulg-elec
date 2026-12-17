@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using VulgElec.Phase1;
 
@@ -88,11 +89,12 @@ public class ParcoursReseau : MonoBehaviour
             yield return narrateur.Dire(r);
     }
 
-    private readonly List<BaseTeleportationInteractable> ancresBloquees = new List<BaseTeleportationInteractable>();
+    private readonly List<Button> boutonsBloques = new List<Button>();
 
     /// <summary>
-    /// Bloque (ou débloque) toutes les ancres de téléportation actives, par exemple pendant qu'un PNJ parle.
-    /// Seules les ancres bloquées ici sont réactivées ensuite.
+    /// Grise (ou réactive) le bouton de toutes les ancres de téléportation visibles, par exemple
+    /// pendant qu'un PNJ parle : le bouton reste visible mais ne peut plus être cliqué.
+    /// Seuls les boutons grisés ici sont réactivés ensuite.
     /// </summary>
     public void BloquerAncres(bool bloquer)
     {
@@ -100,21 +102,24 @@ public class ParcoursReseau : MonoBehaviour
         {
             foreach (var ancre in FindObjectsByType<BaseTeleportationInteractable>(FindObjectsSortMode.None))
             {
-                if (ancre.enabled)
+                foreach (Button bouton in ancre.GetComponentsInChildren<Button>())
                 {
-                    ancre.enabled = false;
-                    ancresBloquees.Add(ancre);
+                    if (bouton.interactable)
+                    {
+                        bouton.interactable = false;
+                        boutonsBloques.Add(bouton);
+                    }
                 }
             }
         }
         else
         {
-            foreach (var ancre in ancresBloquees)
+            foreach (Button bouton in boutonsBloques)
             {
-                if (ancre != null)
-                    ancre.enabled = true;
+                if (bouton != null)
+                    bouton.interactable = true;
             }
-            ancresBloquees.Clear();
+            boutonsBloques.Clear();
         }
     }
 
