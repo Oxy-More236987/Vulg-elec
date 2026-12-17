@@ -1,5 +1,5 @@
 // PB05.6 - Exterieur de la chambre : petit jardin ferme par une haute haie
-// Outil d'editeur : construit dans "Scene Olivini" (et UNIQUEMENT elle) un jardin autour de la chambre
+// Outil d'editeur : construit dans "Scene Olivini" ou "Tutorial_VR" (et UNIQUEMENT elles) un jardin autour de la chambre
 // ("Chambre_Greybox"), sous un objet racine "Exterieur_Jardin".
 // Menu : Olivini > PB05.6 - Construire le jardin et la haie
 // Tout passe par l'Undo (Ctrl+Z) ; rien n'est sauvegarde tant que tu ne fais pas Ctrl+S.
@@ -27,7 +27,8 @@ namespace Olivini.EditorTools
 {
     public static class PB05_6_JardinHaie
     {
-        const string NomScene = "Scene Olivini";
+        // Les deux scenes ont la meme chambre au meme endroit : le jardin y est identique.
+        static readonly string[] ScenesAutorisees = { "Scene Olivini", "Tutorial_VR" };
         const string NomChambre = "Chambre_Greybox";
         const string NomRacine = "Exterieur_Jardin";
         const string DossierModeles = "Assets/Olivini/Modeles/Jardin";
@@ -574,9 +575,9 @@ namespace Olivini.EditorTools
         // ------------------------------------------------------------------ outils
         static bool VerifierScene(Scene scene)
         {
-            if (scene.name == NomScene) return true;
+            if (System.Array.IndexOf(ScenesAutorisees, scene.name) >= 0) return true;
             EditorUtility.DisplayDialog("PB05.6",
-                "La scene ouverte est \"" + scene.name + "\".\n\nOuvre \"" + NomScene +
+                "La scene ouverte est \"" + scene.name + "\".\n\nOuvre \"" + string.Join("\" ou \"", ScenesAutorisees) +
                 "\" avant de lancer cet outil : on ne touche a aucune autre scene.", "OK");
             return false;
         }
