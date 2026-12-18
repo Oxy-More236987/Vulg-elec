@@ -2,9 +2,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 /// <summary>
-/// Bobine du stand de câbles : la saisir (grip, de près ou au rayon) choisit son type de câble.
+/// Bobine du stand de câbles : la viser (de près ou au rayon) puis appuyer sur le grip
+/// OU sur la gâchette choisit son type de câble.
 /// Survolée par une main, elle s'éclaire en jaune ; la bobine choisie a son étiquette en vert.
 /// Quand le stand est verrouillé, la bobine est grisée et ne peut plus être prise.
 /// </summary>
@@ -86,6 +88,28 @@ public class BobineCable : MonoBehaviour
     }
 
     private void QuandSaisie(SelectEnterEventArgs args)
+    {
+        Choisir();
+    }
+
+    private void Update()
+    {
+        // La gâchette (« activate ») n'est envoyée par XRI qu'à un objet déjà saisi :
+        // on la lit donc directement sur les mains qui survolent la bobine.
+        if (!interactable.isHovered)
+            return;
+
+        foreach (IXRHoverInteractor survolant in interactable.interactorsHovering)
+        {
+            if (survolant is XRBaseInputInteractor main && main.activateInput.ReadWasPerformedThisFrame())
+            {
+                Choisir();
+                return;
+            }
+        }
+    }
+
+    private void Choisir()
     {
         if (selector != null)
             selector.Select(type);
