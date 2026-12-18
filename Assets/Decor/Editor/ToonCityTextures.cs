@@ -145,7 +145,14 @@ public static class ToonCityTextures
             Material[] mats = mr.sharedMaterials;
             if (!ordres.TryGetValue(mesh, out int[] ordre))
             {
-                ordre = OrdreDOrigine(mats, src.sharedMaterials, paletteAsset);
+                // La scene peut avoir remplace la vitre du prefab (ex. maison A avec la vitre de la maison C) :
+                // on prend alors le materiau non genere de l'objet.
+                Material[] origine = src.sharedMaterials;
+                Material horsTextures = mats.FirstOrDefault(x => x != null && !AssetDatabase.GetAssetPath(x).StartsWith(DossierSortie + "/"));
+                for (int k = 0; k < origine.Length; k++)
+                    if (origine[k] != null && origine[k].mainTexture != paletteAsset && System.Array.IndexOf(mats, origine[k]) < 0)
+                        origine[k] = horsTextures;
+                ordre = OrdreDOrigine(mats, origine, paletteAsset);
                 ordres[mesh] = ordre;
                 if (!EstIdentite(ordre))
                 {
