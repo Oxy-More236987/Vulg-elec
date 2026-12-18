@@ -25,7 +25,7 @@ namespace VulgElec.Phase1.EditorTools
     public static class Phase1SceneBuilder
     {
         public const string CheminScene = "Assets/Scenes/Scene Olivini.unity";
-        public const string ScenePhase2 = "Assets/Scenes/TestWireWithDecor.unity";
+        public const string ScenePhase2 = Phase1Transition.CheminSceneParDefaut;
         public const string Dossier = "Assets/Phase1";
         public const string DossierReglages = Dossier + "/Reglages";
         public const string DossierPlaceholders = Dossier + "/Placeholders";

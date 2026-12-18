@@ -11,6 +11,11 @@
 //   node generer-voix.mjs --simuler    affiche ce qui serait genere et le nombre de credits, sans rien envoyer
 //   node generer-voix.mjs --forcer     regenere tout
 //   node generer-voix.mjs --ids accueil_0,accueil_1
+//   node generer-voix.mjs --manifeste repliques-parcours.json --etat etat-parcours.json
+//                                      genere les voix d'un autre manifeste (ex. parcours du reseau, phase 2)
+//
+// Un manifeste peut donner "prefixe" (nom des fichiers, "Alex_" par defaut) et, par replique,
+// "voix" (Voice ID propre a cette replique, sinon reglages.voiceId).
 //
 // repliques.json est ecrit par Unity (textes, contexte, voix et reglages de ProjectSettings/Phase1VoixAlex.asset).
 // etat.json garde l'empreinte de chaque voix generee : on peut interrompre (Ctrl+C) et relancer sans
@@ -35,14 +40,18 @@ const forcer = args.includes("--forcer");
 const iIds = args.indexOf("--ids");
 const ids = iIds >= 0 && args[iIds + 1] ? new Set(args[iIds + 1].split(",").map((s) => s.trim())) : null;
 
-const cheminManifeste = path.join(ici, "repliques.json");
-const cheminEtat = path.join(ici, "etat.json");
+const option = (nom, defaut) => {
+  const i = args.indexOf(nom);
+  return i >= 0 && args[i + 1] ? args[i + 1] : defaut;
+};
+const cheminManifeste = path.resolve(ici, option("--manifeste", "repliques.json"));
+const cheminEtat = path.resolve(ici, option("--etat", "etat.json"));
 if (!fs.existsSync(cheminManifeste)) {
   console.error("repliques.json introuvable : ouvre le projet dans Unity (il l'ecrit au chargement) " +
     "ou menu Vulg'elec > Phase 1 > Voix d'Alex : exporter les repliques pour le script.");
   process.exit(1);
 }
-const { dossier, reglages, repliques } = JSON.parse(fs.readFileSync(cheminManifeste, "utf8"));
+const { dossier, reglages, repliques, prefixe = "Alex_" } = JSON.parse(fs.readFileSync(cheminManifeste, "utf8"));
 const etat = fs.existsSync(cheminEtat) ? JSON.parse(fs.readFileSync(cheminEtat, "utf8")) : {};
 const dossierSortie = path.join(racine, dossier);
 
@@ -51,7 +60,7 @@ if (!reglages.voiceId) {
   process.exit(1);
 }
 
-const fichierDe = (r) => path.join(dossierSortie, `Alex_${r.id}.mp3`);
+const fichierDe = (r) => path.join(dossierSortie, `${prefixe}${r.id}.mp3`);
 let aFaire = repliques.filter((r) => !ids || ids.has(r.id));
 if (essai) aFaire = aFaire.slice(0, 1);
 else if (!forcer) aFaire = aFaire.filter((r) => etat[r.id] !== r.empreinte || !fs.existsSync(fichierDe(r)));
@@ -102,7 +111,7 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function synthetiser(r) {
   for (let tentative = 1; ; tentative++) {
     try {
-      const reponse = await client.textToSpeech.convert(reglages.voiceId, {
+      const reponse = await client.textToSpeech.convert(r.voix || reglages.voiceId, {
         text: r.texte,
         modelId: reglages.modele,
         outputFormat: reglages.format || "mp3_44100_128",

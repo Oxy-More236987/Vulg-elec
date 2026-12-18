@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VulgElec.Phase1;
@@ -24,11 +25,23 @@ public class ParcoursVRTests
     {
         yield return SceneManager.LoadSceneAsync("Tutorial_VR");
         yield return null;
-        #if UNITY_EDITOR
-        var simulateur = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-            "Assets/Samples/XR Interaction Toolkit/3.5.1/XR Device Simulator/XR Device Simulator.prefab");
-        if (simulateur && !Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Any(x => x && x.GetType().Name == "XRDeviceSimulator"))
-            Object.Instantiate(simulateur);
+#if UNITY_EDITOR
+        if (Application.isBatchMode)
+        {
+            // Les sélections manuelles du test ne dépendent pas du suivi des manettes.
+            var modalite = Object.FindFirstObjectByType<XRInputModalityManager>();
+            Assert.IsNotNull(modalite);
+            modalite.enabled = false;
+            modalite.leftController.SetActive(true);
+            modalite.rightController.SetActive(true);
+        }
+        else
+        {
+            var simulateur = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Samples/XR Interaction Toolkit/3.5.1/XR Device Simulator/XR Device Simulator.prefab");
+            if (simulateur && !Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Any(x => x && x.GetType().Name == "XRDeviceSimulator"))
+                Object.Instantiate(simulateur);
+        }
         yield return null;
 #endif
         var tuto = Trouver("TutorielBranchement");
@@ -170,10 +183,13 @@ public class ParcoursVRTests
             Assert.IsTrue(refus, "socle incompatible");
             Assert.IsTrue(charbon, "charbon");
             Assert.IsTrue(!d || Propriete(d,"Etat").ToString()=="Terminee");
+            const string sceneParcours = "TestChaineElectrique";
             float limite = Time.realtimeSinceStartup + 15;
-            while (SceneManager.GetActiveScene().name != "TestWireWithDecor" && Time.realtimeSinceStartup < limite)
+            while (SceneManager.GetActiveScene().name != sceneParcours && Time.realtimeSinceStartup < limite)
                 yield return null;
-            Assert.AreEqual("TestWireWithDecor", SceneManager.GetActiveScene().name);
+            Assert.AreEqual(sceneParcours, SceneManager.GetActiveScene().name);
+            var parcours = Trouver("ParcoursReseau");
+            Assert.AreEqual(3, ((System.Array)Lire(parcours, "postes")).Length);
             yield return new WaitForSecondsRealtime(1);
         }
         finally

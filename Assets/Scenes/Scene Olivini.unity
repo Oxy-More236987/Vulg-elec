@@ -46481,7 +46481,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd0ba610a8f347b4faaec488b085a881, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Phase1.Phase1Transition
-  sceneSuivante: Assets/Scenes/TestWireWithDecor.unity
+  sceneSuivante: Assets/Scenes/TestChaineElectrique.unity
   finDePhase:
     m_PersistentCalls:
       m_Calls: []
