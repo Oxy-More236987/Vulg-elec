@@ -27,13 +27,14 @@ public static class ToonCityTextures
     enum Matiere { Uni, Toit, Mur, Bois, Beton, Metal, Feuillage, Ecorce, Roche }
     enum Genre { Batiment, Industriel, Vegetation, Roche, Objet }
 
-    struct Reglage { public string Texture; public float Motif; public float Lissage; public float Metal; }
+    // Naturel : la texture garde sa vraie couleur (pas de teinte de palette), pour le bois de charpente.
+    struct Reglage { public string Texture; public float Motif; public float Lissage; public float Metal; public bool Naturel; }
 
     static readonly Dictionary<Matiere, Reglage> Reglages = new Dictionary<Matiere, Reglage>
     {
         { Matiere.Toit,      new Reglage { Texture = "RoofingTiles006",   Motif = 1.5f, Lissage = 0.30f } },
         { Matiere.Mur,       new Reglage { Texture = "PaintedPlaster017", Motif = 2f,   Lissage = 0.30f } },
-        { Matiere.Bois,      new Reglage { Texture = "Wood049",           Motif = 1.5f, Lissage = 0.35f } },
+        { Matiere.Bois,      new Reglage { Texture = "Wood063",           Motif = 1.5f, Lissage = 0.35f, Naturel = true } },
         { Matiere.Beton,     new Reglage { Texture = "Concrete034",       Motif = 2f,   Lissage = 0.30f } },
         { Matiere.Metal,     new Reglage { Texture = "Metal009",          Motif = 1f,   Lissage = 0.50f, Metal = 0.3f } },
         { Matiere.Feuillage, new Reglage { Texture = "Moss002",           Motif = 1.5f, Lissage = 0.20f } },
@@ -239,13 +240,14 @@ public static class ToonCityTextures
     {
         string chemin = DossierSortie + "/Materials/" + cleGroupe + ".mat";
         Material mat = AssetDatabase.LoadAssetAtPath<Material>(chemin);
-        if (mat != null) return mat;
+        bool nouveau = mat == null;
+        if (nouveau) mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = cleGroupe };
 
+        // Les reglages sont reappliques a chaque passage : changer une texture ci-dessus puis relancer l'outil suffit.
         string[] morceaux = cleGroupe.Split('_');
         Matiere matiere = (Matiere)System.Enum.Parse(typeof(Matiere), morceaux[0]);
         ColorUtility.TryParseHtmlString("#" + morceaux[1], out Color couleur);
 
-        mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = cleGroupe };
         if (matiere == Matiere.Uni)
         {
             mat.SetColor("_BaseColor", couleur);
@@ -255,18 +257,20 @@ public static class ToonCityTextures
         {
             Reglage r = Reglages[matiere];
             string dossier = DossierTextures + r.Texture + "/" + r.Texture;
-            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture>(dossier + "_Neutre.jpg"));
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture>(dossier + (r.Naturel ? "_Color.jpg" : "_Neutre.jpg")));
             mat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture>(dossier + "_NormalGL.jpg"));
             mat.EnableKeyword("_NORMALMAP");
             mat.SetTextureScale("_BaseMap", Vector2.one / r.Motif);
             // teinte = couleur de la palette / luminosite moyenne de la texture neutre : la couleur d'origine est conservee
-            Color teinte = new Color(Mathf.Min(1f, couleur.r / MoyenneNeutre), Mathf.Min(1f, couleur.g / MoyenneNeutre), Mathf.Min(1f, couleur.b / MoyenneNeutre), 1f);
+            Color teinte = r.Naturel ? Color.white
+                : new Color(Mathf.Min(1f, couleur.r / MoyenneNeutre), Mathf.Min(1f, couleur.g / MoyenneNeutre), Mathf.Min(1f, couleur.b / MoyenneNeutre), 1f);
             mat.SetColor("_BaseColor", teinte);
             mat.SetFloat("_Smoothness", r.Lissage);
             mat.SetFloat("_Metallic", r.Metal);
         }
         mat.enableInstancing = true;
-        AssetDatabase.CreateAsset(mat, chemin);
+        if (nouveau) AssetDatabase.CreateAsset(mat, chemin);
+        else EditorUtility.SetDirty(mat);
         return mat;
     }
 
