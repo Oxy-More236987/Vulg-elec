@@ -1,0 +1,16 @@
+{
+    "name": "VulgElec.Phase1.Core",
+    "rootNamespace": "VulgElec.Phase1",
+    "references": [
+        "VulgElec.Commun.Donnees"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,5 +1,5 @@
 // Voix d'Alex (phase 1) : genere avec ElevenLabs toutes les repliques de repliques.json
-// et les depose dans Assets/Phase1/Voix (Alex_<id>.mp3). Unity les relie tout seul aux repliques
+// et les depose dans Assets/VulgElec/Phase1/Voix (Alex_<id>.mp3). Unity les relie tout seul aux repliques
 // des qu'il reprend la main (Phase1VoixImport), sinon : menu Vulg'elec > Phase 1 > Voix d'Alex : relier.
 //
 // Installation (une fois) :   cd Tools/VoixAlex && npm install

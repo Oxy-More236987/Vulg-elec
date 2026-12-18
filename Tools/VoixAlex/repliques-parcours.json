@@ -1,5 +1,5 @@
 {
-  "dossier": "Assets/Parcours/Voix",
+  "dossier": "Assets/VulgElec/Phase2/Voix",
   "prefixe": "Parcours_",
   "reglages": { "voiceId": "kLhAstPcnnPxqzk6gS5i", "modele": "eleven_v4", "format": "mp3_44100_128", "stabilite": 0.5, "similarite": 0.8, "style": 0.1, "vitesse": 0.95 },
   "repliques": [

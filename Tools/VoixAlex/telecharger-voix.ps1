@@ -4,7 +4,7 @@
 #   1. le texte est copié dans le presse-papier ;
 #   2. tu le colles sur le site d'ElevenLabs, tu génères puis tu cliques sur Télécharger ;
 #   3. le script repère le .mp3 qui arrive dans ton dossier Téléchargements, le renomme
-#      Parcours_<id>.mp3 et le range dans Assets/Parcours/Voix, puis passe à la suivante.
+#      Parcours_<id>.mp3 et le range dans Assets/VulgElec/Phase2/Voix, puis passe à la suivante.
 # La progression est enregistrée (etat-manuel.json) : tu peux t'arrêter et reprendre plus tard,
 # seules les répliques nouvelles ou modifiées sont redemandées.
 #

@@ -1,5 +1,5 @@
 {
-  "dossier": "Assets/Phase1/Voix",
+  "dossier": "Assets/VulgElec/Phase1/Voix",
   "reglages": { "voiceId": "", "modele": "eleven_multilingual_v2", "format": "mp3_44100_128", "stabilite": 0.5, "similarite": 0.8, "style": 0.1, "vitesse": 0.95 },
   "repliques": [
     { "id": "accueil_0", "empreinte": "0C37D22DB975B38B", "texte": "Voici notre ville. Elle a besoin d'électricité, le jour comme la nuit.", "suivant": "Ces quatre sources peuvent l'alimenter. Testons-les une par une." },

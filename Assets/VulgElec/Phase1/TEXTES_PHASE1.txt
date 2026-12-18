@@ -1,0 +1,472 @@
+﻿#####################################################################################
+#
+#   TEXTES DE LA PHASE 1
+#   Dialogues, consignes et récaps pédagogiques de cette étape.
+#
+#   COMMENT MODIFIER UN TEXTE
+#   1. Changez le texte SOUS une ligne entre crochets, par exemple :
+#          [accueil.1]
+#          Voici notre ville. Elle a besoin d'électricité, le jour comme la nuit.
+#   2. Enregistrez le fichier (encodage UTF-8, celui par défaut du Bloc-notes).
+#   3. Revenez dans Unity : les textes sont appliqués au jeu tout seuls.
+#      Un message dans la Console (et une fenêtre en cas de problème) dit ce qui a changé.
+#   4. Pour le casque, refaites un build du jeu comme d'habitude.
+#
+#   À RESPECTER
+#   - Ne modifiez pas les lignes entre crochets [ ] : elles relient le texte au jeu.
+#   - Les lignes qui commencent par # sont des notes (comme celle-ci) : le jeu les ignore.
+#     Un texte ne doit donc pas commencer par # ni par [.
+#   - Un texte peut tenir sur plusieurs lignes : le retour à la ligne s'affiche tel quel.
+#   - Les lignes vides entre deux blocs ne comptent pas.
+#   - Gardez des phrases courtes (15 mots maximum) : elles sont lues en réalité virtuelle.
+#   - Mise en forme possible : <b>gras</b>, CO<sub>2</sub> (chiffre en indice).
+#   - Laisser un texte vide = la phrase n'est pas dite.
+#
+#   LISTES OÙ L'ON PEUT AJOUTER OU ENLEVER DES PHRASES
+#   Signalées par « Liste modifiable ». Ajoutez un bloc avec le numéro suivant
+#   (par exemple [accueil.4]) ou supprimez un bloc entier. Les phrases sont dites dans l'ordre des numéros.
+#   Ailleurs, n'ajoutez pas de nouvelles clés : le jeu ne saurait pas quand les dire.
+#
+#   VOIX D'ALEX
+#   Une phrase modifiée perd sa voix enregistrée : elle n'est plus dite (seulement écrite si les
+#   sous-titres de debug sont cochés dans l'Inspector de l'Narrateur),
+#   pour qu'Alex ne dise pas l'ancienne phrase. Pour la phase 1, régénérez la voix avec
+#   le menu Vulg'elec > Phase 1 > Voix d'Alex (les phrases sans voix y sont listées).
+#
+#   EN CAS D'ERREUR
+#   Menu Vulg'elec > Textes du jeu > Recréer les fichiers depuis le jeu : remet ce fichier
+#   à jour avec les textes actuellement dans le jeu.
+#
+#####################################################################################
+
+
+=====================================================================================
+=== PHASE 1 · ACCUEIL ET CONSIGNES
+=====================================================================================
+# Scène Olivini. Alex présente la ville et les quatre sources.
+# Liste modifiable : [accueil.1], [accueil.2]… (ajoutez ou enlevez des blocs).
+
+# Quand : Au début de la phase 1, Alex présente la ville (phrase 1 sur 3)
+[accueil.1]
+Voici notre ville. Elle a besoin d'électricité, le jour comme la nuit.
+
+# Quand : Au début de la phase 1, Alex présente la ville (phrase 2 sur 3)
+[accueil.2]
+Ces quatre sources peuvent l'alimenter. Testons-les une par une.
+
+# Quand : Au début de la phase 1, Alex présente la ville (phrase 3 sur 3)
+[accueil.3]
+À chaque essai, tu ajoutes une source aux précédentes.
+
+# Quand : Juste après l'accueil : poser une première source sur un socle.
+[consigne.poser_premiere_source]
+Prends une source et pose-la sur un socle.
+
+# Quand : La première source est posée : appuyer sur le bouton pour tester.
+[consigne.lancer_premier_essai]
+Elle est branchée ! Appuie sur le bouton rouge pour tester.
+
+# Quand : Essais suivants : version plus courte de la consigne précédente.
+[consigne.lancer_essai_suivant]
+Nouveau mix branché ! Appuie sur le bouton pour le tester.
+
+# Quand : Après une coupure ou un essai réussi : ajouter une nouvelle source.
+[consigne.ajouter_source]
+On recommence. Ajoute une nouvelle source sur un socle libre.
+
+
+=====================================================================================
+=== PHASE 1 · COUPURE (RECAP PÉDAGOGIQUE)
+=====================================================================================
+# Quand la ville manque d'électricité. Alex constate, puis explique la cause.
+# Pour chaque cause : une phrase d'Alex et un libellé court affiché sur le tableau de bord (« bandeau »).
+# La première cause de la liste qui correspond à la situation est choisie : l'ordre est fixé dans le jeu.
+
+# Quand : Au moment de chaque coupure.
+[coupure.constat]
+Coupure ! La ville consomme plus que ce que tes sources produisent.
+
+# Quand : Première coupure seulement : la leçon sur l'équilibre production / consommation.
+[coupure.lecon]
+Ici, un manque provoque une coupure. En réalité, le réseau peut s'ajuster.
+
+# Quand : Coupure dont la cause est : Lac vide.
+[explication.lac_vide]
+Le lac s'est vidé : le barrage ne peut plus compléter la production.
+
+# Quand : Libellé court sur le tableau de bord (Lac vide).
+[explication.lac_vide.bandeau]
+Le lac du barrage est vide
+
+# Quand : Coupure dont la cause est : Midi, barrage à fond.
+[explication.midi_barrage_a_fond]
+Même avec le barrage à plein débit, ça ne suffit pas dès midi.
+
+# Quand : Libellé court sur le tableau de bord (Midi, barrage à fond).
+[explication.midi_barrage_a_fond.bandeau]
+Demande trop forte dès midi
+
+# Quand : Coupure dont la cause est : Midi, puissance max.
+[explication.midi_puissance_max]
+Même à pleine puissance, ce mix ne couvre pas la demande de midi.
+
+# Quand : Libellé court sur le tableau de bord (Midi, puissance max).
+[explication.midi_puissance_max.bandeau]
+Demande trop forte dès midi
+
+# Quand : Coupure dont la cause est : Nuit, vent faible, barrage à fond.
+[explication.nuit_vent_faible_barrage_a_fond]
+La nuit, sans soleil et presque sans vent, le barrage ne suffit plus.
+
+# Quand : Libellé court sur le tableau de bord (Nuit, vent faible, barrage à fond).
+[explication.nuit_vent_faible_barrage_a_fond.bandeau]
+Nuit sans vent
+
+# Quand : Coupure dont la cause est : Nuit et vent faible.
+[explication.nuit_et_vent_faible]
+La nuit, pas de soleil, et le vent est presque tombé.
+
+# Quand : Libellé court sur le tableau de bord (Nuit et vent faible).
+[explication.nuit_et_vent_faible.bandeau]
+Nuit sans vent
+
+# Quand : Coupure dont la cause est : Vent faible, barrage à fond.
+[explication.vent_faible_barrage_a_fond]
+Le vent est tombé, et le barrage déjà au maximum ne compense pas.
+
+# Quand : Libellé court sur le tableau de bord (Vent faible, barrage à fond).
+[explication.vent_faible_barrage_a_fond.bandeau]
+Le vent est tombé
+
+# Quand : Coupure dont la cause est : Soleil et vent faibles, demande en hausse.
+[explication.soleil_et_vent_faibles_demande_en_hausse]
+Le soleil baisse, le vent est faible, et la demande monte.
+
+# Quand : Libellé court sur le tableau de bord (Soleil et vent faibles, demande en hausse).
+[explication.soleil_et_vent_faibles_demande_en_hausse.bandeau]
+Peu de soleil, peu de vent
+
+# Quand : Coupure dont la cause est : Soleil et vent faibles.
+[explication.soleil_et_vent_faibles]
+Le soleil baisse et le vent est faible : la production ne suit plus.
+
+# Quand : Libellé court sur le tableau de bord (Soleil et vent faibles).
+[explication.soleil_et_vent_faibles.bandeau]
+Peu de soleil, peu de vent
+
+# Quand : Coupure dont la cause est : Soleil en baisse, barrage à fond.
+[explication.soleil_en_baisse_barrage_a_fond]
+Le soleil baisse et le barrage est déjà au maximum de son débit.
+
+# Quand : Libellé court sur le tableau de bord (Soleil en baisse, barrage à fond).
+[explication.soleil_en_baisse_barrage_a_fond.bandeau]
+Le soleil baisse
+
+# Quand : Coupure dont la cause est : Soleil en baisse, demande en hausse.
+[explication.soleil_en_baisse_demande_en_hausse]
+Le soleil baisse juste quand la ville consomme de plus en plus.
+
+# Quand : Libellé court sur le tableau de bord (Soleil en baisse, demande en hausse).
+[explication.soleil_en_baisse_demande_en_hausse.bandeau]
+Le soleil baisse
+
+# Quand : Coupure dont la cause est : Soleil en baisse.
+[explication.soleil_en_baisse]
+Le soleil baisse et ne produit plus assez pour la ville.
+
+# Quand : Libellé court sur le tableau de bord (Soleil en baisse).
+[explication.soleil_en_baisse.bandeau]
+Le soleil baisse
+
+# Quand : Coupure dont la cause est : Vent faible, demande en hausse.
+[explication.vent_faible_demande_en_hausse]
+Le vent est faible et la demande monte : la production ne suit plus.
+
+# Quand : Libellé court sur le tableau de bord (Vent faible, demande en hausse).
+[explication.vent_faible_demande_en_hausse.bandeau]
+Vent faible
+
+# Quand : Coupure dont la cause est : Vent faible.
+[explication.vent_faible]
+Le vent est presque tombé : les éoliennes ne produisent plus assez.
+
+# Quand : Libellé court sur le tableau de bord (Vent faible).
+[explication.vent_faible.bandeau]
+Le vent est tombé
+
+# Quand : Coupure dont la cause est : Nuit.
+[explication.nuit]
+La nuit, les panneaux solaires ne produisent plus rien.
+
+# Quand : Libellé court sur le tableau de bord (Nuit).
+[explication.nuit.bandeau]
+La nuit tombe
+
+# Quand : Coupure dont la cause est : Barrage à fond.
+[explication.barrage_a_fond]
+Le barrage est à son débit maximal et ne peut pas compenser plus.
+
+# Quand : Libellé court sur le tableau de bord (Barrage à fond).
+[explication.barrage_a_fond.bandeau]
+Barrage au maximum
+
+# Quand : Coupure dont la cause est : Demande en hausse.
+[explication.demande_en_hausse]
+La demande monte plus vite que ce que ce mix peut produire.
+
+# Quand : Libellé court sur le tableau de bord (Demande en hausse).
+[explication.demande_en_hausse.bandeau]
+La demande augmente
+
+# Quand : Coupure dont la cause est : Générique.
+[explication.generique]
+À ce moment-là, ce mix ne produisait pas assez pour la ville.
+
+# Quand : Libellé court sur le tableau de bord (Générique).
+[explication.generique.bandeau]
+Production insuffisante
+
+
+=====================================================================================
+=== PHASE 1 · ESSAI RÉUSSI
+=====================================================================================
+# La ville a tenu toute la journée sans coupure.
+
+# Quand : À la fin d'un essai sans coupure.
+[reussite.essai_tenu]
+Bravo, la ville a tenu jusqu'au bout, sans aucune coupure !
+
+# Quand : Essai réussi grâce au barrage (il reste de l'eau).
+[reussite.avec_barrage]
+Le barrage a comblé chaque manque, et il reste de l'eau dans le lac.
+
+# Quand : Essai réussi sans le barrage.
+[reussite.sans_barrage]
+Ce mix a suivi la demande de la ville à chaque instant.
+
+# Quand : Il reste 1 source à essayer.
+[reussite.reste_1_source]
+Il reste une source : pose-la pour voir ce qu'elle change.
+
+# Quand : Il reste 2 sources à essayer.
+[reussite.reste_2_sources]
+Il reste deux sources : pose-les une par une pour voir ce qu'elles changent.
+
+# Quand : Il reste 3 sources à essayer.
+[reussite.reste_3_sources]
+Il reste trois sources : essaie-les aussi, une par une.
+
+
+=====================================================================================
+=== PHASE 1 · CONCLUSION (RECAP PÉDAGOGIQUE)
+=====================================================================================
+# Après le 4e essai, Alex tire la leçon de la phase.
+# Liste modifiable : [conclusion.reussie.1], [conclusion.reussie.2]… (ajoutez ou enlevez des blocs).
+# Liste modifiable : [conclusion.coupure.1], [conclusion.coupure.2]… (ajoutez ou enlevez des blocs).
+# Liste modifiable : [conclusion.role_des_sources.1], [conclusion.role_des_sources.2]… (ajoutez ou enlevez des blocs).
+
+# Quand : Conclusion si la ville a tenu avec les quatre sources (phrase 1 sur 1)
+[conclusion.reussie.1]
+Avec les quatre sources, la ville a tenu : elles se complètent.
+
+# Quand : Conclusion s'il y a eu une coupure avec les quatre sources (phrase 1 sur 2)
+[conclusion.coupure.1]
+Même avec les quatre sources, il y a eu une coupure cette fois.
+
+# Quand : Conclusion s'il y a eu une coupure avec les quatre sources (phrase 2 sur 2)
+[conclusion.coupure.2]
+Un mix varié aide, mais il faut assez de puissance au bon moment.
+
+# Quand : Récapitulatif du rôle de chaque source, dit après la conclusion (phrase 1 sur 3)
+[conclusion.role_des_sources.1]
+Le nucléaire produit en continu, le barrage comble les creux à la demande.
+
+# Quand : Récapitulatif du rôle de chaque source, dit après la conclusion (phrase 2 sur 3)
+[conclusion.role_des_sources.2]
+Le soleil et le vent produisent beaucoup, mais seulement quand la météo le permet.
+
+# Quand : Récapitulatif du rôle de chaque source, dit après la conclusion (phrase 3 sur 3)
+[conclusion.role_des_sources.3]
+Mélanger les sources, c'est plus sûr que de compter sur une seule.
+
+
+=====================================================================================
+=== PHASE 1 · USINE À CHARBON (RECAP PÉDAGOGIQUE)
+=====================================================================================
+# Après le récapitulatif, le joueur pose lui-même l'usine à charbon sur le dernier socle libre.
+# Alex présente une option pilotable et ses émissions.
+# Liste modifiable : [charbon.explication.1], [charbon.explication.2]… (ajoutez ou enlevez des blocs).
+
+# Quand : Après le récapitulatif : Alex demande de poser l'usine à charbon sur le dernier socle.
+[charbon.consigne]
+Il reste une dernière centrale : pose toi-même l'usine à charbon sur le socle libre.
+
+# Quand : L'usine à charbon vient d'être posée : Alex explique son rôle et ses émissions (phrase 1 sur 2)
+[charbon.explication.1]
+On peut ajuster la production d'une centrale à charbon à la demande.
+
+# Quand : Le coût environnemental du charbon (phrase 2 sur 2)
+[charbon.explication.2]
+Elle émet beaucoup de CO<sub>2</sub>. Ici, certains mix suffisent sans charbon.
+
+
+=====================================================================================
+=== PHASE 1 · ÉPILOGUE
+=====================================================================================
+# Environ 25 s, juste avant de passer à la suite du jeu.
+
+# Quand : Début de l'épilogue.
+[epilogue.intro]
+Dans la réalité, le réseau ne s'arrête pas aux limites de la ville.
+
+# Quand : La ligne vers les pays voisins apparaît.
+[epilogue.interconnexion]
+Les lignes d'interconnexion échangent de l'électricité avec les voisins, dans les deux sens.
+
+# Quand : Des panneaux solaires apparaissent sur les toits.
+[epilogue.toits_solaires]
+Des panneaux sur les toits peuvent aussi renvoyer leur surplus sur le réseau.
+
+# Quand : La centrale au gaz apparaît.
+[epilogue.gaz]
+Une centrale au gaz démarre vite en appoint, mais elle émet du CO<sub>2</sub>.
+
+# Quand : Dernière phrase de la phase 1.
+[epilogue.sortie]
+Prochaine étape : acheminer cette électricité jusqu'aux maisons !
+
+
+=====================================================================================
+=== PHASE 1 · AIDES
+=====================================================================================
+# Petits messages d'aide. Les « guide » s'affichent si le joueur ne fait rien pendant 15, 30 puis 45 secondes.
+
+# Quand : Le joueur veut prendre une autre source avant d'avoir testé la sienne.
+[aide.source_verrouillee]
+Une source à la fois ! Teste d'abord celle que tu viens de poser.
+
+# Quand : Le joueur essaie de retirer une source déjà posée.
+[aide.source_fixee]
+Cette source reste branchée : on garde les sources déjà posées.
+
+# Quand : Le joueur lâche une source sur un emplacement réservé à une autre (ex. une éolienne sur l'eau, réservée au barrage).
+[aide.emplacement_reserve]
+Cet emplacement sur l'eau est réservé au barrage. Choisis un autre socle.
+
+# Quand : Le joueur lâche une source qui a son propre emplacement ailleurs (ex. le barrage loin de l'eau).
+[aide.source_reservee]
+Le barrage a besoin d'eau : pose-le sur l'emplacement de la rivière.
+
+# Quand : Le joueur appuie sur le bouton pendant une explication.
+[aide.bouton_indisponible]
+Attends la fin de l'explication avant d'appuyer sur le bouton.
+
+# Quand : Aide pour prendre une source, après 15 s sans action.
+[guide.prendre.15s]
+Approche ta main d'une source et serre le bouton latéral sous ton majeur.
+
+# Quand : Aide pour prendre une source, après 30 s.
+[guide.prendre.30s]
+Les sources sont sur la table, à côté de la maquette.
+
+# Quand : Aide pour prendre une source, après 45 s.
+[guide.prendre.45s]
+Choisis n'importe quelle source : il n'y a pas de mauvais ordre.
+
+# Quand : Aide pour poser la source sur un socle, après 15 s sans action.
+[guide.poser.15s]
+Approche la source d'un socle lumineux, puis lâche-la.
+
+# Quand : Aide pour poser la source sur un socle, après 30 s.
+[guide.poser.30s]
+Lâche la source tout près d'un socle : elle s'y fixe toute seule.
+
+# Quand : Aide pour poser la source sur un socle, après 45 s.
+[guide.poser.45s]
+Les socles libres brillent sur la maquette.
+
+# Quand : Aide pour appuyer sur le bouton, après 15 s sans action.
+[guide.bouton.15s]
+Appuie sur le bouton rouge lumineux pour lancer la journée.
+
+# Quand : Aide pour appuyer sur le bouton, après 30 s.
+[guide.bouton.30s]
+Le bouton est juste devant toi : enfonce-le avec ton doigt.
+
+# Quand : Aide pour appuyer sur le bouton, après 45 s.
+[guide.bouton.45s]
+Tu peux aussi le viser et appuyer sur la gâchette sous ton index.
+
+
+=====================================================================================
+=== PHASE 1 · CARTES PÉDAGOGIQUES DES SOURCES (RECAP PÉDAGOGIQUE)
+=====================================================================================
+# Grande carte qui explique une source, montrée après son essai.
+# « stockage » : paragraphe en plus sur la réserve d'eau (laisser vide si la source n'en a pas).
+
+# Quand : Titre de la carte « nucléaire ».
+[carte.nucleaire.titre]
+Centrale nucléaire
+
+# Quand : Texte de la carte « nucléaire » (plusieurs lignes possibles).
+[carte.nucleaire.texte]
+Elle produit beaucoup et en continu, de jour comme de nuit, quelle que soit la météo.
+Sa puissance ne peut pas grimper d'un coup pour suivre un pic de demande.
+
+# Quand : Paragraphe « stockage » de la carte « nucléaire » (vide = aucun).
+[carte.nucleaire.stockage]
+
+# Quand : Titre de la carte « hydraulique ».
+[carte.hydraulique.titre]
+Barrage hydraulique
+
+# Quand : Texte de la carte « hydraulique » (plusieurs lignes possibles).
+[carte.hydraulique.texte]
+L'eau du lac fait tourner des turbines.
+On peut le démarrer très vite pour combler un manque.
+
+# Quand : Paragraphe « stockage » de la carte « hydraulique » (vide = aucun).
+[carte.hydraulique.stockage]
+Le lac est une réserve : une fois vidé, il faut attendre qu'il se remplisse.
+
+# Quand : Titre de la carte « solaire ».
+[carte.solaire.titre]
+Parc solaire
+
+# Quand : Texte de la carte « solaire » (plusieurs lignes possibles).
+[carte.solaire.texte]
+Les panneaux produisent le jour seulement, surtout vers midi.
+Sous un ciel couvert, ils produisent beaucoup moins.
+
+# Quand : Paragraphe « stockage » de la carte « solaire » (vide = aucun).
+[carte.solaire.stockage]
+
+# Quand : Titre de la carte « éolien ».
+[carte.eolien.titre]
+Parc éolien
+
+# Quand : Texte de la carte « éolien » (plusieurs lignes possibles).
+[carte.eolien.texte]
+Les éoliennes produisent quand le vent souffle, de jour comme de nuit.
+Sans vent, plus de production.
+
+# Quand : Paragraphe « stockage » de la carte « éolien » (vide = aucun).
+[carte.eolien.stockage]
+
+
+=====================================================================================
+=== PHASE 1 · CARTES AU SURVOL
+=====================================================================================
+# Petite carte de statistiques qui apparaît quand le joueur vise une source. Titre affiché en majuscules.
+
+# Quand : Titre de la carte au survol de « nucléaire » (vide = nom par défaut).
+[survol.nucleaire.titre]
+
+# Quand : Titre de la carte au survol de « hydraulique » (vide = nom par défaut).
+[survol.hydraulique.titre]
+
+# Quand : Titre de la carte au survol de « solaire » (vide = nom par défaut).
+[survol.solaire.titre]
+
+# Quand : Titre de la carte au survol de « éolien » (vide = nom par défaut).
+[survol.eolien.titre]

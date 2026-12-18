@@ -4,7 +4,7 @@ Branche `Pofinage-Global` issue de `origin/feature/tutoriel-brancher-telephone` 
 
 ## Tutoriel
 
-Dans `Assets/Scenes/Tutorial_VR.unity`, sélectionner `Tutorial_VR`.
+Dans `Assets/VulgElec/Tutoriel/Scenes/Tutoriel_BrancherTelephone.unity`, sélectionner `Tutoriel_BrancherTelephone`.
 
 - **TutorielBranchement** laisse d’abord chercher le câble. Observation, pulsation, flèche et rappel règlent les déclenchements en secondes (5, 9, 14 et 21 par défaut). Le délai vocal court à partir de la fin de la parole. La limite de regard (32 s) permet de poursuivre si le détecteur des manettes ou du câble est absent. Le repère et le liseré cessent à la sortie de l’étape. La sélection des prises vérifie la pièce et le port de l’étape en plus des filtres XRI.
 - **ClignotementBouton** sur les contrôleurs module continûment la teinte et l’émission. Période, plancher, couleur et nombre de succès règlent le guidage. Le score de saisie est partagé entre les deux mains. Chaque connexion le fait progresser, un mauvais bouton ou un lâcher manqué le réduit. Le joystick et l’index conservent leurs déclenchements spécifiques.
@@ -17,11 +17,11 @@ Dans `Assets/Scenes/Tutorial_VR.unity`, sélectionner `Tutorial_VR`.
 - **RopeEndSnap** sur les embouts et les objets du tutoriel. Le volume de capture et les filtres XRI déterminent l’acceptation. Durée d’insertion, distance douce, angle doux et courbe d’attraction règlent la correction après acceptation. Distance et angle modulent la durée, sans élargir le volume. La pose compense le décalage de l’attache. La contrainte de suivi reprend à la fin. Le verrouillage logique attend la pose finale. **RopeGrabOrder** n’interrompt plus une insertion en cours. **SocketObjectFilter** expose la fiche attendue à son porteur.
 - Délai de capture, durée de retour, hauteur d’arc et courbe règlent le retour vers la pose locale initiale. La reprise annule la coroutine. Le téléphone tient compte de la connexion même après libération du socket par XRI.
 - **RetourInteraction** est une classe sérialisée dans `RopeEndSnap` et `SourceToken`. Volume, fréquence en Hz, durée sonore, délai entre refus, vibration et durée d’impulsion sont réglables. Zéro coupe le volume ou la vibration. Les champs Clic, Validation, Refus acceptent des clips personnalisés. À défaut le composant synthétise des sons mono à 24 kHz à la première utilisation et les conserve par objet. Le son est spatialisé. L’impulsion vise uniquement la main mémorisée si le périphérique accepte les impulsions. Pour le téléphone le porteur produit le retour unique.
-- **SceneTransitionManager** pilote les deux images existantes du BlinkCanvas par code. Fermeture, ouverture, pause, couleur et courbe sont réglables. Chargement asynchrone unique, temps non affecté par la pause et repli sans volet. **Phase1Transition** garde son chargement direct si le gestionnaire est absent. Le fondu visuel ne bloque pas à lui seul tous les contrôleurs XR.
+- **SceneTransitionManager** pilote les deux images existantes du BlinkCanvas par code. Fermeture, ouverture, pause, couleur et courbe sont réglables. Chargement asynchrone unique, temps non affecté par la pause et repli sans volet. **TransitionScene** garde son chargement direct si le gestionnaire est absent. Le fondu visuel ne bloque pas à lui seul tous les contrôleurs XR.
 
 ## Maquette
 
-Dans `Assets/Scenes/Scene Olivini.unity`, chercher les composants par nom dans la hiérarchie. Les règles du calcul énergétique, les profils et les axes des rotors sont inchangés.
+Dans `Assets/VulgElec/Phase1/Scenes/Phase1_MixEnergetique.unity`, chercher les composants par nom dans la hiérarchie. Les règles du calcul énergétique, les profils et les axes des rotors sont inchangés.
 
 - **Phase1World** utilise les puissances de l’échantillon courant. Le maximum éolien est calculé à l’initialisation. Accélération et freinage sont les temps pour parcourir toute la plage de vitesse. Arrêt hors simulation. L’émission solaire suit la production avec extinction nocturne. Transition ciel adoucit la couverture et l’éclairement. Le crépuscule tient compte du passage à la nuit.
 - **NiveauRiviere** et `MaquetteWater.shader` séparent la réserve et le débit. Le contraste amplifie la baisse en amont. La couleur tend vers celle des eaux peu profondes avec la vidange. Rétrécissement et transparence restent ceux du shader existant. Durée débit lisse l’écume selon la puissance hydraulique divisée par le maximum. Le courant de fond subsiste. Lisser remplissage adoucit la remise à zéro visuelle. La simulation retrouve sa réserve immédiatement.
@@ -30,7 +30,7 @@ Dans `Assets/Scenes/Scene Olivini.unity`, chercher les composants par nom dans l
 
 ## Textes et voix
 
-Modifier `Assets/Contenu/TEXTES_DU_JEU.txt`. L’importateur `TextesDuJeu` alimente les deux assets. Le manifeste de phase 1 a été exporté par `Phase1VoixAlex`. Les surplus sont enregistrés, seul le déficit provoque la coupure simulée. La production du charbon est ajustable mais certains mix suffisent sans lui. Aucun appel de synthèse payant. Ne pas marquer les anciens fichiers comme actualisés avant écoute des nouvelles prises.
+Modifier `Assets/VulgElec/Tutoriel/TEXTES_TUTORIEL.txt` ou `Assets/VulgElec/Phase1/TEXTES_PHASE1.txt`. L’importateur `TextesDuJeu` alimente les assets de l’étape concernée. Le manifeste de phase 1 a été exporté par `Phase1VoixAlex`. Les surplus sont enregistrés, seul le déficit provoque la coupure simulée. La production du charbon est ajustable mais certains mix suffisent sans lui. Aucun appel de synthèse payant. Ne pas marquer les anciens fichiers comme actualisés avant écoute des nouvelles prises.
 
 - Tutoriel, prévoir les fichiers Tuto pour `regarderManettes`, `echecBloc`, `deplacerCable`, `reussiteCable`, `echecCable`, `teleportation`, `aideGachette`. Vérifier aussi les autres champs sans clip dans l’asset. Le manifeste de phase 1 ne génère pas les voix du tutoriel.
 - Phase 1, régénérer `leconEquilibre`, `explicationsCharbon_0`, `explicationsCharbon_1`, `guidePrendre_0`, `guideTourner_2`. Les anciennes explications 2 à 4 ne sont plus jouées. Les empreintes de génération restent celles des enregistrements existants dans etat.json.
@@ -44,8 +44,8 @@ Modifier `Assets/Contenu/TEXTES_DU_JEU.txt`. L’importateur `TextesDuJeu` alime
 | Play Mode, ProductionEtReserve | Réussi. Injection d’un échantillon de production, démarrage puis arrêt du rotor, vidange et remplissage visuels, débit remis à zéro |
 | Play Mode, QuatreEssaisEtConclusion | Réussi. Profil cloné et accéléré, répliques passées, sources amenées par code, refus incompatible, double pose refusée et bouton actionné par sa méthode. Coupure N à J1 midi, NH à J2 18 h 05, succès NHS et NHSE avec 165 puis 299 en réserve. Charbon posé ensuite et chargement de TestWireWithDecor |
 | Play Mode, RaccordementEtRelance | Réussi. Deux chargements de TestWireWithDecor avec sélection XRI d’une prise compatible, verrouillage, contrôle de désactivation et ResetEnd |
-| Parcours MCP complémentaire | Progression du tutoriel jusqu’à Scene Olivini. Deux sélections imposées via XRI et rapprochement du téléphone par script. Erreur de position observée inférieure à 0,002 mm sur les trois contacts. Arrivée simulée par substitution temporaire de la référence de tête et appel de QuandTeleporte en jeu |
-| Inspection Editor | Aucun script manquant sur les trois scènes, SystemRope_model, Cable_Tutoriel_Rigide et PH_Telephone. Deux références non nulles dans chacun des sept tableaux des manettes. Références principales du tutoriel vérifiées. ShaderUtil ne signale pas d’erreur pour MaquetteWater sur le poste |
+| Parcours MCP complémentaire | Progression du tutoriel jusqu’à Phase1_MixEnergetique. Deux sélections imposées via XRI et rapprochement du téléphone par script. Erreur de position observée inférieure à 0,002 mm sur les trois contacts. Arrivée simulée par substitution temporaire de la référence de tête et appel de QuandTeleporte en jeu |
+| Inspection Editor | Aucun script manquant sur les trois scènes, CableXR, Cable_Tutoriel_Rigide et PH_Telephone. Deux références non nulles dans chacun des sept tableaux des manettes. Références principales du tutoriel vérifiées. ShaderUtil ne signale pas d’erreur pour MaquetteWater sur le poste |
 | Git | Diff contrôlé. Pas de Library, Temp, Logs, UserSettings ni modification de ProjectSettings publiée. Les commits utilisent Codex <codex@localhost> en l’absence d’identité Git locale configurée |
 
 ### Incidents et corrections
@@ -67,38 +67,39 @@ Les chemins suivants sont relatifs à la racine du dépôt. Les métadonnées Un
 
 ### Créés
 
-- `Assets/Scripts/Phase1/Tests/PlayMode/ParcoursVRTests.cs`
-- `Assets/Scripts/Phase1/Tests/PlayMode/VulgElec.PlayMode.Tests.asmdef`
-- `Assets/Scripts/RetourInteraction.cs`
-- `Assets/Scripts/Tutorial/SignauxTutoriel.cs`
+- `Assets/VulgElec/Tests/PlayMode/ParcoursVRTests.cs`
+- `Assets/VulgElec/Tests/PlayMode/VulgElec.PlayMode.Tests.asmdef`
+- `Assets/VulgElec/Commun/Scripts/Interactions/RetourInteraction.cs`
+- `Assets/VulgElec/Tutoriel/Scripts/SignauxTutoriel.cs`
 
 ### Modifiés
 
-- `Assets/Contenu/TEXTES_DU_JEU.txt`
+- `Assets/VulgElec/Tutoriel/TEXTES_TUTORIEL.txt`
+- `Assets/VulgElec/Phase1/TEXTES_PHASE1.txt`
 - `Assets/GogoGaga/OptimizedRopesAndCables/Script/RopeEndSnap.cs`
 - `Assets/GogoGaga/OptimizedRopesAndCables/Script/RopeGrabOrder.cs`
-- `Assets/Maquette/Shaders/MaquetteWater.shader`
-- `Assets/Olivini/Scripts/LisereSaisissable.cs`
-- `Assets/Phase1/Reglages/Phase1_Repliques.asset`
-- `Assets/Prefab/SystemRope_model.prefab`
-- `Assets/Scenes/Scene Olivini.unity`
-- `Assets/Scenes/Tutorial_VR.unity`
-- `Assets/Scripts/Phase1/Editor/TextesDuJeu.cs`
-- `Assets/Scripts/Phase1/Runtime/CityLights.cs`
-- `Assets/Scripts/Phase1/Runtime/LaunchButton.cs`
-- `Assets/Scripts/Phase1/Runtime/NiveauRiviere.cs`
-- `Assets/Scripts/Phase1/Runtime/Phase1Ambiance.cs`
-- `Assets/Scripts/Phase1/Runtime/Phase1Director.cs`
-- `Assets/Scripts/Phase1/Runtime/Phase1World.cs`
-- `Assets/Scripts/Phase1/Runtime/SourceSocket.cs`
-- `Assets/Scripts/Phase1/Runtime/SourceToken.cs`
-- `Assets/Scripts/Phase1/Runtime/VentMaquette.cs`
-- `Assets/Scripts/Phase1/Tests/Editor/Phase1SimulationTests.cs`
-- `Assets/Scripts/SceneTransitionManager.cs`
-- `Assets/Scripts/SocketObjectFilter.cs`
-- `Assets/Scripts/Tutorial/AideManette.cs`
-- `Assets/Scripts/Tutorial/ClignotementBouton.cs`
-- `Assets/Scripts/Tutorial/Editor/TutorielTelephoneSetup.cs`
-- `Assets/Scripts/Tutorial/TutorielBranchement.cs`
-- `Assets/Tutorial/Tutoriel_Textes.asset`
+- `Assets/VulgElec/Phase1/Maquette/Shaders/MaquetteWater.shader`
+- `Assets/VulgElec/Commun/Chambre/Scripts/LisereSaisissable.cs`
+- `Assets/VulgElec/Phase1/Reglages/Phase1_Repliques.asset`
+- `Assets/VulgElec/Commun/Prefabs/CableXR.prefab`
+- `Assets/VulgElec/Phase1/Scenes/Phase1_MixEnergetique.unity`
+- `Assets/VulgElec/Tutoriel/Scenes/Tutoriel_BrancherTelephone.unity`
+- `Assets/VulgElec/Commun/Editor/TextesDuJeu.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/CityLights.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/LaunchButton.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/NiveauRiviere.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/Phase1Ambiance.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/Phase1Director.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/Phase1World.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/SourceSocket.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/SourceToken.cs`
+- `Assets/VulgElec/Phase1/Scripts/Runtime/VentMaquette.cs`
+- `Assets/VulgElec/Tests/Editor/Phase1SimulationTests.cs`
+- `Assets/VulgElec/Commun/Scripts/Transitions/SceneTransitionManager.cs`
+- `Assets/VulgElec/Commun/Scripts/Interactions/SocketObjectFilter.cs`
+- `Assets/VulgElec/Tutoriel/Scripts/AideManette.cs`
+- `Assets/VulgElec/Tutoriel/Scripts/ClignotementBouton.cs`
+- `Assets/VulgElec/Tutoriel/Scripts/Editor/TutorielTelephoneSetup.cs`
+- `Assets/VulgElec/Tutoriel/Scripts/TutorielBranchement.cs`
+- `Assets/VulgElec/Tutoriel/Tutoriel_Textes.asset`
 - `Tools/VoixAlex/repliques.json`
