@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4299885176982489411
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 989470529929726642}
+  - component: {fileID: 2696603785641747614}
+  m_Layer: 0
+  m_Name: Tutorial_VR
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &989470529929726642
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4299885176982489411}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2696603785641747614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4299885176982489411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85fd68754fa462249affbd142a6ba835, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Tutoriel.TutorielBranchement
+  chargeurDansPrise:
+    piece: {fileID: 0}
+    port: {fileID: 0}
+    contact: {fileID: 0}
+  cableCoteChargeur:
+    piece: {fileID: 0}
+    port: {fileID: 0}
+    contact: {fileID: 0}
+  cableCoteTelephone:
+    piece: {fileID: 0}
+    port: {fileID: 0}
+    contact: {fileID: 0}
+  telephone: {fileID: 0}
+  tolerance: 0.05
+  delaiConfirmation: 0.3
+  tete: {fileID: 0}
+  regardsManettes:
+  - {fileID: 0}
+  - {fileID: 0}
+  regardCable: {fileID: 0}
+  dureeRegard: 3
+  observation: 5
+  pulsation: 9
+  fleche: 14
+  rappelCable: 21
+  limiteRegard: 32
+  intensiteCable: 1
+  periodeCable: 1.8
+  gachettesSaisie:
+  - {fileID: 0}
+  - {fileID: 0}
+  joysticks:
+  - {fileID: 0}
+  - {fileID: 0}
+  gachettesIndex:
+  - {fileID: 0}
+  - {fileID: 0}
+  joysticksManipulation:
+  - {fileID: 7779212132400271959, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  - {fileID: 875253871413052681, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  teleporteur: {fileID: 0}
+  rayonArrivee: 0.6
+  repere: {fileID: 0}
+  aidesManettes:
+  - {fileID: 0}
+  - {fileID: 0}
+  gachettes:
+  - {fileID: -5982496924579745919, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  - {fileID: 83097790271614945, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  sousTitres: {fileID: 0}
+  textes: {fileID: 11400000, guid: cc1ccd6021cb20f42b0347318d3352b8, type: 2}
+  delaiRappelRegard: 6
+  delaiRappelTeleporteur: 20

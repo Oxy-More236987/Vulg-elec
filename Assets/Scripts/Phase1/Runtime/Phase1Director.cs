@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using VulgElec.Tutoriel;
 
 namespace VulgElec.Phase1
 {
@@ -66,6 +67,9 @@ namespace VulgElec.Phase1
         [SerializeField] GameObject epilogueToitsSolaires;
         [SerializeField] GameObject epilogueCentraleGaz;
 
+        [Header("Enchainement")]
+        [Tooltip("Tutoriel de branchement a terminer avant de lancer la phase 1.")]
+        [SerializeField] TutorielBranchement tutoriel;
         [Header("Fin de phase")]
         [SerializeField] Phase1Transition transition;
 
@@ -199,7 +203,13 @@ namespace VulgElec.Phase1
             VerrouillerSources(true);
             AfficherHalos(false, false);
             ville?.ToutAllumer();
-            if (demarrerAuLancement) DemarrerPhase();
+            if (demarrerAuLancement)
+            {
+                if (tutoriel != null && tutoriel.isActiveAndEnabled)
+                    StartCoroutine(AttendreTutorielPuisDemarrerPhase());
+                else
+                    DemarrerPhase();
+            }
         }
 
         /// <summary>Point d'entree de la phase (appele au lancement ou par l'enchainement des scenes).</summary>
@@ -207,6 +217,17 @@ namespace VulgElec.Phase1
         {
             if (Etat != Phase1Etat.Inactif) return;
             StartCoroutine(Accueil());
+        }
+
+        /// <summary>Attend la fin du tutoriel de branchement avant de lancer la phase 1.</summary>
+        IEnumerator AttendreTutorielPuisDemarrerPhase()
+        {
+            // Laisse les autres composants executer leur Start, notamment celui du tutoriel.
+            yield return null;
+            while (tutoriel != null && tutoriel.isActiveAndEnabled && !tutoriel.Termine)
+                yield return null;
+
+            DemarrerPhase();
         }
 
         void Update()

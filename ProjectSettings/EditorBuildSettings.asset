@@ -5,13 +5,13 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Tutorial_VR.unity
     guid: abcf6b3f425685542b8d9651c854cac4
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/TestWire.unity
     guid: 77017dbf1cc9ec145a33879ead8abac9
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SceneTestFondu.unity
     guid: 67bb83b738a64534bb7cfb2e62203178
   - enabled: 0
@@ -20,7 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Scene Olivini.unity
     guid: 8751bee79dada504ab895bf2ded0e40d
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/TestWireWithDecor.unity
     guid: 8d113b38639ed874ca19db1616319be0
   - enabled: 1

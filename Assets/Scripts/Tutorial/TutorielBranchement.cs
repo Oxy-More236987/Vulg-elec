@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using GogoGaga.OptimizedRopesAndCables;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -101,10 +100,6 @@ namespace VulgElec.Tutoriel
 
         [Header("Guidage visuel")]
         [SerializeField] RepereCible repere;
-        [Tooltip("Etiquettes des deux manettes.")]
-        [SerializeField] AideManette[] aidesManettes = new AideManette[0];
-        [Tooltip("Tableau de mission (les trois branchements, coches au fur et a mesure).")]
-        [SerializeField] TMP_Text tableauMission;
         [Tooltip("Gachettes (XRI Left/Right Interaction/Activate) : une pression en visant une piece = mauvais bouton pour saisir.")]
         [SerializeField] InputActionReference[] gachettes = new InputActionReference[0];
 
@@ -116,10 +111,6 @@ namespace VulgElec.Tutoriel
         [SerializeField, Min(0.5f)] float delaiRappelRegard = 6f;
         [Tooltip("Etape 8 : rappel « cherche le teleporteur », au plus tot ce nombre de secondes apres la fin de sa derniere lecture.")]
         [SerializeField, Min(1f)] float delaiRappelTeleporteur = 20f;
-
-        [Header("Fin")]
-        [Tooltip("Transition existante (scene cible reglee sur ce composant). Declenchee apres la derniere phrase.")]
-        [SerializeField] Phase1Transition transition;
 
         Connexion[] connexions;
         Etape etape = Etape.Accueil;
@@ -180,7 +171,6 @@ namespace VulgElec.Tutoriel
 
         void Start()
         {
-            MettreAJourTableau();
             StartCoroutine(Deroule());
         }
 
@@ -219,13 +209,11 @@ namespace VulgElec.Tutoriel
             etape = Etape.Bloc;
             Autoriser(chargeurDansPrise.Saisie);
             Clignoter(gachettesSaisie, true);
-            MontrerAides(AideManette.Mode.Saisie);
             yield return Dire(Txt(t => t.brancherBloc));
             yield return AttendreBranchement(chargeurDansPrise);
             Clignoter(gachettesSaisie, false);
             Autoriser(null);
-            Guider(null, AideManette.Mode.Aucune);
-            MettreAJourTableau();
+            Guider(null);
             yield return Dire(Txt(t => t.reussiteBloc));
 
             // 4 · Reperer le cable sur l'etagere (pas de clignotement pendant la recherche)
@@ -233,32 +221,29 @@ namespace VulgElec.Tutoriel
             StartCoroutine(Dire(Txt(t => t.chercherCable)));
             yield return AttendreRegard(new[] { regardCable }, Txt(t => t.chercherCable), rappelCable);
             if (contour) contour.Guidage = 0;
-            Guider(null, AideManette.Mode.Aucune);
+            Guider(null);
 
             // 5 · Saisir le cable a distance et le brancher au bloc
             etape = Etape.Cable;
             Autoriser(cableCoteChargeur.Saisie);
             Clignoter(gachettesSaisie, true);
-            MontrerAides(AideManette.Mode.Saisie);
             yield return Dire(Txt(t => t.cableTrouve));
             yield return AttendreBranchement(cableCoteChargeur);
             joystickAEssayer = false;
             Clignoter(joysticks, false);
             Clignoter(gachettesSaisie, false);
             Autoriser(null);
-            Guider(null, AideManette.Mode.Aucune);
-            MettreAJourTableau();
+            Guider(null);
             yield return Dire(Txt(t => t.reussiteCable));
 
             // 6 · Brancher le telephone au cable
             etape = Etape.Telephone;
             Autoriser(telephone);
-            Guider(telephone != null ? telephone.transform : null, AideManette.Mode.Aucune);
+            Guider(telephone != null ? telephone.transform : null);
             yield return Dire(Txt(t => t.brancherTelephone));
             yield return AttendreBranchement(cableCoteTelephone);
             Autoriser(null);
-            Guider(null, AideManette.Mode.Aucune);
-            MettreAJourTableau();
+            Guider(null);
 
             // 7 · Conclusion : le courant ne revient pas ici
             etape = Etape.Conclusion;
@@ -271,7 +256,6 @@ namespace VulgElec.Tutoriel
             yield return Dire(Txt(t => t.teleportation));
             if (signaux) signaux.Destination(true);
             Clignoter(gachettesIndex, true);
-            MontrerAides(AideManette.Mode.Deplacement);
             yield return Dire(Txt(t => t.chercherTeleporteur));
             while (true)
             {
@@ -286,7 +270,6 @@ namespace VulgElec.Tutoriel
             }
             AnnulerRappel();
             Clignoter(gachettesIndex, false);
-            MontrerAides(AideManette.Mode.Aucune);
 
             // 9 · Fin : la transition attend la fin de la derniere phrase
             if (signaux) signaux.Destination(false);
@@ -304,8 +287,6 @@ namespace VulgElec.Tutoriel
             Autoriser(null);
             ToutEteindre();
             if (contour) contour.Guidage = 0;
-            if (transition != null) transition.Declencher(); // Phase1Transition ne charge qu'une fois
-            else Debug.LogWarning("[Tutoriel] Aucune transition assignee : la scene suivante ne sera pas chargee.", this);
         }
 
         /// <summary>Regard continu sur une des cibles pendant dureeRegard ; rappel optionnel apres la fin de la consigne.</summary>
@@ -324,7 +305,7 @@ namespace VulgElec.Tutoriel
                     if (!indique && age >= fleche)
                     {
                         indique = true;
-                        if (cableCoteChargeur.piece) Guider(cableCoteChargeur.piece.transform, AideManette.Mode.Aucune);
+                        if (cableCoteChargeur.piece) Guider(cableCoteChargeur.piece.transform);
                     }
                 }
                 bool regarde = false;
@@ -424,9 +405,9 @@ namespace VulgElec.Tutoriel
             if (termine || args.interactorObject is XRSocketInteractor) return;
             var piece = args.interactableObject as XRBaseInteractable;
             if (piece == null || piece != pieceAutorisee) return;
-            if (etape == Etape.Bloc) Guider(chargeurDansPrise.port, AideManette.Mode.Lacher);
+            if (etape == Etape.Bloc) Guider(chargeurDansPrise.port);
             else if (etape == Etape.Cable) StartCoroutine(PriseDuCable(args.interactorObject));
-            else if (etape == Etape.Telephone) Guider(cableCoteTelephone.piece != null ? cableCoteTelephone.piece.transform : null, AideManette.Mode.Lacher);
+            else if (etape == Etape.Telephone) Guider(cableCoteTelephone.piece != null ? cableCoteTelephone.piece.transform : null);
         }
 
         /// <summary>Etape 5 : seule une vraie saisie a distance (region Far) fait clignoter le joystick de la main qui tient le cable.</summary>
@@ -435,7 +416,7 @@ namespace VulgElec.Tutoriel
             yield return null; // la region de selection est a jour l'image suivante
             if (etape != Etape.Cable || cableCoteChargeur.Saisie == null || !cableCoteChargeur.Saisie.interactorsSelecting.Contains(main)) yield break;
             Clignoter(gachettesSaisie, false);
-            Guider(cableCoteChargeur.port, AideManette.Mode.Aucune);
+            Guider(cableCoteChargeur.port);
             bool distance = main is NearFarInteractor nf && nf.selectionRegion.Value == NearFarInteractor.Region.Far;
             if (!distance) yield break;
             mainCable = main.handedness == InteractorHandedness.Left ? 0 : 1;
@@ -468,7 +449,7 @@ namespace VulgElec.Tutoriel
             {
                 case Etape.Bloc:
                     if (chargeurDansPrise.Branchee(tolerance)) yield break;
-                    Guider(null, AideManette.Mode.Saisie);
+                    Guider(null);
                     yield return Dire(Txt(t => t.echecBloc), true);
                     break;
                 case Etape.Cable:
@@ -477,12 +458,12 @@ namespace VulgElec.Tutoriel
                     joystickAEssayer = false;
                     Clignoter(joysticks, false);
                     Clignoter(gachettesSaisie, true);
-                    Guider(null, AideManette.Mode.Saisie);
+                    Guider(null);
                     yield return Dire(Txt(t => t.echecCable), true);
                     break;
                 case Etape.Telephone:
                     if (cableCoteTelephone.Branchee(tolerance)) yield break;
-                    Guider(telephone != null ? telephone.transform : null, AideManette.Mode.Aucune); // pas de relance audio
+                    Guider(telephone != null ? telephone.transform : null); // pas de relance audio
                     break;
             }
         }
@@ -537,35 +518,15 @@ namespace VulgElec.Tutoriel
             Clignoter(gachettesSaisie, false);
             Clignoter(joysticks, false);
             Clignoter(gachettesIndex, false);
-            Guider(null, AideManette.Mode.Aucune);
+            Guider(null);
         }
 
-        void MontrerAides(AideManette.Mode mode)
-        {
-            foreach (AideManette a in aidesManettes)
-                if (a != null) a.Afficher(mode);
-        }
 
-        /// <summary>Fleche sur l'objet utile (null = cachee) et etiquette des manettes.</summary>
-        void Guider(Transform cible, AideManette.Mode mode)
+        /// <summary>Fleche sur l'objet utile (null = cachee).</summary>
+        void Guider(Transform cible)
         {
             if (repere != null) repere.Montrer(cible, 0.12f);
-            MontrerAides(mode);
         }
 
-        void MettreAJourTableau()
-        {
-            if (tableauMission == null) return;
-            var b = new System.Text.StringBuilder("<b>").Append(textes != null ? textes.titreMission : "").Append("</b>\n");
-            bool prochaineMarquee = false;
-            for (int i = 0; i < connexions.Length; i++)
-            {
-                string ligne = $"{i + 1}. {(textes != null ? textes.Etape(i) : "")}";
-                if (connexions[i].Branchee(tolerance)) b.Append("\n<color=#5BD16E><s>").Append(ligne).Append("</s>  OK</color>");
-                else if (!prochaineMarquee) { prochaineMarquee = true; b.Append("\n<color=#FFD54A><b>").Append(ligne).Append("</b></color>"); }
-                else b.Append("\n<color=#C8C8C8>").Append(ligne).Append("</color>");
-            }
-            tableauMission.text = b.ToString();
-        }
     }
 }
