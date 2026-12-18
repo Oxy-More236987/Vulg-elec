@@ -561,6 +561,70 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GogoGaga.OptimizedRopesAndCables.RopeEndSnap
   snapGraceTime: 0.1
+  socketPorteur: {fileID: 0}
+  dureeInsertion: 0.14
+  distanceDouce: 0.08
+  angleDoux: 75
+  attraction:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  dureeRetour: 0.48
+  hauteurArc: 0.035
+  retour:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2
 --- !u!1 &3652686512077950544
 GameObject:
   m_ObjectHideFlags: 0
@@ -1252,3 +1316,67 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GogoGaga.OptimizedRopesAndCables.RopeEndSnap
   snapGraceTime: 0.1
+  socketPorteur: {fileID: 0}
+  dureeInsertion: 0.14
+  distanceDouce: 0.08
+  angleDoux: 75
+  attraction:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  dureeRetour: 0.48
+  hauteurArc: 0.035
+  retour:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  retourSensoriel:
+    volume: 0.22
+    frequence: 430
+    duree: 0.095
+    clic: {fileID: 0}
+    validation: {fileID: 0}
+    refus: {fileID: 0}
+    vibration: 0.18
+    dureeVibration: 0.045
+    delaiRefus: 1.2

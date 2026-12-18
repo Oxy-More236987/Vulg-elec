@@ -52,9 +52,9 @@ MonoBehaviour:
     duree: 0
     textePrononce: 
   leconEquilibre:
-    texte: "Production et consommation doivent \xEAtre \xE9gales \xE0 chaque instant,
-      sinon c'est la coupure."
-    voix: {fileID: 8300000, guid: 064dd40fb570f8c4daddf0137aa531ab, type: 3}
+    texte: "Ici, un manque provoque une coupure. En r\xE9alit\xE9, le r\xE9seau peut
+      s'ajuster."
+    voix: {fileID: 0}
     duree: 0
     textePrononce: 
   explications:
@@ -254,6 +254,22 @@ MonoBehaviour:
     voix: {fileID: 8300000, guid: f835734bb54b63948bc07b4420a0edc3, type: 3}
     duree: 0
     textePrononce: 
+  consigneCharbon:
+    texte: "Il reste une derni\xE8re centrale : pose toi-m\xEAme l'usine \xE0 charbon
+      sur le socle libre."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  explicationsCharbon:
+  - texte: "On peut ajuster la production d'une centrale \xE0 charbon \xE0 la demande."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  - texte: "Elle \xE9met beaucoup de CO<sub>2</sub>. Ici, certains mix suffisent
+      sans charbon."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
   epilogueIntro:
     texte: "Dans la r\xE9alit\xE9, le r\xE9seau ne s'arr\xEAte pas aux limites de
       la ville."
@@ -294,14 +310,26 @@ MonoBehaviour:
     voix: {fileID: 8300000, guid: 4928c93dd72677b4caa715fa46fe3726, type: 3}
     duree: 0
     textePrononce: 
+  aideEmplacementReserve:
+    texte: "Cet emplacement sur l'eau est r\xE9serv\xE9 au barrage. Choisis un autre
+      socle."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  aideSourceReservee:
+    texte: "Le barrage a besoin d'eau : pose-le sur l'emplacement de la rivi\xE8re."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
   aideMoletteIndisponible:
     texte: Attends la fin de l'explication avant d'appuyer sur le bouton.
     voix: {fileID: 8300000, guid: a26288041fa45eb4e99094c39c0c2fff, type: 3}
     duree: 0
     textePrononce: 
   guidePrendre:
-  - texte: "Approche ta main d'une source et serre la g\xE2chette lat\xE9rale."
-    voix: {fileID: 8300000, guid: c9d670410597c1047bdcd84426d46d88, type: 3}
+  - texte: "Approche ta main d'une source et serre le bouton lat\xE9ral sous ton
+      majeur."
+    voix: {fileID: 0}
     duree: 0
     textePrononce: 
   - texte: "Les sources sont sur la table, \xE0 c\xF4t\xE9 de la maquette."
@@ -334,8 +362,8 @@ MonoBehaviour:
     voix: {fileID: 8300000, guid: 20a8078ce28d17b448457149854ff30b, type: 3}
     duree: 0
     textePrononce: 
-  - texte: "Tu peux aussi le viser et appuyer sur la g\xE2chette."
-    voix: {fileID: 8300000, guid: 877bd9ec2f06a3b47b9c0409fa2546c9, type: 3}
+  - texte: "Tu peux aussi le viser et appuyer sur la g\xE2chette sous ton index."
+    voix: {fileID: 0}
     duree: 0
     textePrononce: 
   cartes:

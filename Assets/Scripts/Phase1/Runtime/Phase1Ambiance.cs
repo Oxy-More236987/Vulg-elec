@@ -28,10 +28,15 @@ namespace VulgElec.Phase1
         [Tooltip("Opacite maximale du voile : le decor reste un peu visible, meme de nuit pendant une coupure.")]
         [SerializeField, Range(0f, 1f)] float opaciteMax = 0.86f;
         [SerializeField, Min(0.05f)] float dureeRetour = 0.8f;
+        [Tooltip("Lampe de la chambre : gresille et s'eteint a la coupure, se rallume d'un coup au retour du courant.")]
+        [SerializeField] LampePiece lampe;
 
         static readonly int IdCouleur = Shader.PropertyToID("_BaseColor");
         MaterialPropertyBlock bloc;
-        float nuit;
+        [SerializeField, Min(.05f)] float dureeCoupure = .45f;
+        [SerializeField, Min(.05f)] float dureeCiel = .6f;
+        [SerializeField] bool gresillementLampe;
+        float nuit, nuitCible;
         float coupure;       // 0 = courant, 1 = coupure
         Coroutine anim;
         Transform cameraSuivie;
@@ -47,6 +52,7 @@ namespace VulgElec.Phase1
 
         void LateUpdate()
         {
+            nuit = Mathf.MoveTowards(nuit, nuitCible, Time.deltaTime / dureeCiel);
             RattacherALaCamera();
             Appliquer();
         }
@@ -77,20 +83,22 @@ namespace VulgElec.Phase1
         /// <summary>0 = plein jour, 1 = nuit noire. Appele par Phase1World a chaque heure simulee.</summary>
         public void DefinirNuit(float facteurNuit, bool nuageux)
         {
-            nuit = Mathf.Clamp01(facteurNuit + (nuageux ? opaciteNuageux * (1f - facteurNuit) : 0f));
+            nuitCible = Mathf.Clamp01(facteurNuit + (nuageux ? opaciteNuageux * (1f - facteurNuit) : 0f));
         }
 
-        /// <summary>Coupure dans la piece : clignotement puis noir (le decor reste devinable).</summary>
+        /// <summary>Coupure dans la piece : extinction progressive (le decor reste devinable).</summary>
         public void Couper()
         {
             EnCoupure = true;
-            Lancer(Clignoter(true));
+            if (lampe != null) lampe.Eteindre(gresillementLampe);
+            Lancer(Fondre(true));
         }
 
         /// <summary>Le courant revient (relance, epilogue).</summary>
         public void Retablir(bool immediat = false)
         {
             EnCoupure = false;
+            if (lampe != null) lampe.Allumer(); // toujours instantane, meme quand le voile revient en douceur
             if (immediat)
             {
                 if (anim != null) StopCoroutine(anim);
@@ -98,7 +106,7 @@ namespace VulgElec.Phase1
                 coupure = 0f;
                 return;
             }
-            Lancer(Clignoter(false));
+            Lancer(Fondre(false));
         }
 
         void Lancer(IEnumerator routine)
@@ -108,17 +116,10 @@ namespace VulgElec.Phase1
             if (anim == null) coupure = EnCoupure ? 1f : 0f;
         }
 
-        IEnumerator Clignoter(bool versNoir)
+        IEnumerator Fondre(bool versNoir)
         {
-            // Quelques battements comme un neon qui lache (ou qui redemarre), puis transition douce.
-            float[] etats = versNoir ? new[] { 1f, 0.2f, 0.85f, 0f, 0.6f } : new[] { 0.3f, 1f, 0.5f };
-            foreach (float e in etats)
-            {
-                coupure = 1f - e; // e = niveau de lumiere
-                yield return new WaitForSeconds(0.07f);
-            }
             float depart = coupure, cible = versNoir ? 1f : 0f;
-            float duree = versNoir ? 0.3f : dureeRetour;
+            float duree = versNoir ? dureeCoupure : dureeRetour;
             for (float t = 0f; t < 1f; t += Time.deltaTime / duree)
             {
                 coupure = Mathf.Lerp(depart, cible, Mathf.SmoothStep(0f, 1f, t));

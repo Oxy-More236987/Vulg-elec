@@ -7,7 +7,13 @@ public class SceneTransitionManager : MonoBehaviour
     public static SceneTransitionManager Instance { get; private set; }
 
     [SerializeField] private Animator eyeAnimator;
-    [SerializeField] private string closeStateName = "close";
+    [SerializeField, Min(0)] float fermeture = .32f;
+    [SerializeField, Min(0)] float ouverture = .42f;
+    [SerializeField, Min(0)] float pause = .08f;
+    [SerializeField] Color couleur = Color.black;
+    [SerializeField] AnimationCurve fondu = AnimationCurve.EaseInOut(0,0,1,1);
+    UnityEngine.UI.Image[] volets;
+    bool chargement;
 
     private void Awake()
     {
@@ -24,48 +30,50 @@ public class SceneTransitionManager : MonoBehaviour
     public void SetEyeAnimator(Animator animator)
     {
         eyeAnimator = animator;
+        if (!eyeAnimator) return;
+        eyeAnimator.enabled = false;
+        volets = eyeAnimator.GetComponentsInChildren<UnityEngine.UI.Image>(true);
+        Opacite(chargement ? 1 : 0);
     }
 
     public void LoadSceneWithBlink(int sceneIndex)
     {
+        if (chargement || !Application.CanStreamedLevelBeLoaded(sceneIndex)) return;
+        chargement = true;
         StartCoroutine(Transition(sceneIndex));
     }
 
     private IEnumerator Transition(int sceneIndex)
     {
-        yield return PlayState(closeStateName);
-        yield return new WaitForEndOfFrame();
-
-        SceneManager.LoadScene(sceneIndex);
-
-        yield return new WaitForSeconds(2f);
-
-        eyeAnimator.SetBool("Finish", false);
-        
+        yield return Animer(fermeture, true);
+        yield return SceneManager.LoadSceneAsync(sceneIndex);
+        if (pause > 0) yield return new WaitForSecondsRealtime(pause);
+        yield return Animer(ouverture, false);
+        chargement = false;
     }
 
-    private IEnumerator PlayState(string stateName)
+    void Opacite(float alpha)
     {
-        eyeAnimator.Play(stateName, 0, 0f);
-        eyeAnimator.Update(0f);
-        yield return null;
-
-        while (true)
+        if (volets == null) return;
+        var c = couleur;
+        c.a *= alpha;
+        foreach (var volet in volets)
         {
-            AnimatorStateInfo info = eyeAnimator.GetCurrentAnimatorStateInfo(0);
+            if (!volet) continue;
+            volet.color = c;
+            volet.raycastTarget = alpha > 0;
+        }
+    }
 
-            if (!eyeAnimator.IsInTransition(0) &&
-                info.IsName(stateName) &&
-                info.normalizedTime >= 1f)
-            {
-                eyeAnimator.SetBool("Finish", true);
-                break;
-            }
-
+    IEnumerator Animer(float duree, bool fermer)
+    {
+        if (volets == null) yield break;
+        for (float t = 0; t < duree; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.Clamp01(fondu.Evaluate(t / duree));
+            Opacite(fermer ? k : 1-k);
             yield return null;
         }
-        
+        Opacite(fermer ? 1 : 0);
     }
-
-
 }

@@ -23,6 +23,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/TestWireWithDecor.unity
     guid: 8d113b38639ed874ca19db1616319be0
+  - enabled: 1
+    path: Assets/Scenes/TestChaineElectrique.unity
+    guid: de6c6278466ad934b9ccddd8fda896e7
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bfa1182bd221b4ca89619141f66f1260, type: 2}
     Unity.XR.WindowsMR.Settings: {fileID: 11400000, guid: dc5a169419fa04987b057f65238cf3ba, type: 2}

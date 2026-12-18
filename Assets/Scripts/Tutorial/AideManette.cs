@@ -21,8 +21,8 @@ namespace VulgElec.Tutoriel
         [SerializeField] float hauteur = 0.09f;
         [Tooltip("Texte vide = rien a afficher dans ce mode pour cette main.")]
         [SerializeField, TextArea(1, 3)] string texteDeplacement = "";
-        [SerializeField, TextArea(1, 3)] string texteSaisie = "<b>Bouton du CÔTÉ</b>\n(sous ton majeur)\nserre = attraper";
-        [SerializeField, TextArea(1, 3)] string texteLacher = "Sur le port :\n<b>relâche</b> le bouton du côté";
+        [SerializeField, TextArea(1, 3)] string texteSaisie = "<b>Bouton latéral</b>\n(sous ton majeur)\nserre = attraper";
+        [SerializeField, TextArea(1, 3)] string texteLacher = "Sur le port :\n<b>relâche</b> le bouton latéral";
 
         Mode mode = (Mode)(-1);
 

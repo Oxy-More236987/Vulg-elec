@@ -166,6 +166,8 @@ namespace VulgElec.Tutoriel.EditorTools
             cable.name = "Cable_Telephone";
             cable.transform.SetParent(poste, true);
             var corde = cable.GetComponentInChildren<Rope>(true);
+            // Largeur d'un cable de chargeur : 3,5 mm de diametre (RopeMesh.ropeWidth est un rayon, en metres).
+            Set(corde.GetComponent<RopeMesh>(), "ropeWidth", 0.00175f);
             var limiteur = cable.GetComponentInChildren<RopeDistanceLimiter>(true);
             Transform emboutTel = corde.StartPoint;   // extremite A -> telephone
             Transform emboutChg = corde.EndPoint;     // extremite B -> sortie du chargeur
@@ -233,10 +235,8 @@ namespace VulgElec.Tutoriel.EditorTools
             GameObject st = scene.GetRootGameObjects().First(g => g.name == "PH_SousTitres");
             st.transform.position = DepartJoueur + new Vector3(0f, 1.2f, 1f);
             var sousTitres = st.AddComponent<AlexSpeaker>();
-            Set(sousTitres, "sousTitre", Trouver(st.transform, "SousTitre").GetComponent<TMPro.TMP_Text>());
-            Set(sousTitres, "fondSousTitre", Trouver(st.transform, "Fond").gameObject);
-            Set(sousTitres, "texteAide", Trouver(st.transform, "Aide").GetComponent<TMPro.TMP_Text>());
-            Set(sousTitres, "fondAide", Trouver(st.transform, "FondAide").gameObject);
+            // Plus de bulles : sous-titres de debug (style des cartes), masques tant que « Afficher Sous Titres » est decoche.
+            SousTitresDebugBuilder.Relier(sousTitres, SousTitresDebugBuilder.Construire(st.transform));
             // Voix d'Alex (fichiers Assets/Tutorial/Voix/Tuto_<champ>.mp3) : source 2D, le panneau suit deja la tete.
             var voix = st.AddComponent<AudioSource>();
             voix.playOnAwake = false;
@@ -254,17 +254,20 @@ namespace VulgElec.Tutoriel.EditorTools
             SetConnexion(tuto, "cableCoteChargeur", snapChg, attacheSortie, null);
             SetConnexion(tuto, "chargeurDansPrise", snapChargeur, attachePrise, Trouver(chargeur, AttacheChargeur));
             Set(tuto, "tete", tete);
-            Set(tuto, "zoneApproche", boite);
             Set(tuto, "sousTitres", sousTitres);
             Set(tuto, "transition", transition);
-            foreach (string champ in ChampsVoix)
-                RelierVoixTutoriel(tuto, champ);
+            // Textes dans un asset (modifiables via Assets/Contenu/TEXTES_DU_JEU.txt). Les voix Tuto_*.mp3 ne sont reliees
+            // qu'a la creation de l'asset : ensuite, une replique modifiee garde sa voix retiree (sinon Alex dirait l'ancien texte).
+            Set(tuto, "textes", ChargerOuCreerTextes());
 
             // --- Guidage : fleche sur l'objet utile, nom des boutons sur les manettes, tableau de mission
             Set(tuto, "repere", CreerRepere(poste, tete));
             SetListe(tuto, "aidesManettes", CreerAidesManettes(rig, tete));
             Set(tuto, "tableauMission", CreerTableauMission(poste, caisse, plateau));
             SetListe(tuto, "gachettes", TrouverGachettes());
+
+            // --- Scenario « Brancher le telephone » : placement, cable raidi, regard, clignotements, teleporteur, sous-titres
+            TutorielTelephoneSetup.Appliquer(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -423,10 +426,9 @@ namespace VulgElec.Tutoriel.EditorTools
         /// <summary>Repliques du tutoriel reliees a Assets/Tutorial/Voix/Tuto_{champ}.mp3 quand le fichier existe (sinon : sous-titre seul).</summary>
         static readonly string[] ChampsVoix =
         {
-            "consigneApproche", "consigneBranchement", "consigneSaisie",
-            "consignePrendreVert", "consignePoserVert", "consignePrendreOrange", "consignePoserOrange",
-            "consignePrendreChargeur", "consignePoserChargeur",
-            "conclusionBranche", "conclusionCourant", "aideReussite", "aideGachette", "aideLache",
+            "accueil", "regarderManettes", "brancherBloc", "reussiteBloc", "echecBloc", "chercherCable", "cableTrouve",
+            "deplacerCable", "reussiteCable", "echecCable", "brancherTelephone", "conclusionBranche", "conclusionCourant",
+            "teleportation", "chercherTeleporteur", "reussiteTeleportation", "fin", "aideGachette",
         };
 
         const string CheminActionsXRI = "Assets/Samples/XR Interaction Toolkit/3.5.1/Starter Assets/XRI Default Input Actions.inputactions";
@@ -520,6 +522,7 @@ namespace VulgElec.Tutoriel.EditorTools
             t.textWrappingMode = TMPro.TextWrappingModes.Normal;
             t.rectTransform.sizeDelta = cadre;
             t.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            VulgElec.Phase1.EditorTools.ChartePolicesBuilder.Attacher(t); // police selon le role (charte Phase1_ChartePolices)
             return t;
         }
 
@@ -534,7 +537,23 @@ namespace VulgElec.Tutoriel.EditorTools
         }
 
         /// <summary>Relie Tuto_{champ}.mp3 a la replique du meme nom, avec les reglages d'import des voix d'Alex (mono, Vorbis, 22 kHz).</summary>
-        static void RelierVoixTutoriel(TutorielBranchement tuto, string champ)
+        public const string CheminTextes = Dossier + "/Tutoriel_Textes.asset";
+
+        /// <summary>Asset des textes du tutoriel ; a sa creation, il reprend les voix Tuto_*.mp3 existantes.</summary>
+        public static TutorielTextes ChargerOuCreerTextes()
+        {
+            var textes = AssetDatabase.LoadAssetAtPath<TutorielTextes>(CheminTextes);
+            if (textes != null) return textes;
+            textes = ScriptableObject.CreateInstance<TutorielTextes>();
+            AssetDatabase.CreateAsset(textes, CheminTextes);
+            TextesDuJeu.CompleterDepuisFichier(); // les textes viennent de TEXTES_DU_JEU.txt (aucune copie dans le code)
+            foreach (string champ in ChampsVoix) RelierVoixTutoriel(textes, champ); // apres les textes : une voix suit son texte
+            EditorUtility.SetDirty(textes);
+            AssetDatabase.SaveAssets();
+            return textes;
+        }
+
+        static void RelierVoixTutoriel(Object tuto, string champ)
         {
             string chemin = $"{DossierVoix}/Tuto_{champ}.mp3";
             if (!System.IO.File.Exists(chemin)) return; // pas de voix : sous-titre seul

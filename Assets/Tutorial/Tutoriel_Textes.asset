@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a467d6f1b71b9f141aed8f6fb9e810ce, type: 3}
+  m_Name: Tutoriel_Textes
+  m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Tutoriel.TutorielTextes
+  titreMission: "Mission : recharger le t\xE9l\xE9phone"
+  etapePrise: Bloc d'alimentation dans la prise du mur
+  etapeChargeur: "C\xE2ble branch\xE9 au bloc d'alimentation"
+  etapeTelephone: "T\xE9l\xE9phone branch\xE9 au c\xE2ble"
+  accueil:
+    texte: Bonjour, bienvenue dans ce tutoriel !
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  regarderManettes:
+    texte: "Regarde tes manettes : des indications t'expliquent \xE0 quoi servent
+      les boutons.\nPour saisir un objet, serre le bouton lat\xE9ral sous ton majeur.\nGarde
+      le bouton enfonc\xE9 pour maintenir l'objet dans ta main."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  brancherBloc:
+    texte: "Commen\xE7ons par le bloc d'alimentation qu'il y a devant toi.\nAttrape-le
+      et essaie de le brancher dans la prise du mur."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  reussiteBloc:
+    texte: "Super, tu as r\xE9ussi ta premi\xE8re action en VR."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  echecBloc:
+    texte: "Garde le bouton lat\xE9ral enfonc\xE9.\nR\xE9essaie de saisir l'objet
+      et de l'amener \xE0 la prise en un seul mouvement."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  chercherCable:
+    texte: "Maintenant, cherche le c\xE2ble sur l'\xE9tag\xE8re, \xE0 ta droite."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  cableTrouve:
+    texte: "Bien ! Maintenant, essaie de le saisir \xE0 distance."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  deplacerCable:
+    texte: "Garde le bouton lat\xE9ral enfonc\xE9. Avec le joystick, rapproche ou
+      \xE9loigne le c\xE2ble.\nEssaie maintenant de brancher le c\xE2ble au bloc
+      d'alimentation."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  reussiteCable:
+    texte: "Bravo, le c\xE2ble est en place !"
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  echecCable:
+    texte: "R\xE9essaie en gardant le bouton lat\xE9ral sous ton majeur enfonc\xE9."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  brancherTelephone:
+    texte: "Maintenant, saisis le t\xE9l\xE9phone et branche-le au c\xE2ble."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  conclusionBranche:
+    texte: "Tout est bien branch\xE9\u2026 mais il n'y a pas de courant."
+    voix: {fileID: 8300000, guid: 52ed20f92cede974dab4020a986cb76c, type: 3}
+    duree: 0
+    textePrononce: 
+  conclusionCourant:
+    texte: "Il faut r\xE9tablir le courant dans la ville et la maison."
+    voix: {fileID: 8300000, guid: 95c93a13e0edbf946ac6760b0d457404, type: 3}
+    duree: 8
+    textePrononce: 
+  teleportation:
+    texte: "Excellent, tu sais maintenant saisir et d\xE9placer des objets en VR.\nPour
+      te t\xE9l\xE9porter, utilise la g\xE2chette sous ton index."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  chercherTeleporteur:
+    texte: "Cherche le t\xE9l\xE9porteur. Il se situe \xE0 c\xF4t\xE9 de la table.
+      N'h\xE9site pas \xE0 te retourner pour le trouver."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  reussiteTeleportation:
+    texte: "Bravo, tu as r\xE9ussi \xE0 te d\xE9placer."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  fin:
+    texte: "Le tutoriel est maintenant termin\xE9 ! N'h\xE9site pas \xE0 regarder
+      tes manettes pour t'aider \xE0 saisir des objets ou \xE0 te d\xE9placer.\nVoici
+      notre ville. Elle a besoin d'\xE9lectricit\xE9, le jour comme la nuit."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 
+  aideGachette:
+    texte: "Pour saisir, serre le bouton lat\xE9ral sous ton majeur."
+    voix: {fileID: 0}
+    duree: 0
+    textePrononce: 

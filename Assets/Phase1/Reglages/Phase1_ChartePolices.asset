@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68a6c74843d455c40ac5e4c3ae0c99e1, type: 3}
+  m_Name: Phase1_ChartePolices
+  m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Phase1.ChartePolices
+  titre:
+    police: {fileID: 11400000, guid: f157a28d83466614fa43fb478d1cb23f, type: 2}
+    remplacerEspacement: 1
+    espacementLettres: 4
+    majuscules: 1
+  texte:
+    police: {fileID: 11400000, guid: cd5bcb6cb629f9249a630319c88b2e22, type: 2}
+    remplacerEspacement: 0
+    espacementLettres: 0
+    majuscules: 0
+  texteFort:
+    police: {fileID: 11400000, guid: cd5bcb6cb629f9249a630319c88b2e22, type: 2}
+    remplacerEspacement: 0
+    espacementLettres: 0
+    majuscules: 0

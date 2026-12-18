@@ -12,37 +12,57 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ff6c34b89e576f4c812080df5f64d94, type: 3}
   m_Name: Phase1_CartesSources
   m_EditorClassIdentifier: Assembly-CSharp::VulgElec.Phase1.CarteSourceStyle
+  couleurFond: {r: 0, g: 0, b: 0, a: 0.6}
+  opaciteCadre: 0.7
+  epaisseurCadre: 2
+  biseau: 34
+  couleurFondMedaillon: {r: 0.03, g: 0.04, b: 0.08, a: 0.85}
+  opaciteAnneau: 1
+  opacitePointilles: 0.45
+  opaciteHalo: 0.12
+  epaisseurAnneaux: 0.035
+  epaisseurSymbole: 0.09
+  echelleSymbole: 1
   police: {fileID: 0}
   titreEnMajuscules: 1
   criteres:
   - nom: Puissance
+    forme: 1
     icone: {fileID: 0}
     couleur: {r: 0.9607843, g: 0.77254903, b: 0.25882354, a: 1}
   - nom: Pilotable
+    forme: 2
     icone: {fileID: 0}
     couleur: {r: 0.24705882, g: 0.7137255, b: 0.9490196, a: 1}
   - nom: CO2 faible
+    forme: 3
     icone: {fileID: 0}
     couleur: {r: 0.42352942, g: 0.83137256, b: 0.49411765, a: 1}
   couleurEteinte: {r: 0.45, g: 0.45, b: 0.5, a: 0.35}
+  epaisseurIcones: 0.1
+  echelleIcones: 1
   sources:
   - source: 0
     titre: 
     couleur: {r: 0.30980393, g: 0.8901961, b: 0.70980394, a: 1}
+    forme: 10
     icone: {fileID: 0}
-    notes: 000000000000000000000000
+    notes: 050000000500000004000000
   - source: 1
     titre: 
     couleur: {r: 0.22745098, g: 0.5529412, b: 0.9411765, a: 1}
+    forme: 11
     icone: {fileID: 0}
-    notes: 000000000000000000000000
+    notes: 030000000400000005000000
   - source: 2
     titre: 
     couleur: {r: 0.9490196, g: 0.76862746, b: 0.2509804, a: 1}
+    forme: 12
     icone: {fileID: 0}
-    notes: 000000000000000000000000
+    notes: 020000000200000005000000
   - source: 3
     titre: 
     couleur: {r: 0.5568628, g: 0.7882353, b: 0.9490196, a: 1}
+    forme: 13
     icone: {fileID: 0}
-    notes: 000000000000000000000000
+    notes: 020000000100000005000000

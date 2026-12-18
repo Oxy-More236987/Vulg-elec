@@ -11,8 +11,9 @@ namespace VulgElec.Phase1
     /// </summary>
     public class Phase1Transition : MonoBehaviour
     {
+        public const string CheminSceneParDefaut = "Assets/Scenes/TestChaineElectrique.unity";
         [Tooltip("Chemin de la scene suivante (phase 2). Elle doit figurer dans les Build Profiles / Build Settings.")]
-        [SerializeField] string sceneSuivante = "Assets/Scenes/TestWireWithDecor.unity";
+        [SerializeField] string sceneSuivante = CheminSceneParDefaut;
         [Tooltip("Signal de fin de phase (pour brancher autre chose sans toucher au code).")]
         [SerializeField] UnityEvent finDePhase = new UnityEvent();
         [Tooltip("Desactiver pour tester la phase seule sans changer de scene.")]
