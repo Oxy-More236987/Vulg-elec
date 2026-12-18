@@ -39,7 +39,7 @@ Les trois étapes sont dans [`Assets/VulgElec`](Assets/VulgElec). Chaque étape 
 - **Phase 2** — règle l’ordre des postes sur `ParcoursReseau`, les ancres et les câbles sur chaque `PosteRaccordement`, les dialogues dans [Parcours_Repliques](Assets/VulgElec/Phase2/Parcours_Repliques.asset).
 - **Transitions** — règle la destination sur `TransitionScene` et le fondu sur le prefab [TransitionsScenes](Assets/VulgElec/Commun/Prefabs/TransitionsScenes.prefab).
 
-Le menu **Vulg'elec** regroupe les outils de texte, de voix et de reconstruction. Pour ajuster les scènes en place, passe par l’Inspector. Le constructeur du tutoriel réutilise la chambre et le rig de phase 1. Les anciennes scènes sont dans les [archives](Assets/VulgElec/Tests/Archives).
+Le menu **Vulg'elec** regroupe les outils de texte, de voix et de reconstruction. Pour ajuster les scènes en place, passe par l’Inspector. Le constructeur du tutoriel réutilise la chambre et le rig de phase 1.
 
 </details>
 
