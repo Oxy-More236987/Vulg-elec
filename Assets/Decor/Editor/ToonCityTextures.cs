@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -98,6 +99,81 @@ public static class ToonCityTextures
         Debug.Log("[Textures Toon City] " + meshesFaits.Count + " modeles convertis, " + renderers + " objets mis a jour dans " + scene.name + ".");
     }
 
+    // Ordre des sous-meshes tel que chaque materiau hors palette de la source retrouve son index d'origine.
+    static int[] OrdreDOrigine(Material[] mats, Material[] origine, Texture paletteAsset)
+    {
+        var ordre = Enumerable.Range(0, mats.Length).ToArray();
+        for (int k = 0; k < origine.Length && k < mats.Length; k++)
+        {
+            Material o = origine[k];
+            if (o == null || o.mainTexture == paletteAsset) continue;
+            int j = System.Array.FindIndex(ordre, i => mats[i] == o);
+            if (j < 0 || j == k) continue;
+            (ordre[j], ordre[k]) = (ordre[k], ordre[j]);
+        }
+        return ordre;
+    }
+
+    // Repare les meshes deja convertis : avant ce correctif, la vitre des maisons n'etait plus au n°1 et
+    // Eclairage remplacait un mur ou une poutre par le materiau "fenetre allumee" (blanc vif).
+    [MenuItem("Vulg'elec/Textures/Remettre les vitres a leur index (TestChaineElectrique)")]
+    public static void ReparerOrdre()
+    {
+        const string cheminScene = "Assets/Scenes/TestChaineElectrique.unity";
+        var precedente = EditorSceneManager.GetActiveScene();
+        if (precedente.isDirty)
+        {
+            EditorUtility.DisplayDialog("Textures Toon City", "La scene \"" + precedente.name + "\" a des modifications non sauvegardees.\n" +
+                "Sauvegarde-la (Ctrl+S) ou annule-les avant de lancer l'outil.", "OK");
+            return;
+        }
+        string cheminPrecedente = precedente.path;
+        var scene = precedente.path == cheminScene ? precedente : EditorSceneManager.OpenScene(cheminScene, OpenSceneMode.Single);
+        Texture paletteAsset = AssetDatabase.LoadAssetAtPath<Texture>(CheminPalette);
+        var ordres = new Dictionary<Mesh, int[]>();
+        int objets = 0;
+
+        foreach (MeshRenderer mr in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (mr.gameObject.scene != scene) continue;
+            MeshFilter mf = mr.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null || !AssetDatabase.GetAssetPath(mf.sharedMesh).StartsWith(DossierSortie + "/Meshes/")) continue;
+            MeshRenderer src = PrefabUtility.GetCorrespondingObjectFromSource(mr);
+            if (src == null) continue;
+
+            Mesh mesh = mf.sharedMesh;
+            Material[] mats = mr.sharedMaterials;
+            if (!ordres.TryGetValue(mesh, out int[] ordre))
+            {
+                ordre = OrdreDOrigine(mats, src.sharedMaterials, paletteAsset);
+                ordres[mesh] = ordre;
+                if (!EstIdentite(ordre))
+                {
+                    var tris = Enumerable.Range(0, mesh.subMeshCount).Select(s => mesh.GetTriangles(s)).ToArray();
+                    for (int s = 0; s < ordre.Length; s++) mesh.SetTriangles(tris[ordre[s]], s, false);
+                    EditorUtility.SetDirty(mesh);
+                }
+            }
+            if (EstIdentite(ordre) || mats.Length != ordre.Length) continue;
+            Undo.RecordObject(mr, "Textures Toon City");
+            mr.sharedMaterials = ordre.Select(i => mats[i]).ToArray();
+            objets++;
+        }
+
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("[Textures Toon City] vitres remises a leur index sur " + objets + " objets (" + ordres.Values.Count(o => !EstIdentite(o)) + " meshes corriges).");
+        if (cheminPrecedente != cheminScene && !string.IsNullOrEmpty(cheminPrecedente))
+            EditorSceneManager.OpenScene(cheminPrecedente, OpenSceneMode.Single);
+    }
+
+    static bool EstIdentite(int[] ordre)
+    {
+        for (int i = 0; i < ordre.Length; i++) if (ordre[i] != i) return false;
+        return true;
+    }
+
     static Genre GenreDe(string chemin)
     {
         string nom = Path.GetFileName(chemin).ToLowerInvariant();
@@ -187,6 +263,12 @@ public static class ToonCityTextures
                 }
             }
         }
+
+        // Les materiaux hors palette (vitres...) gardent leur index d'origine : des scripts comme Eclairage
+        // remplacent "le materiau n°1" pour allumer les fenetres.
+        int[] ordre = OrdreDOrigine(matsGroupe.ToArray(), matsSource, paletteAsset);
+        matsGroupe = ordre.Select(i => matsGroupe[i]).ToList();
+        indicesGroupe = ordre.Select(i => indicesGroupe[i]).ToList();
 
         var mesh = new Mesh { name = source.name + "_Texture" };
         if (p.Count > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
