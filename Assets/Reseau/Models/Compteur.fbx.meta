@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CP_Boite
+    second: {fileID: 2100000, guid: 8728f7296e5c0ff4481aac02a0db8fdf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CP_Coffret
     second: {fileID: 2100000, guid: a4ff8b91c16a7ea4f9c6990f5469aea0, type: 2}
   - first:
@@ -14,11 +19,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: CP_Ecran
     second: {fileID: 2100000, guid: a8d0f4a7ef212da4ab8f5cb7947802e4, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: CP_Boite
-    second: {fileID: 2100000, guid: 8728f7296e5c0ff4481aac02a0db8fdf, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -56,7 +56,7 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
     globalScale: 1
